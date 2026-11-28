@@ -896,10 +896,20 @@
         }
         window.getCurrentWeekKey = getCurrentWeekKey;
 
+        function parseNumericSize(val) {
+            if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+            if (typeof val === "string") {
+                const cleaned = val.replace(",", ".").trim();
+                const num = parseFloat(cleaned);
+                return Number.isFinite(num) ? num : 0;
+            }
+            return 0;
+        }
+
         function getFishMetric(row) {
             if (!row) return 0;
-            if (typeof row === "number" || typeof row === "string") return Number(row) || 0;
-            return Number(row.size ?? row.length ?? row.cm ?? row.points ?? 0) || 0;
+            if (typeof row === "number" || typeof row === "string") return parseNumericSize(row);
+            return parseNumericSize(row.size ?? row.length ?? row.cm ?? row.points ?? 0);
         }
 
         function detectHofSpeciesCategory(rawSpecies) {
@@ -910,10 +920,10 @@
             return null;
         }
 
-        // --- 8C. HIGHSCORE-HÄMTNING & SÄSONSÖVERGÅNG ---
-        async function fetchHighscoresOptimized(activeSeasonIds = [], maxDocs = 100) {
+        // --- 8C. HIGHSCORE-HÄMTNING & SÄSONGSÖVERGÅNG ---
+        async function fetchHighscoresOptimized(activeSeasonIds = [], maxDocs = 150) {
             await ensureAnonymousAuth();
-            const currentEvenSeason = getCurrentWeekKey();
+            const currentEvenSeason = normalizeSeasonKey(getCurrentWeekKey());
             const seasonsToQuery = (activeSeasonIds.length ? activeSeasonIds : [currentEvenSeason])
                 .map(s => normalizeSeasonKey(s))
                 .filter(Boolean)
@@ -921,7 +931,7 @@
 
             const cacheKey = `${seasonsToQuery.join(",")}|${maxDocs}`;
             const now = Date.now();
-            if (highscoreCache.key === cacheKey && (now - highscoreCache.ts) < 15000) {
+            if (highscoreCache.key === cacheKey && (now - highscoreCache.ts) < 10000) {
                 return highscoreCache.rows;
             }
 
@@ -941,7 +951,7 @@
         }
         window.fetchHighscoresOptimized = fetchHighscoresOptimized;
 
-        async function renderActiveHighscoreView(renderListFn, maxDocs = 100) {
+        async function renderActiveHighscoreView(renderListFn, maxDocs = 150) {
             const { seasonId, activeWeeks } = getActiveSeasonWeeks();
             const rows = await fetchHighscoresOptimized(activeWeeks, maxDocs);
             const normalized = rows.map((r, idx) => ({
@@ -1086,7 +1096,7 @@
         // --- 8D. ALL-TIME HALL OF FAME (SÖKER HIGHSCORES -> PLAYER_PBS -> HALL_OF_FAME) ---
         async function persistPlayerPbAndSpeciesBest(anglerName, speciesLabel, sizeVal, zoneName, flyName, seasonId) {
             const cleanAngler = String(anglerName || "").trim();
-            const numSize = Number(sizeVal) || 0;
+            const numSize = parseNumericSize(sizeVal);
             if (!cleanAngler || numSize <= 0) return;
 
             const evenSeason = normalizeSeasonKey(seasonId || getCurrentWeekKey());
@@ -1322,8 +1332,8 @@
                 const user = await ensureAnonymousAuth();
                 const sInfo = getEvenWeekSeasonInfo(new Date());
                 const evenSeason = normalizeSeasonKey(sInfo.seasonId);
-                const numSize = Number(size) || 0;
-                const cleanAngler = anglerName || "Fiskare";
+                const numSize = parseNumericSize(size);
+                const cleanAngler = String(anglerName || "Fiskare").trim() || "Fiskare";
 
                 await addDoc(collection(db, "highscores"), {
                     uid: user ? user.uid : null,
@@ -1355,7 +1365,6 @@
         };
 
         // --- 8E. HIGHSCORE-RENDERING, PB-HÄMTNING & FISKEVÅRDSLOGGBOK ---
-        
         function escapeJsAttr(val) {
             return String(val || "")
                 .replace(/\\/g, "\\\\")
@@ -1378,7 +1387,7 @@
 
             try {
                 const { activeWeeks } = getActiveSeasonWeeks();
-                const currentSeasonCatches = await fetchHighscoresOptimized(activeWeeks, 100);
+                const currentSeasonCatches = await fetchHighscoresOptimized(activeWeeks, 150);
 
                 const salmonCatches = currentSeasonCatches
                     .filter(c => detectHofSpeciesCategory(c.species) === "salmon")
@@ -1479,7 +1488,7 @@
 
             const pbs = {};
             const addPb = (rawSpecies, rawSize) => {
-                const numSize = Number(rawSize) || 0;
+                const numSize = parseNumericSize(rawSize);
                 if (numSize <= 0) return;
                 const baseSpecies = String(rawSpecies || "Okänd").replace(/\s*\((Hona|Hane)\)\s*/i, "").trim();
                 const cleanSpecies = baseSpecies.split(" ")[0] || "Okänd";
@@ -1538,14 +1547,14 @@
         window.savePlayerStateToFirebase = async function(anglerName, stateData) {
             try {
                 const user = await ensureAnonymousAuth();
+                const evenSeason = normalizeSeasonKey(getCurrentWeekKey());
                 const payload = {
                     name: anglerName,
+                    seasonId: normalizeSeasonKey(stateData?.seasonId || evenSeason),
                     lastActive: new Date().toISOString(),
                     ...stateData
                 };
-                if (payload.seasonId) {
-                    payload.seasonId = normalizeSeasonKey(payload.seasonId);
-                }
+                payload.seasonId = normalizeSeasonKey(payload.seasonId || evenSeason);
                 if (user) {
                     payload.uid = user.uid;
                 }
@@ -1576,6 +1585,7 @@
             const payload = {
                 name: cleanName,
                 completedMiniGames: map,
+                seasonId: normalizeSeasonKey(getCurrentWeekKey()),
                 lastActive: new Date().toISOString()
             };
             if (auth.currentUser) payload.uid = auth.currentUser.uid;
@@ -1589,6 +1599,7 @@
                 const playerRef = doc(db, "players", anglerName);
                 const updates = {
                     points: increment(deltaPoints),
+                    seasonId: normalizeSeasonKey(getCurrentWeekKey()),
                     lastActive: new Date().toISOString()
                 };
                 if (user) updates.uid = user.uid;
@@ -1604,6 +1615,7 @@
                 const playerRef = doc(db, "players", anglerName);
                 const updates = {
                     castsRemaining: increment(-1),
+                    seasonId: normalizeSeasonKey(getCurrentWeekKey()),
                     lastActive: new Date().toISOString()
                 };
                 if (user) updates.uid = user.uid;
@@ -1619,6 +1631,7 @@
                 const playerRef = doc(db, "players", anglerName);
                 const updates = {
                     castsRemaining: increment(1),
+                    seasonId: normalizeSeasonKey(getCurrentWeekKey()),
                     lastActive: new Date().toISOString()
                 };
                 if (user) updates.uid = user.uid;
@@ -1716,7 +1729,7 @@
                         laddersFixed: false,
                         flowBonus: 0,
                         flowBonusDate: getLocalDateString(),
-                        seasonId: getCurrentWeekKey(),
+                        seasonId: normalizeSeasonKey(getCurrentWeekKey()),
                         zones: {}
                     };
                     await setDoc(docRef, defaultWorld);
@@ -1773,7 +1786,7 @@
             try {
                 await ensureAnonymousAuth();
                 const activeSeason = normalizeSeasonKey(getCurrentWeekKey());
-                const q = query(collection(db, "biotope_logs"), orderBy("timestamp", "desc"), limit(25));
+                const q = query(collection(db, "biotope_logs"), orderBy("timestamp", "desc"), limit(30));
                 const querySnapshot = await getDocs(q);
                 const logContainer = document.getElementById('biotopeCloudLog');
 
