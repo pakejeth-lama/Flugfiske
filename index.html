@@ -130,6 +130,79 @@
             transform-origin: center;
         }
 
+
+        .biotop-req-checklist {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.25;
+            pointer-events: none;
+            user-select: none;
+        }
+        .biotop-req-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(9, 9, 11, 0.65);
+            padding: 3px 7px;
+            border-radius: 7px;
+            border: 1px solid rgba(68, 64, 60, 0.6);
+        }
+        .biotop-req-item.is-done {
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+        .biotop-req-item.is-partial {
+            color: #facc15;
+            border-color: rgba(250, 204, 21, 0.35);
+        }
+        .biotop-req-item.is-empty {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.35);
+        }
+        .river-bigfish-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+        }
+        .bigfish-status-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 7px;
+        }
+        .bigfish-status-badge.is-pending {
+            color: #facc15;
+            background: rgba(250, 204, 21, 0.14);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+        }
+        .bigfish-status-badge.is-ready {
+            color: #34d399;
+            background: rgba(52, 211, 153, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+        }
+        .stretch-progress-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: #e7e5e4;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 2px 8px;
+            border-radius: 7px;
+        }
+        .stretch-progress-pill.is-all-done {
+            color: #34d399;
+            background: rgba(52, 211, 153, 0.16);
+            border-color: rgba(52, 211, 153, 0.4);
+        }
+
         #gameContainer {
             aspect-ratio: 4 / 3;
             max-height: 500px;
@@ -518,9 +591,16 @@
             </div>
 
             <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800">
-                <h3 class="text-[11px] font-bold text-stone-200 mb-1.5 flex items-center gap-1.5">
-                    <span>📊</span> Biotopstatus för aktuell sträcka
-                </h3>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <h3 class="text-[11px] font-bold text-stone-200 flex items-center gap-1.5">
+                        <span>📊</span> Biotopstatus för aktuell sträcka
+                    </h3>
+                    <div class="river-bigfish-bar">
+                        <span id="riverBigFishBadge" class="bigfish-status-badge is-pending">Stor fisk – mer åtgärder</span>
+                        <span id="completedStretchesCounter" class="stretch-progress-pill">0/7 sträckor</span>
+                    </div>
+                </div>
+                <div id="biotopRequirementChecklist" class="biotop-req-checklist mb-2"></div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 text-[10px]">
                     <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
                         <span class="text-stone-400 block leading-tight">Lekgrus</span>
@@ -557,8 +637,17 @@
             </div>
         </div>
 
-        <!-- === 6. SIDOPANEL (FISKEVÅRDSLOGGBOK, FÅNGSTDAGBOK & GÄSTBOK) === -->
+        <!-- === 6. SIDOPANEL (REGLER, FISKEVÅRDSLOGGBOK, FÅNGSTDAGBOK & GÄSTBOK) === -->
         <div class="flex flex-col gap-2">
+            <div class="bg-stone-900 p-2.5 rounded-xl border border-amber-500/35 flex flex-col gap-1.5">
+                <h3 class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+                    <span>📜</span> Regler
+                </h3>
+                <p class="text-[11px] text-stone-300 leading-relaxed">
+                    Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte ska vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
+                </p>
+            </div>
+
             <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800 flex flex-col gap-1.5">
                 <h3 class="text-[11px] font-bold text-emerald-400 flex items-center justify-between">
                     <span>🌱 Fiskevårdsloggbok</span>
@@ -4221,6 +4310,63 @@
             let damPercent = Math.min(100, (s.damPoints / s.damTarget) * 100);
             document.getElementById('damProgressText').innerText = gameWorld.laddersFixed ? "Vandringshinder Åtgärdat!" : `Insamlad: ${s.damPoints} / ${s.damTarget} p`;
             document.getElementById('damProgressBar').style.width = damPercent + "%";
+
+            // --- BIOTOPKRAV PER STRÄCKA & GENERGIK / STOR FISK-STATUS ---
+            // Per sträcka (7 sträckor): 1 ståndsten, 3 lekgrus, 1 träd, 2 buskar (~1 420–1 450 p per sträcka; 10 000 p fördelat över ån)
+            const stretchGravelCount = (zState.gravels || []).length;
+            const stretchBoulderCount = (zState.boulders || []).length;
+            const stretchTreeCount = Math.max(0, Number(s.trees || 0));
+            const stretchBushCount = Math.max(0, Number(s.bushes || 0));
+
+            const stretchReqs = [
+                { label: "stenar", current: stretchBoulderCount, target: 1 },
+                { label: "lekgrus", current: stretchGravelCount, target: 3 },
+                { label: "träd", current: stretchTreeCount, target: 1 },
+                { label: "buskar", current: stretchBushCount, target: 2 }
+            ];
+
+            const checklistEl = document.getElementById("biotopRequirementChecklist");
+            if (checklistEl) {
+                checklistEl.innerHTML = stretchReqs.map((req) => {
+                    const isDone = req.target > 0 && req.current >= req.target;
+                    const isPartial = !isDone && req.current > 0;
+                    const stateClass = isDone ? "is-done" : (isPartial ? "is-partial" : "is-empty");
+                    const boxIcon = isDone ? "☑" : "☐";
+                    return `
+                        <div class="biotop-req-item ${stateClass}">
+                            <span>${boxIcon}</span>
+                            <span>${req.current}/${req.target} ${req.label}</span>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            const allZoneKeys = Object.keys(gameWorld.zones || {});
+            const completedStretches = allZoneKeys.reduce((acc, zKey) => {
+                const zd = gameWorld.zones[zKey] || {};
+                const gOk = ((zd.gravels || []).length) >= 3;
+                const bOk = ((zd.boulders || []).length) >= 1;
+                const tOk = stretchTreeCount >= 1;
+                const buOk = stretchBushCount >= 2;
+                return acc + ((gOk && bOk && tOk && buOk) ? 1 : 0);
+            }, 0);
+
+            const totalStretches = Math.max(1, allZoneKeys.length || 7);
+            const allStretchesDone = completedStretches >= totalStretches;
+            const barrierCleared = syncDamStateConsistency();
+            const bigFishUnlocked = allStretchesDone && barrierCleared;
+
+            const badgeEl = document.getElementById("riverBigFishBadge");
+            if (badgeEl) {
+                badgeEl.textContent = bigFishUnlocked ? "Stor fisk trivs" : "Stor fisk – mer åtgärder";
+                badgeEl.className = `bigfish-status-badge ${bigFishUnlocked ? "is-ready" : "is-pending"}`;
+            }
+
+            const counterEl = document.getElementById("completedStretchesCounter");
+            if (counterEl) {
+                counterEl.textContent = `${completedStretches}/${totalStretches} sträckor`;
+                counterEl.className = `stretch-progress-pill${allStretchesDone ? " is-all-done" : ""}`;
+            }
 
             renderLog();
             
