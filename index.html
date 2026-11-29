@@ -921,29 +921,91 @@
         }
 
         // --- 8C. HIGHSCORE-HÄMTNING & SÄSONGSÖVERGÅNG ---
-        async function fetchHighscoresOptimized(activeSeasonIds = [], maxDocs = 150) {
+        function buildSeasonVariantKeys(evenSeasonKey) {
+            const norm = normalizeSeasonKey(evenSeasonKey);
+            const m = norm.match(/^(\d{4})-W(\d{2})$/);
+            if (!m) return norm ? [norm] : [];
+            const yr = m[1];
+            const wEven = parseInt(m[2], 10);
+            const wOdd = Math.min(53, wEven + 1);
+            const pEven = String(wEven).padStart(2, "0");
+            const pOdd = String(wOdd).padStart(2, "0");
+            return Array.from(new Set([
+                `${yr}-W${pEven}`,
+                `${yr}-W${wOdd}`,
+                `${yr}-${pEven}`,
+                `${yr}-${pOdd}`,
+                `W${pEven}`,
+                `W${pOdd}`
+            ]));
+        }
+
+        async function fetchHighscoresOptimized(activeSeasonIds = [], maxDocs = 500) {
             await ensureAnonymousAuth();
             const currentEvenSeason = normalizeSeasonKey(getCurrentWeekKey());
-            const seasonsToQuery = (activeSeasonIds.length ? activeSeasonIds : [currentEvenSeason])
+            const baseSeasons = (activeSeasonIds.length ? activeSeasonIds : [currentEvenSeason])
                 .map(s => normalizeSeasonKey(s))
-                .filter(Boolean)
-                .slice(0, 10);
+                .filter(Boolean);
 
-            const cacheKey = `${seasonsToQuery.join(",")}|${maxDocs}`;
+            const variantSet = new Set();
+            baseSeasons.forEach(s => buildSeasonVariantKeys(s).forEach(v => variantSet.add(v)));
+            const queryKeys = Array.from(variantSet).slice(0, 10);
+
+            const cacheKey = `${queryKeys.join(",")}|${maxDocs}`;
             const now = Date.now();
-            if (highscoreCache.key === cacheKey && (now - highscoreCache.ts) < 10000) {
+            if (highscoreCache.key === cacheKey && (now - highscoreCache.ts) < 5000) {
                 return highscoreCache.rows;
             }
 
-            const q = query(
-                collection(db, "highscores"),
-                where("seasonId", "in", seasonsToQuery),
-                limit(maxDocs)
-            );
-            const snap = await getDocs(q);
-            const rows = snap.docs
-                .map(d => ({ id: d.id, ...(d.data() || {}) }))
-                .filter(r => normalizeSeasonKey(r.seasonId || r.week) === currentEvenSeason)
+            const mergedMap = new Map();
+            const addDocRow = (id, data) => {
+                if (!data) return;
+                const rawKey = data.seasonId || data.week || "";
+                const normKey = normalizeSeasonKey(rawKey);
+                if (!normKey || normKey === currentEvenSeason) {
+                    const dedupId = data.catchId || id;
+                    if (!mergedMap.has(dedupId)) {
+                        mergedMap.set(dedupId, { id: dedupId, ...data });
+                    }
+                }
+            };
+
+            try {
+                // Hämta både på seasonId och week utan tidig unordered limit() så inga toppfiskar klipps bort
+                const [bySeasonSnap, byWeekSnap] = await Promise.all([
+                    getDocs(query(collection(db, "highscores"), where("seasonId", "in", queryKeys))).catch(() => null),
+                    getDocs(query(collection(db, "highscores"), where("week", "in", queryKeys))).catch(() => null)
+                ]);
+
+                if (bySeasonSnap) {
+                    bySeasonSnap.forEach(d => addDocRow(d.id, d.data()));
+                }
+                if (byWeekSnap) {
+                    byWeekSnap.forEach(d => addDocRow(d.id, d.data()));
+                }
+
+                // Fallback om äldre fångster i nuvarande säsong saknar standardformat på seasonId/week
+                if (mergedMap.size === 0) {
+                    const fallbackSnap = await getDocs(collection(db, "highscores"));
+                    fallbackSnap.forEach(d => addDocRow(d.id, d.data()));
+                }
+            } catch (e) {
+                console.warn("Fallback-hämtning av highscores:", e);
+                const fallbackSnap = await getDocs(collection(db, "highscores")).catch(() => null);
+                if (fallbackSnap) {
+                    fallbackSnap.forEach(d => addDocRow(d.id, d.data()));
+                }
+            }
+
+            // Inkludera även eventuella lokalt köade fångster som väntar på uppladdning
+            try {
+                const pending = typeof readPendingCatchQueue === "function" ? readPendingCatchQueue() : [];
+                pending.forEach((item, idx) => {
+                    if (item) addDocRow(item.catchId || `local_${idx}`, item);
+                });
+            } catch (_) {}
+
+            const rows = Array.from(mergedMap.values())
                 .sort((a, b) => getFishMetric(b) - getFishMetric(a));
 
             highscoreCache = { key: cacheKey, ts: now, rows };
