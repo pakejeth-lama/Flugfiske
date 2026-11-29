@@ -621,27 +621,7 @@
                     </div>
                 </div>
                 <div id="biotopRequirementChecklist" class="biotop-req-checklist mb-2"></div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 text-[10px]">
-                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
-                        <span class="text-stone-400 block leading-tight">Lekgrus</span>
-                        <span id="statGravel" class="font-bold text-stone-100">0 st</span>
-                    </div>
-                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
-                        <span class="text-stone-400 block leading-tight">Ståndstenar</span>
-                        <span id="statBoulders" class="font-bold text-stone-100">0 st</span>
-                    </div>
-                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
-                        <span class="text-stone-400 block leading-tight">Uppväxtplatser</span>
-                        <span id="statNursery" class="font-bold text-stone-100">0 st</span>
-                    </div>
-                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
-                        <span class="text-stone-400 block leading-tight">Kantträd</span>
-                        <span id="statTrees" class="font-bold text-stone-100">2 st</span>
-                    </div>
-                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
-                        <span class="text-stone-400 block leading-tight">Buskar</span>
-                        <span id="statBushes" class="font-bold text-stone-100">2 st</span>
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[10px]">
                     <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
                         <span class="text-stone-400 block leading-tight">Vandringshinder</span>
                         <span id="statLadders" class="font-bold text-stone-100">Ej åtgärdat</span>
@@ -657,7 +637,7 @@
             </div>
         </div>
 
-        <!-- === 6. SIDOPANEL (REGLER, FISKEVÅRDSLOGGBOK, FÅNGSTDAGBOK & GÄSTBOK) === -->
+        <!-- === 6. SIDOPANEL (FISKEVÅRDSLOGGBOK, FÅNGSTDAGBOK & GÄSTBOK) === -->
         <div class="flex flex-col gap-2">
             <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800 flex flex-col gap-1.5">
                 <h3 class="text-[11px] font-bold text-emerald-400 flex items-center justify-between">
@@ -668,12 +648,12 @@
                 </div>
             </div>
 
-            <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800 flex flex-col">
-                <h3 class="text-[11px] font-bold text-stone-200 mb-1.5 flex items-center gap-1.5">
-                    <span>📖</span> Fångstdagbok
+            <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800 flex flex-col gap-1.5">
+                <h3 class="text-[11px] font-bold text-amber-300 flex items-center justify-between">
+                    <span>📖 Fångstdagbok</span>
                 </h3>
-                <div id="catchLog" class="bg-stone-950 rounded-lg p-2 border border-stone-800 overflow-y-auto max-h-32 text-[11px] space-y-1">
-                    <p class="text-stone-500 italic">Inga fångster än.</p>
+                <div id="catchLog" class="bg-stone-950 p-2 rounded-lg border border-stone-800 max-h-28 overflow-y-auto text-[10px] space-y-1 font-mono">
+                    <p class="text-stone-500 italic">Laddar fångstdagbok...</p>
                 </div>
             </div>
 
@@ -1607,6 +1587,61 @@
 
             // 2. Försök synka kön till Firestore direkt
             await window.flushPendingCatches();
+            if (window.fetchCatchDiaryFromFirebase) {
+                window.fetchCatchDiaryFromFirebase();
+            }
+        };
+
+        window.fetchCatchDiaryFromFirebase = async function() {
+            try {
+                await ensureAnonymousAuth();
+                const activeSeason = normalizeSeasonKey(getCurrentWeekKey());
+                const q = query(collection(db, "highscores"), orderBy("timestamp", "desc"), limit(30));
+                const querySnapshot = await getDocs(q);
+                const logContainer = document.getElementById('catchLog');
+                if (!logContainer) return;
+
+                const dedup = new Map();
+                const addEntry = (id, data) => {
+                    if (!data) return;
+                    const entrySeason = normalizeSeasonKey(data.seasonId || data.week || "");
+                    if (!entrySeason || entrySeason === activeSeason) {
+                        const key = data.catchId || id;
+                        if (!dedup.has(key)) {
+                            dedup.set(key, data);
+                        }
+                    }
+                };
+
+                querySnapshot.forEach(docSnap => addEntry(docSnap.id, docSnap.data()));
+
+                try {
+                    const pending = readPendingCatchQueue();
+                    pending.forEach((item, idx) => addEntry(item?.catchId || `local_${idx}`, item));
+                } catch (_) {}
+
+                const entries = Array.from(dedup.values()).sort(
+                    (a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0)
+                );
+
+                if (entries.length === 0) {
+                    logContainer.innerHTML = `<p class="text-stone-500 italic">Inga fångster loggade denna säsong.</p>`;
+                } else {
+                    logContainer.innerHTML = entries.slice(0, 8).map(data => {
+                        const angler = data.angler || "Fiskare";
+                        const species = data.species || "Fisk";
+                        const size = getFishMetric(data);
+                        const zone = data.zone || "";
+                        const fly = data.fly ? ` • ${data.fly}` : "";
+                        return `<div class="border-b border-stone-900 pb-0.5"><strong class="text-amber-300 cursor-pointer hover:underline" onclick="openPlayerProfile('${escapeJsAttr(angler)}')">${angler}</strong>: ${species} (${size} cm)${fly} (${zone})</div>`;
+                    }).join("");
+                }
+            } catch (e) {
+                const logContainer = document.getElementById('catchLog');
+                if (logContainer) {
+                    logContainer.innerHTML = `<p class="text-stone-500 italic">Kunde inte ladda fångstdagboken.</p>`;
+                }
+            }
         };
 
         window.addEventListener("online", () => {
@@ -2109,6 +2144,7 @@
             await runAutoSeasonRolloverIfNeeded();
             await window.flushPendingCatches();
             window.fetchBiotopeLogsFromFirebase();
+            window.fetchCatchDiaryFromFirebase();
             window.fetchGuestbook();
         });
     </script>
@@ -4329,9 +4365,11 @@
             const stretchTreeCount = Math.max(0, Number(s.trees || 0));
             const stretchBushCount = Math.max(0, Number(s.bushes || 0));
 
+            const stretchNurseryCount = (zState.nurseries || []).length;
             const stretchReqs = [
                 { label: "stenar", current: stretchBoulderCount, target: 1 },
                 { label: "lekgrus", current: stretchGravelCount, target: 3 },
+                { label: "uppväxtplatser", current: stretchNurseryCount, target: 1 },
                 { label: "träd", current: stretchTreeCount, target: 1 },
                 { label: "buskar", current: stretchBushCount, target: 2 }
             ];
@@ -4357,9 +4395,10 @@
                 const zd = gameWorld.zones[zKey] || {};
                 const gOk = ((zd.gravels || []).length) >= 3;
                 const bOk = ((zd.boulders || []).length) >= 1;
+                const nOk = ((zd.nurseries || []).length) >= 1;
                 const tOk = stretchTreeCount >= 1;
                 const buOk = stretchBushCount >= 2;
-                return acc + ((gOk && bOk && tOk && buOk) ? 1 : 0);
+                return acc + ((gOk && bOk && nOk && tOk && buOk) ? 1 : 0);
             }, 0);
 
             const totalStretches = Math.max(1, allZoneKeys.length || 7);
@@ -5947,14 +5986,9 @@
         }
 
         function renderLog() {
-            const logEl = document.getElementById('catchLog');
-            const zState = gameWorld.zones[currentZoneKey];
-            const logList = zState.log || [];
-            if(logList.length === 0) {
-                logEl.innerHTML = `<p class="text-stone-500 italic">Inga fångster än på denna sträcka.</p>`;
-                return;
+            if (window.fetchCatchDiaryFromFirebase) {
+                window.fetchCatchDiaryFromFirebase();
             }
-            logEl.innerHTML = logList.map(item => `<div class="border-b border-stone-900 pb-0.5"><span class="text-stone-500">[${item.time}]</span> ${item.text}</div>`).join("");
         }
 
         function changeFlyModal() {
@@ -6051,11 +6085,6 @@
                 "riverBigFishBadge",
                 "completedStretchesCounter",
                 "biotopRequirementChecklist",
-                "statGravel",
-                "statBoulders",
-                "statNursery",
-                "statTrees",
-                "statBushes",
                 "statLadders"
             ];
             targets.forEach((id) => {
