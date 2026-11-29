@@ -228,6 +228,20 @@
         .fight-stream-sway-hard {
             will-change: transform;
         }
+    
+        .biotop-done-glow {
+            color: #4ade80 !important;
+            text-shadow: 0 0 7px rgba(74, 222, 128, 0.72), 0 0 16px rgba(34, 197, 94, 0.38);
+            border-color: rgba(74, 222, 128, 0.55) !important;
+        }
+        .bigfish-status-badge.is-ready {
+            color: #4ade80 !important;
+            background: rgba(52, 211, 153, 0.18);
+            border: 1px solid rgba(74, 222, 128, 0.65);
+            text-shadow: 0 0 8px rgba(74, 222, 128, 0.78), 0 0 18px rgba(34, 197, 94, 0.42);
+            box-shadow: 0 0 12px rgba(74, 222, 128, 0.24);
+        }
+
     </style>
 </head>
 <body class="bg-stone-900 text-stone-100 min-h-screen flex flex-col select-none">
@@ -485,6 +499,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto p-2 md:p-3 grid grid-cols-1 lg:grid-cols-3 gap-2.5 items-start">
         <div class="lg:col-span-2 flex flex-col gap-2">
             <div class="bg-stone-900 px-2.5 py-1.5 rounded-xl border border-stone-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
                 <div class="relative">
                     <button type="button" onclick="toggleCustomDropdown()" id="customDropdownBtn" class="bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1 text-xs text-emerald-400 font-bold flex items-center gap-2 focus:outline-none focus:border-emerald-500 transition">
                         <span>📍 <span id="selectedZoneLabel">Dickson</span></span>
@@ -499,6 +514,11 @@
                         <div onclick="selectCustomZone('lortholjan', 'Lorthöljan')" class="px-3 py-1.5 text-emerald-400 font-bold hover:bg-emerald-950/60 cursor-pointer border-b border-stone-900 transition whitespace-nowrap">Lorthöljan</div>
                         <div onclick="selectCustomZone('ingvarssons', 'Ingvarssons')" class="px-3 py-1.5 text-emerald-400 font-bold hover:bg-emerald-950/60 cursor-pointer transition whitespace-nowrap">Ingvarssons</div>
                     </div>
+                </div>
+                <button type="button" onclick="openRulesModal()" id="rulesMenuBtn" class="bg-stone-950 hover:bg-amber-950/50 border border-amber-500/40 rounded-lg px-2.5 py-1 text-xs text-amber-300 font-bold flex items-center gap-1.5 focus:outline-none focus:border-amber-400 transition whitespace-nowrap">
+                    <span>📜</span>
+                    <span>Regler</span>
+                </button>
                 </div>
 
                 <div class="flex items-center gap-1.5 text-xs">
@@ -639,15 +659,6 @@
 
         <!-- === 6. SIDOPANEL (REGLER, FISKEVÅRDSLOGGBOK, FÅNGSTDAGBOK & GÄSTBOK) === -->
         <div class="flex flex-col gap-2">
-            <div class="bg-stone-900 p-2.5 rounded-xl border border-amber-500/35 flex flex-col gap-1.5">
-                <h3 class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                    <span>📜</span> Regler
-                </h3>
-                <p class="text-[11px] text-stone-300 leading-relaxed">
-                    Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte ska vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
-                </p>
-            </div>
-
             <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800 flex flex-col gap-1.5">
                 <h3 class="text-[11px] font-bold text-emerald-400 flex items-center justify-between">
                     <span>🌱 Fiskevårdsloggbok</span>
@@ -5982,6 +5993,93 @@
         // --- 9L. STARTA RENDERLOOP ---
         resizeCanvas();
         draw();
+    
+        function openRulesModal() {
+            const dd = document.getElementById("customDropdownList");
+            if (dd && !dd.classList.contains("hidden")) dd.classList.add("hidden");
+            const modal = document.getElementById("rulesModal");
+            if (modal) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+        }
+        function closeRulesModal() {
+            const modal = document.getElementById("rulesModal");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        }
+        function applyBiotopeCompletionGlow() {
+            const statChecks = [
+                { id: "statGravel", done: (typeof stretchGravelCount !== "undefined" ? stretchGravelCount : 0) >= 2 },
+                { id: "statBoulders", done: (typeof stretchBoulderCount !== "undefined" ? stretchBoulderCount : 0) >= 2 },
+                { id: "statNursery", done: (typeof stretchNurseryCount !== "undefined" ? stretchNurseryCount : 0) >= 2 },
+                { id: "statTrees", done: (typeof stretchTreeCount !== "undefined" ? stretchTreeCount : 0) >= 2 },
+                { id: "statBushes", done: (typeof stretchBushCount !== "undefined" ? stretchBushCount : 0) >= 2 },
+                { id: "statLadders", done: !!(typeof gameWorld !== "undefined" && gameWorld && gameWorld.laddersFixed) }
+            ];
+            statChecks.forEach(({ id, done }) => {
+                const valEl = document.getElementById(id);
+                if (!valEl) return;
+                valEl.classList.toggle("biotop-done-glow", !!done);
+                if (valEl.parentElement) {
+                    valEl.parentElement.classList.toggle("border-emerald-500/50", !!done);
+                }
+            });
+
+            document.querySelectorAll("#biotopRequirementChecklist .biotop-req-item").forEach((el) => {
+                el.classList.toggle("biotop-done-glow", el.classList.contains("is-done"));
+            });
+
+            const counterEl = document.getElementById("completedStretchesCounter");
+            if (counterEl) {
+                counterEl.classList.toggle("biotop-done-glow", counterEl.classList.contains("is-complete"));
+            }
+
+            const badgeEl = document.getElementById("riverBigFishBadge");
+            if (badgeEl) {
+                const text = (badgeEl.textContent || "").trim();
+                const isReady = badgeEl.classList.contains("is-ready") || text.includes("Stor fisk trivs") || text.includes("Stor fisk - trivs");
+                badgeEl.classList.toggle("biotop-done-glow", isReady);
+            }
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            applyBiotopeCompletionGlow();
+            const observer = new MutationObserver(() => applyBiotopeCompletionGlow());
+            const targets = [
+                "riverBigFishBadge",
+                "completedStretchesCounter",
+                "biotopRequirementChecklist",
+                "statGravel",
+                "statBoulders",
+                "statNursery",
+                "statTrees",
+                "statBushes",
+                "statLadders"
+            ];
+            targets.forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) observer.observe(el, { childList: true, subtree: true, attributes: true, characterData: true });
+            });
+        });
+
     </script>
+
+    <!-- === REGLER-MODAL === -->
+    <div id="rulesModal" onclick="if(event.target===this) closeRulesModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-[110] p-3">
+        <div class="bg-stone-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-3.5 shadow-2xl flex flex-col gap-2 max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
+                <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <span>📜</span> Regler
+                </h3>
+                <button type="button" onclick="closeRulesModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-1.5 py-0.5">✕</button>
+            </div>
+            <p class="text-[11px] text-stone-300 leading-relaxed">
+                Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte ska vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
+            </p>
+        </div>
+    </div>
+
 </body>
 </html>
