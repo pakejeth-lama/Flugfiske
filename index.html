@@ -241,6 +241,28 @@
             text-shadow: 0 0 8px rgba(74, 222, 128, 0.78), 0 0 18px rgba(34, 197, 94, 0.42);
             box-shadow: 0 0 12px rgba(74, 222, 128, 0.24);
         }
+        .status-card-emerald {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(9, 13, 12, 0.92));
+            border: 1px solid rgba(52, 211, 153, 0.42);
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.16), inset 0 0 10px rgba(16, 185, 129, 0.08);
+            transition: all 0.25s ease;
+        }
+        .status-card-emerald.is-active-glow {
+            background: linear-gradient(135deg, rgba(6, 95, 70, 0.68), rgba(4, 47, 46, 0.92));
+            border-color: rgba(74, 222, 128, 0.85);
+            box-shadow: 0 0 18px rgba(74, 222, 128, 0.42), 0 0 34px rgba(16, 185, 129, 0.2), inset 0 0 12px rgba(74, 222, 128, 0.18);
+        }
+        .status-card-cyan {
+            background: linear-gradient(135deg, rgba(12, 74, 110, 0.44), rgba(9, 12, 16, 0.92));
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            box-shadow: 0 0 14px rgba(14, 165, 233, 0.16), inset 0 0 10px rgba(56, 189, 248, 0.08);
+            transition: all 0.25s ease;
+        }
+        .status-card-cyan.is-active-glow {
+            background: linear-gradient(135deg, rgba(7, 89, 133, 0.72), rgba(8, 47, 73, 0.94));
+            border-color: rgba(56, 189, 248, 0.9);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.48), 0 0 36px rgba(14, 165, 233, 0.24), inset 0 0 14px rgba(125, 211, 252, 0.2);
+        }
 
     </style>
 </head>
@@ -516,8 +538,12 @@
                     </div>
                 </div>
                 <button type="button" onclick="openRulesModal()" id="rulesMenuBtn" class="bg-stone-950 hover:bg-amber-950/50 border border-amber-500/40 rounded-lg px-2.5 py-1 text-xs text-amber-300 font-bold flex items-center gap-1.5 focus:outline-none focus:border-amber-400 transition whitespace-nowrap">
-                    <span>📜</span>
-                    <span>Regler</span>
+                    <span>ℹ️</span>
+                    <span>Info</span>
+                </button>
+                <button type="button" onclick="openHighscoreModal()" id="highscoreTopBtn" class="bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/60 rounded-lg px-2.5 py-1 text-xs text-amber-300 hover:text-amber-200 font-bold flex items-center gap-1.5 focus:outline-none focus:border-amber-400 transition whitespace-nowrap shadow-xs">
+                    <span>🏆</span>
+                    <span>Highscore</span>
                 </button>
                 </div>
 
@@ -621,17 +647,26 @@
                     </div>
                 </div>
                 <div id="biotopRequirementChecklist" class="biotop-req-checklist mb-2"></div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[10px]">
-                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
-                        <span class="text-stone-400 block leading-tight">Vandringshinder</span>
-                        <span id="statLadders" class="font-bold text-stone-100">Ej åtgärdat</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                    <div id="damStatusCard" class="status-card-emerald px-3 py-2 rounded-xl flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center text-sm shrink-0 shadow-[0_0_10px_rgba(52,211,153,0.3)]">🌿</span>
+                            <div class="min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-300/85 block leading-tight">Vandringshinder</span>
+                                <span id="statLadders" class="font-extrabold text-emerald-200 text-xs block truncate drop-shadow-[0_0_6px_rgba(74,222,128,0.55)]">Ej åtgärdat</span>
+                            </div>
+                        </div>
+                        <span id="damStatusPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 shrink-0">Fria vägar</span>
                     </div>
-                    <button type="button" onclick="openHighscoreModal()" class="bg-amber-600/20 hover:bg-amber-600/35 px-2 py-1.5 rounded-lg border border-amber-500 text-center flex items-center justify-center transition cursor-pointer group">
-                        <span class="text-amber-300 font-bold group-hover:text-amber-200">🏆 Highscore</span>
-                    </button>
-                    <div id="flowBonusBox" class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
-                        <span class="text-stone-400 block leading-tight">Bonusflöde</span>
-                        <span id="flowBonusValue" class="font-bold text-cyan-300">0 m³/s</span>
+                    <div id="flowBonusBox" class="status-card-cyan px-3 py-2 rounded-xl flex items-center justify-between gap-2.5" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sm shrink-0 shadow-[0_0_10px_rgba(56,189,248,0.35)]">🌊</span>
+                            <div class="min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-300/85 block leading-tight">Bonusflöde</span>
+                                <span id="flowBonusValue" class="font-extrabold text-cyan-200 text-xs block truncate drop-shadow-[0_0_6px_rgba(56,189,248,0.65)]">0 m³/s</span>
+                            </div>
+                        </div>
+                        <span id="flowBonusPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-950/90 text-cyan-300 border border-sky-400/45 shrink-0">Omlöp</span>
                     </div>
                 </div>
             </div>
@@ -2808,12 +2843,12 @@
             if (bonusEl) {
                 bonusEl.innerText = bonus > 0 ? `+${bonus.toFixed(1).replace('.', ',')} m³/s` : `0 m³/s`;
             }
+            const flowPill = document.getElementById('flowBonusPill');
             if (bonusBox) {
-                if (bonus > 0) {
-                    bonusBox.className = "bg-cyan-950/70 px-2 py-1.5 rounded-lg border border-cyan-500/60";
-                } else {
-                    bonusBox.className = "bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800";
-                }
+                bonusBox.classList.toggle('is-active-glow', bonus > 0);
+            }
+            if (flowPill) {
+                flowPill.innerText = bonus > 0 ? "Aktivt flöde" : "Omlöp";
             }
         }
 
@@ -4349,6 +4384,14 @@
 
 
             document.getElementById('statLadders').innerText = gameWorld.laddersFixed ? "ÅTGÄRDAT" : `${s.damPoints} / ${s.damTarget} p`;
+            const damCardEl = document.getElementById('damStatusCard');
+            const damPillEl = document.getElementById('damStatusPill');
+            if (damCardEl) {
+                damCardEl.classList.toggle('is-active-glow', Boolean(gameWorld.laddersFixed || (s.damPoints || 0) > 0));
+            }
+            if (damPillEl) {
+                damPillEl.innerText = gameWorld.laddersFixed ? "Öppet" : `${Math.round(Math.min(100, ((s.damPoints || 0) / (s.damTarget || 10000)) * 100))}%`;
+            }
 
             let damPercent = Math.min(100, (s.damPoints / s.damTarget) * 100);
             document.getElementById('damProgressText').innerText = gameWorld.laddersFixed ? "Vandringshinder Åtgärdat!" : `Insamlad: ${s.damPoints} / ${s.damTarget} p`;
@@ -6097,7 +6140,7 @@
         <div class="bg-stone-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-3.5 shadow-2xl flex flex-col gap-2 max-h-[85vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
                 <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                    <span>📜</span> Regler
+                    <span>ℹ️</span> Info
                 </h3>
                 <button type="button" onclick="closeRulesModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-1.5 py-0.5">✕</button>
             </div>
