@@ -4347,11 +4347,7 @@
 
             document.getElementById('btnDam').setAttribute("onclick", `contributeToDam(${dCost})`);
 
-            document.getElementById('statGravel').innerText = (zState.gravels || []).length + " st";
-            document.getElementById('statBoulders').innerText = (zState.boulders || []).length + " st";
-            document.getElementById('statNursery').innerText = (zState.nurseries || []).length + " st";
-            document.getElementById('statTrees').innerText = (s.trees || 0) + " st";
-            document.getElementById('statBushes').innerText = (s.bushes || 0) + " st";
+
             document.getElementById('statLadders').innerText = gameWorld.laddersFixed ? "ÅTGÄRDAT" : `${s.damPoints} / ${s.damTarget} p`;
 
             let damPercent = Math.min(100, (s.damPoints / s.damTarget) * 100);
@@ -6026,6 +6022,7 @@
 
         // --- 9L. STARTA RENDERLOOP ---
         resizeCanvas();
+        updateUI();
         draw();
     
         function openRulesModal() {
