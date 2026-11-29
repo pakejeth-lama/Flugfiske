@@ -1327,42 +1327,137 @@
         }
         window.getHallOfFameSummaryData = getHallOfFameSummaryData;
 
-        window.saveCatchToFirebase = async function(anglerName, species, size, fly, zoneName, equipment) {
+        const CATCH_QUEUE_STORAGE_KEY = "savean_pending_catches_v1";
+        let catchQueueSyncInFlight = false;
+
+        function readPendingCatchQueue() {
+            try {
+                const raw = localStorage.getItem(CATCH_QUEUE_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function writePendingCatchQueue(items) {
+            try {
+                localStorage.setItem(CATCH_QUEUE_STORAGE_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+            } catch (e) {
+                console.warn("Kunde inte spara lokal fångstkö:", e);
+            }
+        }
+
+        function enqueueCatchLocally(payload) {
+            const queue = readPendingCatchQueue();
+            if (!queue.some(item => item && item.catchId === payload.catchId)) {
+                queue.push(payload);
+                writePendingCatchQueue(queue);
+            }
+            return queue.length;
+        }
+
+        async function syncSingleCatchItem(user, item) {
+            const docRef = doc(db, "highscores", item.catchId);
+            await setDoc(docRef, {
+                catchId: item.catchId,
+                uid: user ? user.uid : (item.uid || null),
+                angler: item.angler,
+                species: item.species,
+                size: item.size,
+                fly: item.fly,
+                equipment: item.equipment || "Standard",
+                zone: item.zone,
+                week: item.seasonId,
+                seasonId: item.seasonId,
+                timestamp: item.timestamp
+            }, { merge: true });
+
+            await persistPlayerPbAndSpeciesBest(item.angler, item.species, item.size, item.zone, item.fly, item.seasonId);
+            await updateAllTimeHallOfFameIfRecord({
+                angler: item.angler,
+                species: item.species,
+                size: item.size,
+                zone: item.zone,
+                fly: item.fly,
+                seasonId: item.seasonId
+            }, true);
+        }
+
+        window.flushPendingCatches = async function() {
+            if (catchQueueSyncInFlight) return;
+            const initialQueue = readPendingCatchQueue();
+            if (initialQueue.length === 0) return;
+            if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+            catchQueueSyncInFlight = true;
+            let syncedAny = false;
             try {
                 const user = await ensureAnonymousAuth();
-                const sInfo = getEvenWeekSeasonInfo(new Date());
-                const evenSeason = normalizeSeasonKey(sInfo.seasonId);
-                const numSize = parseNumericSize(size);
-                const cleanAngler = String(anglerName || "Fiskare").trim() || "Fiskare";
+                if (!user) return;
 
-                await addDoc(collection(db, "highscores"), {
-                    uid: user ? user.uid : null,
-                    angler: cleanAngler,
-                    species: species,
-                    size: numSize,
-                    fly: fly,
-                    equipment: equipment || "Standard",
-                    zone: zoneName,
-                    week: evenSeason,
-                    seasonId: evenSeason,
-                    timestamp: new Date().toISOString()
-                });
-
-                invalidateHighscoreCache();
-
-                await persistPlayerPbAndSpeciesBest(cleanAngler, species, numSize, zoneName, fly, evenSeason);
-                await updateAllTimeHallOfFameIfRecord({
-                    angler: cleanAngler,
-                    species,
-                    size: numSize,
-                    zone: zoneName,
-                    fly,
-                    seasonId: evenSeason
-                }, true);
+                while (true) {
+                    const currentQueue = readPendingCatchQueue();
+                    if (currentQueue.length === 0) break;
+                    const nextItem = currentQueue[0];
+                    if (!nextItem || !nextItem.catchId) {
+                        writePendingCatchQueue(currentQueue.slice(1));
+                        continue;
+                    }
+                    await syncSingleCatchItem(user, nextItem);
+                    const afterQueue = readPendingCatchQueue().filter(x => x && x.catchId !== nextItem.catchId);
+                    writePendingCatchQueue(afterQueue);
+                    syncedAny = true;
+                }
             } catch (e) {
-                console.error("Fel vid sparande till Firebase:", e);
+                console.warn("Fångstkö pausad – försöker igen automatiskt:", e);
+            } finally {
+                catchQueueSyncInFlight = false;
+                if (syncedAny) {
+                    invalidateHighscoreCache();
+                }
             }
         };
+
+        window.saveCatchToFirebase = async function(anglerName, species, size, fly, zoneName, equipment) {
+            const sInfo = getEvenWeekSeasonInfo(new Date());
+            const evenSeason = normalizeSeasonKey(sInfo.seasonId);
+            const numSize = parseNumericSize(size);
+            const cleanAngler = String(anglerName || "Fiskare").trim() || "Fiskare";
+            const catchId = `catch_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
+            const item = {
+                catchId,
+                uid: auth.currentUser ? auth.currentUser.uid : null,
+                angler: cleanAngler,
+                species: species,
+                size: numSize,
+                fly: fly,
+                equipment: equipment || "Standard",
+                zone: zoneName,
+                week: evenSeason,
+                seasonId: evenSeason,
+                timestamp: new Date().toISOString()
+            };
+
+            // 1. Spara omedelbart lokalt så fångsten aldrig går förlorad vid nätverksavbrott eller flikbyte
+            enqueueCatchLocally(item);
+
+            // 2. Försök synka kön till Firestore direkt
+            await window.flushPendingCatches();
+        };
+
+        window.addEventListener("online", () => {
+            window.flushPendingCatches();
+        });
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden" || document.visibilityState === "visible") {
+                window.flushPendingCatches();
+            }
+        });
+        window.addEventListener("pagehide", () => {
+            window.flushPendingCatches();
+        });
 
         // --- 8E. HIGHSCORE-RENDERING, PB-HÄMTNING & FISKEVÅRDSLOGGBOK ---
         function escapeJsAttr(val) {
@@ -1375,6 +1470,9 @@
         }
 
         window.fetchHighscores = async function() {
+            if (window.flushPendingCatches) {
+                await window.flushPendingCatches();
+            }
             const salmonListEl = document.getElementById('highscoreSalmonList');
             const troutListEl = document.getElementById('highscoreTroutList');
             const hofEl = document.getElementById('hallOfFameContent');
@@ -1544,9 +1642,24 @@
             return pbs;
         };
 
-        window.savePlayerStateToFirebase = async function(anglerName, stateData) {
+        let pendingPlayerSyncState = null;
+        window.flushPendingPlayerState = async function() {
+            if (!pendingPlayerSyncState) return;
+            const { anglerName, payload } = pendingPlayerSyncState;
             try {
                 const user = await ensureAnonymousAuth();
+                if (!user) return;
+                payload.uid = user.uid;
+                payload.lastActive = new Date().toISOString();
+                await setDoc(doc(db, "players", anglerName), payload, { merge: true });
+                pendingPlayerSyncState = null;
+            } catch (e) {
+                console.warn("Spelarsynk sparad i vänteläge:", e);
+            }
+        };
+
+        window.savePlayerStateToFirebase = async function(anglerName, stateData) {
+            try {
                 const evenSeason = normalizeSeasonKey(getCurrentWeekKey());
                 const payload = {
                     name: anglerName,
@@ -1555,15 +1668,31 @@
                     ...stateData
                 };
                 payload.seasonId = normalizeSeasonKey(payload.seasonId || evenSeason);
+                pendingPlayerSyncState = { anglerName, payload };
+
+                const user = await ensureAnonymousAuth();
                 if (user) {
                     payload.uid = user.uid;
                 }
                 await setDoc(doc(db, "players", anglerName), payload, { merge: true });
+                pendingPlayerSyncState = null;
                 window.fetchGuestbook();
             } catch (e) {
                 console.error("Fel vid molnsynk:", e);
             }
         };
+
+        window.addEventListener("online", () => {
+            window.flushPendingPlayerState();
+        });
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") {
+                window.flushPendingPlayerState();
+            }
+        });
+        window.addEventListener("pagehide", () => {
+            window.flushPendingPlayerState();
+        });
 
         window.resetPlayerMiniGameLocksInCloud = async function(anglerName, targetDateStr) {
             await ensureAnonymousAuth();
@@ -1816,6 +1945,7 @@
 
         ensureAnonymousAuth().then(async () => {
             await runAutoSeasonRolloverIfNeeded();
+            await window.flushPendingCatches();
             window.fetchBiotopeLogsFromFirebase();
             window.fetchGuestbook();
         });
