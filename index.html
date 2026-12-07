@@ -555,7 +555,7 @@
                 <div class="absolute top-1.5 left-2 right-2 bg-stone-900/90 backdrop-blur px-2.5 py-1 rounded-lg border border-stone-800 text-[10px] md:text-[11px] flex flex-wrap justify-between items-center gap-2 z-20 shadow">
                     <div class="flex items-center gap-2.5">
                         <span>Fluga: <strong id="currentFlyName" class="text-emerald-400">Fireball (6#)</strong></span>
-                        <span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-orange-400 underline">På gång</strong> 🪧</span>
+                        <span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-rose-400 underline">Kritisk</strong> 🪧</span>
                         <span>Kast: <strong id="castsLeft" class="text-amber-400">5 / 5</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5">
@@ -1133,10 +1133,45 @@
             const expectedPrev = getPreviousSeasonWeeks(normCurr)[0] || "";
             const normPrev = explicitPrev || statePrev || expectedPrev;
 
-            const allSnap = await getDocs(collection(db, "highscores")).catch(() => null);
+            const [allSnap, pbSnap, hofAllSnap] = await Promise.all([
+                getDocs(collection(db, "highscores")).catch(() => null),
+                getDocs(collection(db, "player_pbs")).catch(() => null),
+                getDocs(collection(db, "hall_of_fame")).catch(() => null)
+            ]);
+
             const docsList = [];
             if (allSnap) {
                 allSnap.forEach(d => docsList.push({ id: d.id, ...(d.data() || {}) }));
+            }
+
+            const pbList = [];
+            if (pbSnap) {
+                pbSnap.forEach(d => {
+                    const data = d.data() || {};
+                    let decodedId = d.id;
+                    try { decodedId = decodeURIComponent(d.id); } catch (_) {}
+                    const angler = String(data.angler || decodedId || "").trim();
+                    const recs = data.records && typeof data.records === "object" ? data.records : {};
+                    for (const [spKey, recVal] of Object.entries(recs)) {
+                        const recObj = (recVal && typeof recVal === "object") ? recVal : { size: recVal };
+                        pbList.push({
+                            ...recObj,
+                            angler,
+                            species: recObj.species || spKey,
+                            seasonId: recObj.seasonId || recObj.week || ""
+                        });
+                    }
+                });
+            }
+
+            const existingHofBySeason = {};
+            if (hofAllSnap) {
+                hofAllSnap.forEach(d => {
+                    if (d.id === "all_time_records") return;
+                    const data = d.data() || {};
+                    const sKey = normalizeSeasonKey(data.seasonId || d.id);
+                    if (sKey) existingHofBySeason[sKey] = data;
+                });
             }
 
             const olderSeasonIds = new Set();
@@ -1145,8 +1180,8 @@
                 if (s && s !== normCurr) olderSeasonIds.add(s);
             });
             if (normPrev && normPrev !== normCurr) {
-                const prevHofSnap = await getDoc(doc(db, "hall_of_fame", normPrev)).catch(() => null);
-                if (!prevHofSnap || !prevHofSnap.exists()) {
+                const prevEntry = existingHofBySeason[normPrev];
+                if (!prevEntry || (!prevEntry.salmon && !prevEntry.trout)) {
                     olderSeasonIds.add(normPrev);
                 }
             }
@@ -1160,7 +1195,10 @@
             }
 
             for (const targetSeason of olderSeasonIds) {
-                const seasonCandidates = docsList.filter(c => normalizeSeasonKey(c.seasonId || c.week) === targetSeason);
+                const hsCandidates = docsList.filter(c => normalizeSeasonKey(c.seasonId || c.week) === targetSeason);
+                const pbCandidates = pbList.filter(c => normalizeSeasonKey(c.seasonId || c.week) === targetSeason);
+                const seasonCandidates = [...hsCandidates, ...pbCandidates];
+
                 const bestSalmon = seasonCandidates
                     .filter(c => detectHofSpeciesCategory(c.species) === "salmon")
                     .sort((a, b) => getFishMetric(b) - getFishMetric(a))[0] || null;
@@ -1176,24 +1214,26 @@
                     await updateAllTimeHallOfFameIfRecord({ ...bestTrout, seasonId: targetSeason }, false).catch(() => {});
                 }
 
-                const existingHof = await getDoc(doc(db, "hall_of_fame", targetSeason)).catch(() => null);
-                const existingData = existingHof && existingHof.exists() ? (existingHof.data() || {}) : {};
+                const existingData = existingHofBySeason[targetSeason] || {};
+                const resolvedSalmon = bestSalmon ? {
+                    angler: bestSalmon.angler || "Okänd",
+                    size: getFishMetric(bestSalmon),
+                    zone: bestSalmon.zone || "",
+                    fly: bestSalmon.fly || ""
+                } : (existingData.salmon || null);
+
+                const resolvedTrout = bestTrout ? {
+                    angler: bestTrout.angler || "Okänd",
+                    size: getFishMetric(bestTrout),
+                    zone: bestTrout.zone || "",
+                    fly: bestTrout.fly || ""
+                } : (existingData.trout || null);
 
                 await setDoc(doc(db, "hall_of_fame", targetSeason), {
                     seasonId: targetSeason,
                     archivedAt: new Date().toISOString(),
-                    salmon: bestSalmon ? {
-                        angler: bestSalmon.angler || "Okänd",
-                        size: getFishMetric(bestSalmon),
-                        zone: bestSalmon.zone || "",
-                        fly: bestSalmon.fly || ""
-                    } : (existingData.salmon || null),
-                    trout: bestTrout ? {
-                        angler: bestTrout.angler || "Okänd",
-                        size: getFishMetric(bestTrout),
-                        zone: bestTrout.zone || "",
-                        fly: bestTrout.fly || ""
-                    } : (existingData.trout || null)
+                    salmon: resolvedSalmon,
+                    trout: resolvedTrout
                 }, { merge: true }).catch(() => {});
             }
 
@@ -1202,6 +1242,23 @@
                 if (normS && normS !== normCurr) {
                     await deleteDoc(doc(db, "highscores", item.id)).catch(() => {});
                 }
+            }
+
+            // Återställ gemensam värld vid säsongsbyte så beståndet börjar lågt och byggs upp via progression
+            if (statePrev && statePrev !== normCurr) {
+                await setDoc(doc(db, "world_zones", "shared_savean"), {
+                    population: 55,
+                    maxPop: 240,
+                    trees: 2,
+                    bushes: 2,
+                    damPoints: 0,
+                    damTarget: 10000,
+                    laddersFixed: false,
+                    flowBonus: 0,
+                    flowBonusDate: getLocalDateString(),
+                    seasonId: normCurr,
+                    zones: {}
+                }, { merge: true }).catch(() => {});
             }
 
             await setDoc(stateRef, {
@@ -1273,7 +1330,8 @@
                 const size = getFishMetric(rawEntry);
                 const angler = String(rawEntry.angler || rawEntry.playerName || "").trim();
                 if (size <= 0 || !angler) return;
-                const sKey = normalizeSeasonKey(rawEntry.seasonId || rawEntry.week || getCurrentWeekKey());
+                const rawSeason = rawEntry.seasonId || rawEntry.week || "";
+                const sKey = rawSeason ? normalizeSeasonKey(rawSeason) : "";
                 candidatesByCategory[category].push({
                     sourcePriority,
                     angler,
@@ -1318,55 +1376,68 @@
             }
 
             let storedAllTime = {};
-            const previousSeasons = [];
+            const seasonMap = new Map();
             const activeSeasonKey = normalizeSeasonKey(getCurrentWeekKey());
+
+            const upsertSeasonWinner = (sKey, salmonObj, troutObj) => {
+                if (!sKey || sKey === activeSeasonKey) return;
+                const existing = seasonMap.get(sKey) || { id: sKey, seasonId: sKey, salmon: null, trout: null };
+                if (salmonObj && getFishMetric(salmonObj) > getFishMetric(existing.salmon)) {
+                    existing.salmon = salmonObj;
+                }
+                if (troutObj && getFishMetric(troutObj) > getFishMetric(existing.trout)) {
+                    existing.trout = troutObj;
+                }
+                seasonMap.set(sKey, existing);
+            };
+
             if (hofSnap) {
                 hofSnap.forEach(d => {
                     const data = d.data() || {};
                     if (d.id === "all_time_records") {
                         storedAllTime = data;
-                        if (data.salmon) {
-                            addCandidate("salmon", 3, data.salmon, data.salmon.recordCatches || 1);
-                        }
-                        if (data.trout) {
-                            addCandidate("trout", 3, data.trout, data.trout.recordCatches || 1);
-                        }
+                        if (data.salmon) addCandidate("salmon", 3, data.salmon, data.salmon.recordCatches || 1);
+                        if (data.trout) addCandidate("trout", 3, data.trout, data.trout.recordCatches || 1);
                     } else {
-                        const m = d.id.match(/W(\d{1,2})/i);
-                        if (m && parseInt(m[1], 10) % 2 !== 0) return;
                         const sKey = normalizeSeasonKey(data.seasonId || d.id);
                         if (data.salmon) addCandidate("salmon", 3, { ...data.salmon, seasonId: sKey }, 1);
                         if (data.trout) addCandidate("trout", 3, { ...data.trout, seasonId: sKey }, 1);
-                        if (sKey && sKey !== activeSeasonKey) {
-                            previousSeasons.push({
-                                id: d.id,
-                                seasonId: sKey,
-                                salmon: data.salmon || null,
-                                trout: data.trout || null
-                            });
-                        }
+                        upsertSeasonWinner(sKey, data.salmon || null, data.trout || null);
                     }
                 });
             }
 
             const expectedPrevSeason = getPreviousSeasonWeeks(activeSeasonKey)[0];
-            if (expectedPrevSeason && !previousSeasons.some(s => normalizeSeasonKey(s.seasonId) === expectedPrevSeason)) {
-                const prevSalmon = candidatesByCategory.salmon
-                    .filter(c => normalizeSeasonKey(c.seasonId) === expectedPrevSeason)
-                    .sort((a, b) => b.size - a.size)[0] || null;
-                const prevTrout = candidatesByCategory.trout
-                    .filter(c => normalizeSeasonKey(c.seasonId) === expectedPrevSeason)
-                    .sort((a, b) => b.size - a.size)[0] || null;
-
-                previousSeasons.push({
-                    id: expectedPrevSeason,
-                    seasonId: expectedPrevSeason,
-                    salmon: prevSalmon ? { angler: prevSalmon.angler, size: prevSalmon.size, zone: prevSalmon.zone, fly: prevSalmon.fly } : null,
-                    trout: prevTrout ? { angler: prevTrout.angler, size: prevTrout.size, zone: prevTrout.zone, fly: prevTrout.fly } : null
-                });
+            if (expectedPrevSeason && !seasonMap.has(expectedPrevSeason)) {
+                seasonMap.set(expectedPrevSeason, { id: expectedPrevSeason, seasonId: expectedPrevSeason, salmon: null, trout: null });
             }
 
-            previousSeasons.sort((a, b) => normalizeSeasonKey(b.seasonId).localeCompare(normalizeSeasonKey(a.seasonId)));
+            for (const [sKey, entry] of seasonMap.entries()) {
+                const prevSalmon = candidatesByCategory.salmon
+                    .filter(c => c.seasonId === sKey)
+                    .sort((a, b) => b.size - a.size)[0] || null;
+                const prevTrout = candidatesByCategory.trout
+                    .filter(c => c.seasonId === sKey)
+                    .sort((a, b) => b.size - a.size)[0] || null;
+
+                if (prevSalmon && prevSalmon.size > getFishMetric(entry.salmon)) {
+                    entry.salmon = { angler: prevSalmon.angler, size: prevSalmon.size, zone: prevSalmon.zone, fly: prevSalmon.fly };
+                }
+                if (prevTrout && prevTrout.size > getFishMetric(entry.trout)) {
+                    entry.trout = { angler: prevTrout.angler, size: prevTrout.size, zone: prevTrout.zone, fly: prevTrout.fly };
+                }
+
+                if (entry.salmon || entry.trout) {
+                    setDoc(doc(db, "hall_of_fame", sKey), {
+                        seasonId: sKey,
+                        salmon: entry.salmon,
+                        trout: entry.trout
+                    }, { merge: true }).catch(() => {});
+                }
+            }
+
+            const previousSeasons = Array.from(seasonMap.values())
+                .sort((a, b) => normalizeSeasonKey(b.seasonId).localeCompare(normalizeSeasonKey(a.seasonId)));
 
             const pickBestForCategory = (category, fallbackStored) => {
                 const list = candidatesByCategory[category];
@@ -2054,7 +2125,7 @@
                     return docSnap.data();
                 } else {
                     const defaultWorld = {
-                        population: 140,
+                        population: 55,
                         maxPop: 240,
                         trees: 2,
                         bushes: 2,
@@ -2199,7 +2270,7 @@
             equipment: { brand: "Hardy", spec: "9 fot #6 (Enhands)" },
             zones: createFreshZones(),
             shared: {
-                population: 140,
+                population: 55,
                 maxPop: 240,
                 trees: 2,
                 bushes: 2,
@@ -4119,12 +4190,34 @@
                         gameWorld.castsRemaining = 5;
                         gameWorld.points = 700;
                         gameWorld.laddersFixed = false;
+                        gameWorld.shared.population = 55;
+                        gameWorld.shared.maxPop = 240;
+                        gameWorld.shared.trees = 2;
+                        gameWorld.shared.bushes = 2;
+                        gameWorld.shared.damPoints = 0;
                         gameWorld.shared.flowBonus = 0;
                         gameWorld.shared.flowBonusDate = todayStr;
                         gameWorld.zones = createFreshZones();
+
+                        if (window.saveSharedWorld) {
+                            await window.saveSharedWorld({
+                                population: 55,
+                                maxPop: 240,
+                                trees: 2,
+                                bushes: 2,
+                                damPoints: 0,
+                                damTarget: 10000,
+                                laddersFixed: false,
+                                flowBonus: 0,
+                                flowBonusDate: todayStr,
+                                seasonId: evenSeasonId,
+                                zones: {}
+                            });
+                        }
+
                         await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
                         if (didEvenWeekReset) {
-                            showCustomAlert("🏆 Ny 14-dagarsperiod (jämn vecka)! Spelplan, biotopvård och säsongs-XP är återställda (livstids-XP, PB & gästbok bevarade).", "Ny Säsong");
+                            showCustomAlert("🏆 Ny 14-dagarsperiod (jämn vecka)! Spelplan, biotopvård, bestånd och säsongs-XP är återställda för ny progression.", "Ny Säsong");
                         }
                     } else if (lastDate === todayStr) {
                         gameWorld.seasonId = evenSeasonId;
