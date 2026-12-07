@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Säveån Open World v3</title>
+    <title>Säveån Open World v4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- === 1. ANIMATIONER & LAYOUT-STILAR === -->
     <style>
@@ -130,7 +130,6 @@
             transform-origin: center;
         }
 
-
         .biotop-req-checklist {
             display: flex;
             flex-wrap: wrap;
@@ -252,18 +251,43 @@
             border-color: rgba(74, 222, 128, 0.85);
             box-shadow: 0 0 18px rgba(74, 222, 128, 0.42), 0 0 34px rgba(16, 185, 129, 0.2), inset 0 0 12px rgba(74, 222, 128, 0.18);
         }
+        /* Glöd borttagen runt bonusflödets rubrik och kort */
         .status-card-cyan {
-            background: linear-gradient(135deg, rgba(12, 74, 110, 0.44), rgba(9, 12, 16, 0.92));
-            border: 1px solid rgba(56, 189, 248, 0.42);
-            box-shadow: 0 0 14px rgba(14, 165, 233, 0.16), inset 0 0 10px rgba(56, 189, 248, 0.08);
+            background: rgba(12, 18, 24, 0.92);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: none;
             transition: all 0.25s ease;
         }
         .status-card-cyan.is-active-glow {
-            background: linear-gradient(135deg, rgba(7, 89, 133, 0.72), rgba(8, 47, 73, 0.94));
-            border-color: rgba(56, 189, 248, 0.9);
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.48), 0 0 36px rgba(14, 165, 233, 0.24), inset 0 0 14px rgba(125, 211, 252, 0.2);
+            background: rgba(10, 26, 38, 0.94);
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: none;
         }
 
+        .pop-status-critical {
+            color: #f87171 !important;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            text-shadow: 0 0 8px rgba(248, 113, 113, 0.45);
+        }
+        .pop-status-progress {
+            color: #fb923c !important;
+            background: rgba(249, 115, 22, 0.16);
+            border: 1px solid rgba(251, 146, 60, 0.55);
+            text-shadow: 0 0 8px rgba(251, 146, 60, 0.45);
+        }
+        .pop-status-ok {
+            color: #facc15 !important;
+            background: rgba(250, 204, 21, 0.16);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+        }
+        .pop-status-thriving {
+            color: #4ade80 !important;
+            background: rgba(74, 222, 128, 0.16);
+            border: 1px solid rgba(74, 222, 128, 0.6);
+            text-shadow: 0 0 9px rgba(74, 222, 128, 0.6);
+        }
     </style>
 </head>
 <body class="bg-stone-900 text-stone-100 min-h-screen flex flex-col select-none">
@@ -318,8 +342,10 @@
             </div>
             <div class="flex flex-col gap-2 text-xs overflow-y-auto overscroll-contain pr-0.5 flex-1 min-h-0" style="-webkit-overflow-scrolling: touch;">
                 <div id="profileXpSummary" class="bg-stone-950 p-2.5 rounded-xl border border-stone-800 text-[11px] text-emerald-400 shrink-0"></div>
+                <span class="font-bold text-amber-300 text-[11px] shrink-0">🏅 Personliga Meriter &amp; Säsongsuppdrag:</span>
+                <div id="profileAchievementsList" class="bg-stone-950 p-2.5 rounded-xl border border-stone-800 space-y-1.5 text-[11px] overflow-y-auto max-h-40 shrink-0" style="-webkit-overflow-scrolling: touch;"></div>
                 <span class="font-bold text-emerald-400 text-[11px] shrink-0">🏆 Personliga Rekord (PB):</span>
-                <div id="profilePbList" class="bg-stone-950 p-2.5 rounded-xl border border-stone-800 space-y-1.5 text-[11px] overflow-y-auto max-h-48" style="-webkit-overflow-scrolling: touch;">
+                <div id="profilePbList" class="bg-stone-950 p-2.5 rounded-xl border border-stone-800 space-y-1.5 text-[11px] overflow-y-auto max-h-40" style="-webkit-overflow-scrolling: touch;">
                     <p class="text-stone-500 italic text-center">Laddar rekord...</p>
                 </div>
             </div>
@@ -382,8 +408,8 @@
                 <button type="button" onclick="closePopulationModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-2 py-1">✕</button>
             </div>
             <div class="text-xs text-stone-300 space-y-2 leading-relaxed">
-                <p>Säveåns gemensamma fiskbestånd fluktuerar över tid på grund av naturslitage, fiskepress och hemtag av fisk. Varje dag har 5 kast och med <strong>Nästa dag</strong> kan du spela upp till 7 av 7 dagar (totalt 35 kast) per verkligt datum. Varje jämn vecka på måndag (v44, v46, v48...) återställs spelplanen och biotopvården, Hall of Fame uppdateras och säsongens highscore nollställs inför nästa 14-dagarsperiod – medan personliga rekord (PB), gästbok och all-time-rekord bevaras.</p>
-
+                <p>Säveåns beståndsstatus färgkodas efter biotopvården på sträckan och vandringshindret: <strong class="text-rose-400">Kritisk</strong> (mycket låg biotop), <strong class="text-orange-400">På gång</strong> (påbörjad biotopvård), <strong class="text-yellow-300">OK</strong> (stabil biotopvård) och <strong class="text-emerald-400">Välmående</strong> (hög biotopstandard &amp; öppna vägar).</p>
+                <p>Livstids-XP bevaras alltid, medan Säsongs-XP börjar om vid varje ny 14-dagarsperiod så du inte startar varje säsong med förra säsongens bonus. Varje jämn vecka på måndag återställs spelplan och biotopvård medan PB, gästbok och all-time-rekord bevaras.</p>
             </div>
             <button type="button" onclick="closePopulationModal()" class="w-full bg-stone-800 hover:bg-stone-700 text-stone-200 py-2 rounded-xl text-xs font-semibold transition">Stäng tavlan</button>
         </div>
@@ -456,7 +482,7 @@
             <div id="miniGamePanel_flow" class="hidden flex-col gap-2 bg-stone-950 p-3 rounded-xl border border-stone-800 text-xs">
                 <div class="flex justify-between items-center">
                     <span class="font-bold text-amber-300">🏞️ Flödesschema – Omlöpsbäck (7×5)</span>
-                    <span class="text-[10px] text-cyan-300 font-semibold">+4,5 m³/s (idag) • +25 p / +15 XP</span>
+                    <span class="text-[10px] text-cyan-300 font-semibold">+4,5 m³/s (idag) • +25 p / +20 XP</span>
                 </div>
                 <p id="flowStatusDesc" class="text-[11px] text-stone-400 leading-snug">
                     Vrid bäckbitarna så vattnet slingrar sig från <strong class="text-sky-400">IN</strong> till <strong class="text-emerald-400">UT</strong>. Matchande bäckskarvar kopplas ihop!
@@ -475,7 +501,7 @@
             <div id="miniGamePanel_tangle" class="hidden flex-col gap-2 bg-stone-950 p-3 rounded-xl border border-stone-800 text-xs">
                 <div class="flex justify-between items-center">
                     <span class="font-bold text-amber-300">🧶 Lintrassel (8 punkter)</span>
-                    <span class="text-[10px] text-emerald-400 font-semibold">+25 p / +15 XP</span>
+                    <span class="text-[10px] text-emerald-400 font-semibold">+25 p / +20 XP</span>
                 </div>
                 <p id="tangleStatusDesc" class="text-[11px] text-stone-400 leading-snug">
                     Dra de 8 punkterna tills inga linjer korsar varandra – då rätas trasslet ut automatiskt!
@@ -492,7 +518,7 @@
             <div id="miniGamePanel_drift" class="hidden flex-col gap-2 bg-stone-950 p-3 rounded-xl border border-stone-800 text-xs">
                 <div class="flex justify-between items-center">
                     <span class="font-bold text-amber-300">🪨 Bottendrift – Nymf förbi hinder</span>
-                    <span class="text-[10px] text-emerald-400 font-semibold">+25 p / +15 XP</span>
+                    <span class="text-[10px] text-emerald-400 font-semibold">+25 p / +20 XP</span>
                 </div>
                 <p id="driftMiniStatusDesc" class="text-[11px] text-stone-400 leading-snug">
                     Nymfen driver med strömmen från vänster till höger. Håll nere (eller använd upp/ner) för att styra förbi bottenstenarna till målfickan!
@@ -577,7 +603,12 @@
                 <div class="absolute top-1.5 left-2 right-2 bg-stone-900/90 backdrop-blur px-2.5 py-1 rounded-lg border border-stone-800 text-[10px] md:text-[11px] flex flex-wrap justify-between items-center gap-2 z-20 shadow">
                     <div class="flex items-center gap-2.5">
                         <span>Fluga: <strong id="currentFlyName" class="text-emerald-400">Fireball (6#)</strong></span>
-                        <span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-amber-400 underline">210</strong> st 🪧</span>
+                        <span onclick="openPopulationModal()" class="cursor-pointer hover:opacity-90 transition flex items-center gap-1" title="Klicka för infotavla">
+                            <span>Bestånd:</span>
+                            <span id="hudPopulationBadge" class="pop-status-ok px-1.5 py-0.5 rounded-md font-bold text-[10px] underline">
+                                <strong id="hudPopulation">210</strong> st • <span id="hudPopulationLabel">OK</span>
+                            </span>
+                        </span>
                         <span>Kast: <strong id="castsLeft" class="text-amber-400">5 / 5</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5">
@@ -660,13 +691,13 @@
                     </div>
                     <div id="flowBonusBox" class="status-card-cyan px-3 py-2 rounded-xl flex items-center justify-between gap-2.5" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sm shrink-0 shadow-[0_0_10px_rgba(56,189,248,0.35)]">🌊</span>
+                            <span class="w-7 h-7 rounded-lg bg-sky-950/80 border border-sky-500/30 flex items-center justify-center text-sm shrink-0">🌊</span>
                             <div class="min-w-0">
-                                <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-300/85 block leading-tight">Bonusflöde</span>
-                                <span id="flowBonusValue" class="font-extrabold text-cyan-200 text-xs block truncate drop-shadow-[0_0_6px_rgba(56,189,248,0.65)]">0 m³/s</span>
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-300 block leading-tight">Bonusflöde</span>
+                                <span id="flowBonusValue" class="font-extrabold text-cyan-200 text-xs block truncate">0 m³/s</span>
                             </div>
                         </div>
-                        <span id="flowBonusPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-950/90 text-cyan-300 border border-sky-400/45 shrink-0">Omlöp</span>
+                        <span id="flowBonusPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-950/90 text-cyan-300 border border-sky-500/30 shrink-0">Omlöp</span>
                     </div>
                 </div>
             </div>
@@ -814,7 +845,6 @@
         </div>
     </div>
 
-    <!-- KOMPAKT C&R / FISKVÄLFÄRDSMENY (STÄNGS EJ VID KLICK UTANFÖR) -->
     <div id="welfareModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[90] p-2.5">
         <div id="welfareCard" class="bg-stone-900 border border-emerald-500/40 rounded-2xl max-w-[300px] w-full p-3 shadow-2xl flex flex-col gap-2">
             <div class="flex items-center border-b border-stone-800 pb-1">
@@ -866,7 +896,6 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, limit, doc, getDoc, setDoc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // --- 8A. FIREBASE-INIT & ANONYM INLOGGNING ---
         const firebaseConfig = {
             apiKey: "AIzaSyCu_wYB1IljSf3PB1aAqC4hPlmTREslSA0",
             authDomain: "flugfiske-savean.firebaseapp.com",
@@ -906,7 +935,6 @@
             window.currentAuthUid = user ? user.uid : null;
         });
 
-        // --- 8B. SÄSONGSBERÄKNING (ENDAST JÄMNA VECKOR VAR 14:E DAG: 44, 46, 48...) ---
         let highscoreCache = { key: "", ts: 0, rows: [] };
         function invalidateHighscoreCache() {
             highscoreCache.ts = 0;
@@ -1035,7 +1063,6 @@
             return null;
         }
 
-        // --- 8C. HIGHSCORE-HÄMTNING & SÄSONGSÖVERGÅNG ---
         function buildSeasonVariantKeys(evenSeasonKey) {
             const norm = normalizeSeasonKey(evenSeasonKey);
             const m = norm.match(/^(\d{4})-W(\d{2})$/);
@@ -1086,7 +1113,6 @@
             };
 
             try {
-                // Hämta både på seasonId och week utan tidig unordered limit() så inga toppfiskar klipps bort
                 const [bySeasonSnap, byWeekSnap] = await Promise.all([
                     getDocs(query(collection(db, "highscores"), where("seasonId", "in", queryKeys))).catch(() => null),
                     getDocs(query(collection(db, "highscores"), where("week", "in", queryKeys))).catch(() => null)
@@ -1099,7 +1125,6 @@
                     byWeekSnap.forEach(d => addDocRow(d.id, d.data()));
                 }
 
-                // Fallback om äldre fångster i nuvarande säsong saknar standardformat på seasonId/week
                 if (mergedMap.size === 0) {
                     const fallbackSnap = await getDocs(collection(db, "highscores"));
                     fallbackSnap.forEach(d => addDocRow(d.id, d.data()));
@@ -1112,7 +1137,6 @@
                 }
             }
 
-            // Inkludera även eventuella lokalt köade fångster som väntar på uppladdning
             try {
                 const pending = typeof readPendingCatchQueue === "function" ? readPendingCatchQueue() : [];
                 pending.forEach((item, idx) => {
@@ -1270,7 +1294,6 @@
         }
         window.runAutoSeasonRolloverIfNeeded = runAutoSeasonRolloverIfNeeded;
 
-        // --- 8D. ALL-TIME HALL OF FAME (SÖKER HIGHSCORES -> PLAYER_PBS -> HALL_OF_FAME) ---
         async function persistPlayerPbAndSpeciesBest(anglerName, speciesLabel, sizeVal, zoneName, flyName, seasonId) {
             const cleanAngler = String(anglerName || "").trim();
             const numSize = parseNumericSize(sizeVal);
@@ -1617,10 +1640,7 @@
                 timestamp: new Date().toISOString()
             };
 
-            // 1. Spara omedelbart lokalt så fångsten aldrig går förlorad vid nätverksavbrott eller flikbyte
             enqueueCatchLocally(item);
-
-            // 2. Försök synka kön till Firestore direkt
             await window.flushPendingCatches();
             if (window.fetchCatchDiaryFromFirebase) {
                 window.fetchCatchDiaryFromFirebase();
@@ -1691,7 +1711,6 @@
             window.flushPendingCatches();
         });
 
-        // --- 8E. HIGHSCORE-RENDERING, PB-HÄMTNING & FISKEVÅRDSLOGGBOK ---
         function escapeJsAttr(val) {
             return String(val || "")
                 .replace(/\\/g, "\\\\")
@@ -2051,16 +2070,17 @@
 
                 let html = "";
                 visitors.forEach(v => {
-                    let xp = v.xp || 0;
+                    let lifetimeXp = v.lifetimeXp !== undefined ? v.lifetimeXp : (v.xp || 0);
+                    let seasonXp = v.seasonXp !== undefined ? v.seasonXp : 0;
                     let prestige = applyOneTimePrestigeFix(v.prestige || 0, v.name);
-                    let titleObj = getTitleAndProgress(xp, prestige);
+                    let titleObj = getTitleAndProgress(lifetimeXp, seasonXp, prestige);
                     let titleDisplay = prestige > 0 ? `${titleObj.title}<sup>${prestige}</sup>` : titleObj.title;
 
                     html += `
                         <div class="border-b border-stone-900 pb-1 flex justify-between items-center text-[11px]">
                             <div>
                                 <span class="font-bold text-amber-300 cursor-pointer hover:underline" onclick="openPlayerProfile('${escapeJsAttr(v.name)}')">🎣 ${v.name}</span>
-                                <span class="text-emerald-400 text-[9px] block">(${titleDisplay} • ${xp} XP)</span>
+                                <span class="text-emerald-400 text-[9px] block">(${titleDisplay} • ${lifetimeXp} Livstid / ${seasonXp} Säsong XP)</span>
                             </div>
                             <span class="text-stone-500 text-[9px]">${v.lastActive ? new Date(v.lastActive).toLocaleDateString() : ""}</span>
                         </div>
@@ -2186,7 +2206,6 @@
 
     <!-- === 9. HUVUDSPELLOGIK (TILLSTÅND, MINISPEL, XP, PROFIL, VÄDER, CANVAS & KAST) === -->
     <script>
-        // --- 9A. GLOBALT TILLSTÅND, ZONER & FLUGOR ---
         let lockedAnglerName = localStorage.getItem('savean_angler_name');
         
         function getLocalDateString() {
@@ -2212,6 +2231,8 @@
 
         let gameWorld = {
             points: 700,
+            lifetimeXp: 0,
+            seasonXp: 0,
             xp: 0,
             prestige: 0,
             flyCounts: {},
@@ -2221,6 +2242,9 @@
             dayOfSeason: 1,
             castsRemaining: 5,
             completedMiniGames: {},
+            achievements: {},
+            crStreak: 0,
+            speciesCaughtSet: [],
             equipment: { brand: "Hardy", spec: "9 fot #6 (Enhands)" },
             zones: createFreshZones(),
             shared: {
@@ -2315,6 +2339,26 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         let castLine = null;
+        let floatingXpPopups = [];
+
+        function spawnFloatingXpPopup(amount, reason = "", x = null, y = null) {
+            if (!amount || amount <= 0) return;
+            const zState = gameWorld.zones[currentZoneKey];
+            const rodX = (zState && zState.playerPos && zState.playerPos.x !== null) ? zState.playerPos.x : 56;
+            const rodY = (zState && zState.playerPos && zState.playerPos.y !== null) ? zState.playerPos.y : Math.max(60, (canvas.height || 260) - 48);
+            const targetX = x !== null ? x : (castLine ? castLine.currentX : rodX + 24);
+            const targetY = y !== null ? y : (castLine ? castLine.currentY : rodY - 14);
+
+            floatingXpPopups.push({
+                x: Math.max(48, Math.min((canvas.width || 400) - 48, targetX)),
+                y: Math.max(44, Math.min((canvas.height || 260) - 24, targetY)),
+                text: `+${amount} XP${reason ? ` • ${reason}` : ""}`,
+                alpha: 1.0,
+                vy: -0.65,
+                createdAt: Date.now()
+            });
+            if (floatingXpPopups.length > 6) floatingXpPopups.shift();
+        }
 
         // --- 9B. DAGLIGA MINISPEL (OMLÖPSBÄCK, LINTRASSEL & BOTTENDRIFT) ---
         function getMiniGameLocalKey(playerName = lockedAnglerName, dateStr = todayStr) {
@@ -2358,6 +2402,7 @@
                 gameWorld.completedMiniGames[todayStr].allThreeBonusAwarded = true;
                 gameWorld.points += 500;
                 gotAllThreeBonus = true;
+                unlockAchievement("full_day_river");
             }
 
             try {
@@ -2367,7 +2412,11 @@
             if (lockedAnglerName && window.savePlayerStateToFirebase) {
                 await window.savePlayerStateToFirebase(lockedAnglerName, {
                     completedMiniGames: gameWorld.completedMiniGames,
-                    points: gameWorld.points
+                    points: gameWorld.points,
+                    lifetimeXp: gameWorld.lifetimeXp,
+                    seasonXp: gameWorld.seasonXp,
+                    xp: gameWorld.lifetimeXp,
+                    achievements: gameWorld.achievements
                 });
             }
             return gotAllThreeBonus;
@@ -2885,12 +2934,12 @@
             const connectedToOutlet = visited[flowOutRow][COLS - 1] && flowCells[flowOutRow][COLS - 1].dirs.includes(1);
             if (connectedToOutlet) {
                 todayStr = getLocalDateString();
-                const gotAllThreeBonus = await markMiniGameCompletedToday('flow');
                 gameWorld.points += 25;
                 gameWorld.shared.flowBonus = 4.5;
                 gameWorld.shared.flowBonusDate = todayStr;
                 recomputeCurrentFlow();
-                addXp(15);
+                addXp(20, "Omlöp");
+                const gotAllThreeBonus = await markMiniGameCompletedToday('flow');
                 updateUI();
 
                 if (window.saveSharedWorld) {
@@ -2904,7 +2953,7 @@
                 triggerPuzzleWaveSweep();
                 if (gotAllThreeBonus) {
                     setTimeout(() => {
-                        showCustomAlert("🎉 Alla 3 minispel avklarade idag! Du får +500 fiskevårdspoäng i bonus!", "Minispelsbonus +500 p");
+                        showCustomAlert("🎉 Alla 3 minispel avklarade idag! Du får +500 fiskevårdspoäng i bonus & +250 XP!", "Minispelsbonus");
                     }, 1800);
                 }
             } else {
@@ -3063,15 +3112,15 @@
             if (tangleNodes.length === 8 && countTangleCrossings() === 0) {
                 tangleSolvedLock = true;
                 try {
-                    const gotAllThreeBonus = await markMiniGameCompletedToday('tangle');
                     gameWorld.points += 25;
-                    addXp(15);
+                    addXp(20, "Lintrassel");
+                    const gotAllThreeBonus = await markMiniGameCompletedToday('tangle');
                     updateUI();
                     closeMinigamesModal();
                     triggerPuzzleWaveSweep();
                     if (gotAllThreeBonus) {
                         setTimeout(() => {
-                            showCustomAlert("🎉 Alla 3 minispel avklarade idag! Du får +500 fiskevårdspoäng i bonus!", "Minispelsbonus +500 p");
+                            showCustomAlert("🎉 Alla 3 minispel avklarade idag! Du får +500 fiskevårdspoäng i bonus & +250 XP!", "Minispelsbonus");
                         }, 1800);
                     }
                 } finally {
@@ -3146,7 +3195,6 @@
             window.addEventListener('touchcancel', endDrag, { passive: false });
         })();
 
-        // --- BOTTENDRIFT (NYMF FÖRBI HINDER) ---
         function buildDriftCourse(w, h) {
             const laneY = Math.round(h * 0.52);
             const pocketY = Math.max(38, Math.min(h - 38, laneY + (Math.random() > 0.5 ? -28 : 28)));
@@ -3297,15 +3345,15 @@
                     driftSolvedLock = true;
                     stopDriftGame(false);
                     (async () => {
-                        const gotAllThreeBonus = await markMiniGameCompletedToday('drift');
                         gameWorld.points += 25;
-                        addXp(15);
+                        addXp(20, "Bottendrift");
+                        const gotAllThreeBonus = await markMiniGameCompletedToday('drift');
                         updateUI();
                         closeMinigamesModal();
                         triggerPuzzleWaveSweep();
                         if (gotAllThreeBonus) {
                             setTimeout(() => {
-                                showCustomAlert("🎉 Alla 3 minispel avklarade idag! Du får +500 fiskevårdspoäng i bonus!", "Minispelsbonus +500 p");
+                                showCustomAlert("🎉 Alla 3 minispel avklarade idag! Du får +500 fiskevårdspoäng i bonus & +250 XP!", "Minispelsbonus");
                             }, 1800);
                         }
                     })();
@@ -3429,7 +3477,43 @@
             });
         })();
 
-        // --- 9C. XP, TITLAR & PRESTIGE ---
+        // --- 9C. XP, TITLAR, MERITER & PRESTIGE (TVÅDELAD XP: LIVSTID + SÄSONG) ---
+        const SAVEAN_MAX_XP = 3600;
+
+        // Näst sista nivån (nivå 11) är "Mästare", sista nivån (nivå 12) är "Legendar"
+        const SAVEAN_LEVELS = [
+            { level: 1,  min: 0,    max: 150,  title: "Nybörjare vid ån",      ringFill: "#14532d", ringStroke: "#22c55e" },
+            { level: 2,  min: 150,  max: 340,  title: "Strömentusiast",        ringFill: "#0369a1", ringStroke: "#38bdf8" },
+            { level: 3,  min: 340,  max: 560,  title: "Vattenkännare",         ringFill: "#3f6212", ringStroke: "#84cc16" },
+            { level: 4,  min: 560,  max: 820,  title: "Sträckvandrare",        ringFill: "#0f766e", ringStroke: "#2dd4bf" },
+            { level: 5,  min: 820,  max: 1120, title: "Forsläsare",            ringFill: "#78350f", ringStroke: "#f59e0b" },
+            { level: 6,  min: 1120, max: 1460, title: "Knut- och tafsmästare", ringFill: "#581c87", ringStroke: "#a855f7" },
+            { level: 7,  min: 1460, max: 1840, title: "Biotopväktare",         ringFill: "#7c2d12", ringStroke: "#f97316" },
+            { level: 8,  min: 1840, max: 2240, title: "Fiskevårdare",          ringFill: "#1e3a8a", ringStroke: "#60a5fa" },
+            { level: 9,  min: 2240, max: 2660, title: "Strömjägare",           ringFill: "#881337", ringStroke: "#fb7185" },
+            { level: 10, min: 2660, max: 3100, title: "Å-veteran",             ringFill: "#4c1d95", ringStroke: "#c084fc" },
+            { level: 11, min: 3100, max: 3600, title: "Mästare",               ringFill: "#713f12", ringStroke: "#facc15" },
+            { level: 12, min: 3600, max: 3600, title: "Legendar",              ringFill: "#422006", ringStroke: "#eab308", isLegend: true }
+        ];
+
+        const SAVEAN_ACHIEVEMENTS = [
+            { id: "first_rapids",   title: "Första landade i forsen", xp: 150, desc: "Landa en fisk i Kåhögsforsen eller Dickson." },
+            { id: "careful_cr",     title: "Varsam återutsättning",   xp: 100, desc: "Släpp tillbaka 5 fiskar med C&R i rad." },
+            { id: "fungus_sampler", title: "Provtagaren",             xp: 150, desc: "Skicka in ditt första svampprov till forskningen." },
+            { id: "biotope_builder",title: "Biotopbyggare",           xp: 200, desc: "Placera biotopvård på minst 3 olika sträckor." },
+            { id: "full_day_river", title: "Heldag vid ån",           xp: 250, desc: "Klara alla tre dagliga minispel samma dag." },
+            { id: "migration_ally", title: "Vandringsvän",            xp: 200, desc: "Bidra till ett vandringshinder för första gången." },
+            { id: "species_hunter", title: "Artkännare",              xp: 175, desc: "Landa 4 olika fiskarter i Säveån." }
+        ];
+
+        function syncXpFields() {
+            const life = Math.max(0, Number(gameWorld.lifetimeXp ?? gameWorld.xp) || 0);
+            const seas = Math.max(0, Number(gameWorld.seasonXp) || 0);
+            gameWorld.lifetimeXp = life;
+            gameWorld.seasonXp = seas;
+            gameWorld.xp = life;
+        }
+
         function applyOneTimePrestigeFix(rawPrestige, syncName) {
             const p = Number(rawPrestige) || 0;
             const fixFlagKey = "fff_one_time_prestige_to_2_done";
@@ -3443,68 +3527,139 @@
             return p > 10 ? 2 : Math.max(0, Math.floor(p));
         }
 
-        function getTitleAndProgress(xp, prestige) {
-            const p = prestige || 0;
-            if (p > 0) {
-                return { title: "Säveå-Legendar", min: 0, max: 1350, current: xp, levelIndex: 7, isLegend: true };
+        function getTitleAndProgress(lifetimeXpInput, seasonXpInput, prestigeInput) {
+            let life = 0;
+            let seas = 0;
+            let p = 0;
+            if (typeof seasonXpInput === "object" && seasonXpInput !== null) {
+                life = Number(lifetimeXpInput) || 0;
+                seas = 0;
+                p = Number(seasonXpInput) || 0;
+            } else {
+                life = Number(lifetimeXpInput) || 0;
+                seas = Number(seasonXpInput) || 0;
+                p = Number(prestigeInput) || 0;
             }
-            if (xp < 150) return { title: "Strömentusiast", min: 0, max: 150, current: xp, levelIndex: 1, isLegend: false };
-            if (xp < 330) return { title: "Vattenkännare", min: 150, max: 330, current: xp, levelIndex: 2, isLegend: false };
-            if (xp < 540) return { title: "Strömvadare", min: 330, max: 540, current: xp, levelIndex: 3, isLegend: false };
-            if (xp < 780) return { title: "Knut- och tafsmästare", min: 540, max: 780, current: xp, levelIndex: 4, isLegend: false };
-            if (xp < 1050) return { title: "Fiskevårdare", min: 780, max: 1050, current: xp, levelIndex: 5, isLegend: false };
-            if (xp < 1350) return { title: "Å-veteran", min: 1050, max: 1350, current: xp, levelIndex: 6, isLegend: false };
-            return { title: "Säveå-Legendar", min: 1350, max: 1350, current: xp, levelIndex: 7, isLegend: true };
+
+            if (p > 0) {
+                const top = SAVEAN_LEVELS[SAVEAN_LEVELS.length - 1];
+                return { ...top, min: 0, max: SAVEAN_MAX_XP, current: life, seasonXp: seas, levelIndex: top.level, isLegend: true };
+            }
+            for (let i = 0; i < SAVEAN_LEVELS.length; i++) {
+                const lvl = SAVEAN_LEVELS[i];
+                if (life < lvl.max || i === SAVEAN_LEVELS.length - 1) {
+                    return {
+                        ...lvl,
+                        current: life,
+                        seasonXp: seas,
+                        levelIndex: lvl.level,
+                        isLegend: Boolean(lvl.isLegend)
+                    };
+                }
+            }
+            return { ...SAVEAN_LEVELS[0], current: life, seasonXp: seas, levelIndex: 1, isLegend: false };
         }
 
         function getMaxCastDistance() {
+            syncXpFields();
             const baseRange = canvas.height * 0.55;
-            const titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            if (titleObj.isLegend || titleObj.levelIndex >= 7) {
-                return baseRange * 1.5;
+            const titleObj = getTitleAndProgress(gameWorld.lifetimeXp, gameWorld.seasonXp, gameWorld.prestige);
+            if (titleObj.isLegend || titleObj.levelIndex >= 12) {
+                return baseRange * 1.55;
             }
-            const levelProgress = Math.max(0, Math.min(1, (titleObj.levelIndex - 1) / 6));
+            const levelProgress = Math.max(0, Math.min(1, (titleObj.levelIndex - 1) / 11));
             const xpInLevelRatio = titleObj.max > titleObj.min
-                ? Math.max(0, Math.min(1, (gameWorld.xp - titleObj.min) / (titleObj.max - titleObj.min)))
+                ? Math.max(0, Math.min(1, (gameWorld.lifetimeXp - titleObj.min) / (titleObj.max - titleObj.min)))
                 : 1;
             const combinedProgress = Math.max(0, Math.min(1, (levelProgress * 0.85) + (xpInLevelRatio * 0.15)));
-            const bonusMultiplier = 1 + (0.5 * combinedProgress);
+            // Säsongs-XP ger en liten tillfällig kastboost inom aktuell säsong (max +6%) som nollställs vid ny säsong
+            const seasonBoostRatio = Math.min(0.06, (gameWorld.seasonXp / 1000) * 0.06);
+            const bonusMultiplier = 1 + (0.49 * combinedProgress) + seasonBoostRatio;
             return baseRange * bonusMultiplier;
         }
 
-        function showLevelUpBanner(title, bonusDesc) {
+        function showLevelUpBanner(title, bonusDesc, headerLabel = "⭐ Nivå Uppnådd!") {
             const banner = document.getElementById('levelUpBannerModal');
-            document.getElementById('levelUpBannerText').innerText = `Du har nått titeln: ${title}!`;
+            const headingEl = banner.querySelector('h3');
+            if (headingEl) headingEl.innerText = headerLabel;
+            document.getElementById('levelUpBannerText').innerText = title;
             document.getElementById('levelUpBonusText').innerText = bonusDesc;
             banner.classList.remove('hidden');
             banner.classList.add('flex');
-            setTimeout(() => {
+            clearTimeout(window._levelBannerTimer);
+            window._levelBannerTimer = setTimeout(() => {
                 banner.classList.add('hidden');
                 banner.classList.remove('flex');
-            }, 4000);
+            }, 4200);
         }
 
-        function addXp(amount) {
-            let oldTitleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            gameWorld.xp += amount;
-            
-            if (gameWorld.xp >= 1350) {
+        // Förslag på mer tilltalande XP-upplevelse:
+        // 1. Tvådelad XP: Livstids-XP (består och låser upp nivåer/titlar) + Säsongs-XP (börjar om varje ny säsong).
+        // 2. Säsongs-XP-milstolpar (150, 350, 600, 900 Säsongs-XP) ger extra naturvårdspoäng & kastflyt under pågående säsong.
+        // 3. Kombo- & variationsbonus: Extra XP vid C&R-svit, ny art i Säveån samt skonsam hantering (<= 5s ovan ytan).
+        // 4. Flygande XP-siffror direkt på canvasen + färgkodad vadarring och nivåbanner.
+        function addXp(amount, reason = "", popupPos = null) {
+            if (!amount || amount <= 0) return;
+            syncXpFields();
+            const oldTitleObj = getTitleAndProgress(gameWorld.lifetimeXp, gameWorld.seasonXp, gameWorld.prestige);
+            const oldSeasonXp = gameWorld.seasonXp;
+
+            gameWorld.lifetimeXp += amount;
+            gameWorld.seasonXp += amount;
+            gameWorld.xp = gameWorld.lifetimeXp;
+
+            spawnFloatingXpPopup(amount, reason, popupPos ? popupPos.x : null, popupPos ? popupPos.y : null);
+
+            // Säsongs-XP-milstolpar (endast kopplade till säsongens XP som nollställs vid ny säsong)
+            const seasonMilestones = [
+                { threshold: 150, bonusPts: 40, label: "Säsongsstart (150 Säsongs-XP)" },
+                { threshold: 350, bonusPts: 75, label: "Strömförmåga (350 Säsongs-XP)" },
+                { threshold: 600, bonusPts: 110, label: "Säsongsrutin (600 Säsongs-XP)" },
+                { threshold: 900, bonusPts: 150, label: "Säsongstopp (900 Säsongs-XP)" }
+            ];
+            seasonMilestones.forEach(m => {
+                if (oldSeasonXp < m.threshold && gameWorld.seasonXp >= m.threshold) {
+                    gameWorld.points += m.bonusPts;
+                    showLevelUpBanner(`${m.label}`, `+${m.bonusPts} fiskevårdspoäng denna säsong!`, "🌊 Säsongs-XP Milstolpe!");
+                }
+            });
+
+            if (gameWorld.lifetimeXp >= SAVEAN_MAX_XP) {
                 gameWorld.prestige = (gameWorld.prestige || 0) + 1;
+                gameWorld.lifetimeXp = 0;
                 gameWorld.xp = 0;
-                showLevelUpBanner(`Säveå-Legendar${gameWorld.prestige > 1 ? '^' + gameWorld.prestige : ''}`, "⭐ Livstidsvarv avklarat! Alla dina legendarbonusar (+50% kastlängd, tafskontroll & rabatter) är bibehållna!");
+                showLevelUpBanner(
+                    `Legendar${gameWorld.prestige > 1 ? '^' + gameWorld.prestige : ''}`,
+                    "⭐ Livstidsvarv avklarat! Alla dina legendarbonusar är bibehållna & Säsongs-XP fortsätter sin cykel.",
+                    "👑 Legendarisk Nivå!"
+                );
             } else {
-                let newTitleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
+                const newTitleObj = getTitleAndProgress(gameWorld.lifetimeXp, gameWorld.seasonXp, gameWorld.prestige);
                 if (!oldTitleObj.isLegend && newTitleObj.levelIndex > oldTitleObj.levelIndex) {
-                    let bonusText = "";
-                    if (newTitleObj.levelIndex === 4) bonusText = "🎁 Låst upp: Knut- och tafskontroll (+12% långsammare tafsstress) & längre kast!";
-                    else if (newTitleObj.levelIndex === 5) bonusText = "🎁 Låst upp: Fiskevårdsrabatt (15% billigare biotopvård) & längre kast!";
-                    else if (newTitleObj.levelIndex === 6) bonusText = "🎁 Låst upp: Å-veterans lokalkännedom & ännu längre kast!";
-                    else if (newTitleObj.levelIndex === 7) bonusText = "🎁 Mästarnivå nådd: Max kastbonus (+50%) & alla fördelar maximerade!";
-                    
-                    showLevelUpBanner(newTitleObj.title, bonusText);
+                    const castPct = Math.round(((getMaxCastDistance() / (canvas.height * 0.55)) - 1) * 100);
+                    let bonusText = `🎯 Kastlängd nu +${castPct}% • Ny vadarring i vattnet!`;
+                    if (newTitleObj.levelIndex === 6) bonusText = "🎁 Låst upp: Knut- och tafskontroll (+12% långsammare tafsstress) & längre kast!";
+                    else if (newTitleObj.levelIndex === 8) bonusText = "🎁 Låst upp: Fiskevårdsrabatt (15% billigare biotopvård) & längre kast!";
+                    else if (newTitleObj.levelIndex === 11) bonusText = "🎁 Näst sista nivån uppnådd: Mästare – kraftig kastbonus & tafskontroll!";
+                    else if (newTitleObj.levelIndex === 12) bonusText = "🎁 Sista nivån uppnådd: Legendar – maximal kastbonus & gyllene aura!";
+
+                    showLevelUpBanner(`Nivå ${newTitleObj.levelIndex} – ${newTitleObj.title}!`, bonusText);
                 }
             }
             updateUI();
+        }
+
+        function unlockAchievement(id) {
+            gameWorld.achievements = gameWorld.achievements || {};
+            if (gameWorld.achievements[id]) return false;
+
+            const ach = SAVEAN_ACHIEVEMENTS.find(a => a.id === id);
+            if (!ach) return false;
+
+            gameWorld.achievements[id] = { unlockedAt: new Date().toISOString() };
+            showLevelUpBanner(`Merit: ${ach.title}`, `+${ach.xp} XP (Livstid & Säsong) • ${ach.desc}`, "🏅 Säveån-merit upplåst!");
+            addXp(ach.xp, ach.title);
+            return true;
         }
 
         function getFavoriteFly() {
@@ -3520,7 +3675,7 @@
             return topFly;
         }
 
-        // --- 9D. MODALER, SPELARPROFIL (PB), UTRUSTNING & ADMIN ---
+        // --- 9D. MODALER, SPELARPROFIL (PB & MERITER), UTRUSTNING & ADMIN ---
         function showLiveAnglerBanner(anglerName) {
             let existing = document.getElementById('liveAnglerBanner');
             if (existing) existing.remove();
@@ -3571,7 +3726,8 @@
                    !document.getElementById('biotopModal').classList.contains('hidden') ||
                    !document.getElementById('highscoreModal').classList.contains('hidden') ||
                    !document.getElementById('welfareModal').classList.contains('hidden') ||
-                   !document.getElementById('flyModal').classList.contains('hidden');
+                   !document.getElementById('flyModal').classList.contains('hidden') ||
+                   !document.getElementById('rulesModal').classList.contains('hidden');
         }
 
         function toggleCustomDropdown() {
@@ -3601,9 +3757,10 @@
                 if (cloudSt) targetPlayerState = cloudSt;
             }
 
-            let xp = targetPlayerState.xp || 0;
+            let lifetimeXp = targetPlayerState.lifetimeXp !== undefined ? targetPlayerState.lifetimeXp : (targetPlayerState.xp || 0);
+            let seasonXp = targetPlayerState.seasonXp !== undefined ? targetPlayerState.seasonXp : 0;
             let prestige = applyOneTimePrestigeFix(targetPlayerState.prestige || 0, anglerName);
-            let titleObj = getTitleAndProgress(xp, prestige);
+            let titleObj = getTitleAndProgress(lifetimeXp, seasonXp, prestige);
             let prestigeDisplay = prestige > 0 ? `<span>Legendar<sup>${prestige}</sup></span>` : "";
 
             let targetFavFly = "Ingen loggad";
@@ -3620,10 +3777,31 @@
             
             const xpSummaryEl = document.getElementById('profileXpSummary');
             xpSummaryEl.innerHTML = `
-                <div><strong>Nivå:</strong> ${titleObj.title}</div>
-                <div><strong>Livstids-XP:</strong> ${xp} XP</div>
+                <div><strong>Nivå ${titleObj.levelIndex}/12:</strong> ${titleObj.title}</div>
+                <div><strong>Livstids-XP (består):</strong> ${lifetimeXp} XP</div>
+                <div><strong>Säsongs-XP (ny per säsong):</strong> ${seasonXp} XP</div>
                 <div><strong>Favoritfluga:</strong> ${targetFavFly}</div>
             `;
+
+            const achEl = document.getElementById('profileAchievementsList');
+            const unlockedMap = (targetPlayerState.achievements && typeof targetPlayerState.achievements === "object")
+                ? targetPlayerState.achievements
+                : {};
+            if (achEl) {
+                const doneCount = SAVEAN_ACHIEVEMENTS.filter(a => Boolean(unlockedMap[a.id])).length;
+                achEl.innerHTML = `<div class="text-[10px] text-amber-300 font-bold mb-1">Upplåsta meriter: ${doneCount}/${SAVEAN_ACHIEVEMENTS.length}</div>` + SAVEAN_ACHIEVEMENTS.map(a => {
+                    const isDone = Boolean(unlockedMap[a.id]);
+                    return `
+                        <div class="flex justify-between items-start gap-2 border-b border-stone-900 pb-1 last:border-b-0">
+                            <div class="min-w-0">
+                                <span class="${isDone ? 'text-emerald-300 font-bold' : 'text-stone-400 font-semibold'} block">${isDone ? '✅' : '⬜'} ${a.title}</span>
+                                <span class="text-[9px] text-stone-500 block leading-tight">${a.desc}</span>
+                            </div>
+                            <span class="text-[10px] font-bold ${isDone ? 'text-amber-300' : 'text-stone-500'} shrink-0">+${a.xp}</span>
+                        </div>
+                    `;
+                }).join("");
+            }
 
             const pbListEl = document.getElementById('profilePbList');
             pbListEl.innerHTML = `<p class="text-stone-400 italic text-center">Hämtar PB-rekord...</p>`;
@@ -4019,27 +4197,42 @@
                 if (cloudState) {
                     if (cloudState.equipment) gameWorld.equipment = cloudState.equipment;
                     gameWorld.points = cloudState.points !== undefined ? cloudState.points : 700;
-                    gameWorld.xp = cloudState.xp !== undefined ? cloudState.xp : 0;
+                    const loadedLifetime = cloudState.lifetimeXp !== undefined ? cloudState.lifetimeXp : (cloudState.xp || 0);
+                    gameWorld.lifetimeXp = Math.max(0, Number(loadedLifetime) || 0);
+                    gameWorld.xp = gameWorld.lifetimeXp;
                     gameWorld.prestige = cloudState.prestige !== undefined ? applyOneTimePrestigeFix(cloudState.prestige, lockedAnglerName) : 0;
                     gameWorld.flyCounts = cloudState.flyCounts !== undefined ? cloudState.flyCounts : {};
                     if (cloudState.completedMiniGames && typeof cloudState.completedMiniGames === 'object') {
                         gameWorld.completedMiniGames = cloudState.completedMiniGames;
                     }
+                    if (cloudState.achievements && typeof cloudState.achievements === 'object') {
+                        gameWorld.achievements = cloudState.achievements;
+                    }
+                    if (Array.isArray(cloudState.speciesCaughtSet)) {
+                        gameWorld.speciesCaughtSet = cloudState.speciesCaughtSet;
+                    }
+                    gameWorld.crStreak = Number(cloudState.crStreak) || 0;
                     
                     let lastDate = cloudState.lastPlayedDate || todayStr;
-                    
+                    const isNewSeasonPeriod = Boolean(didEvenWeekReset || (prevSeasonId && prevSeasonId !== evenSeasonId));
+
+                    // Säsongs-XP nollställs alltid vid ny säsong så spelaren inte startar med förra säsongens bonus,
+                    // medan Livstids-XP alltid bevaras.
+                    gameWorld.seasonXp = isNewSeasonPeriod ? 0 : Math.max(0, Number(cloudState.seasonXp) || 0);
+
                     if (didEvenWeekReset) {
                         gameWorld.seasonId = evenSeasonId;
                         gameWorld.lastPlayedDate = todayStr;
                         gameWorld.dayOfSeason = 1;
                         gameWorld.castsRemaining = 5;
                         gameWorld.points = 700;
+                        gameWorld.seasonXp = 0;
                         gameWorld.laddersFixed = false;
                         gameWorld.shared.flowBonus = 0;
                         gameWorld.shared.flowBonusDate = todayStr;
                         gameWorld.zones = createFreshZones();
                         await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
-                        showCustomAlert("🏆 Ny 14-dagarsperiod (jämn vecka)! Spelplan och biotopvård är återställda, Hall of Fame är uppdaterad och säsongens highscore är nollställd (PB & gästbok bevarade).", "Ny Säsong");
+                        showCustomAlert("🏆 Ny 14-dagarsperiod (jämn vecka)! Livstids-XP bevaras, Säsongs-XP startar om på 0, spelplan & biotop återställs och Hall of Fame uppdateras.", "Ny Säsong");
                     } else if (lastDate === todayStr) {
                         gameWorld.seasonId = evenSeasonId;
                         gameWorld.dayOfSeason = cloudState.dayOfSeason || 1;
@@ -4064,7 +4257,7 @@
                         gameWorld.dayOfSeason = 1; 
                         ensureDailyFlowBonusReset(gameWorld.shared);
                         
-                        addXp(80);
+                        addXp(80, "Nytt fiskedygn");
                         
                         gameWorld.shared.population = Math.max(30, gameWorld.shared.population - (2 * diffDays));
                         
@@ -4082,6 +4275,8 @@
                     gameWorld.lastPlayedDate = todayStr;
                     gameWorld.castsRemaining = 5;
                     gameWorld.dayOfSeason = 1;
+                    gameWorld.lifetimeXp = 80;
+                    gameWorld.seasonXp = 80;
                     gameWorld.xp = 80;
                     gameWorld.shared.flowBonus = 0;
                     gameWorld.shared.flowBonusDate = todayStr;
@@ -4281,253 +4476,208 @@
                         gameWorld.shared.trees = sharedWorldData.trees !== undefined ? sharedWorldData.trees : gameWorld.shared.trees;
                         gameWorld.shared.bushes = sharedWorldData.bushes !== undefined ? sharedWorldData.bushes : gameWorld.shared.bushes;
                         gameWorld.shared.damPoints = sharedWorldData.damPoints !== undefined ? sharedWorldData.damPoints : gameWorld.shared.damPoints;
+                        gameWorld.shared.damTarget = sharedWorldData.damTarget !== undefined ? sharedWorldData.damTarget : gameWorld.shared.damTarget;
                         gameWorld.shared.flowBonus = sharedWorldData.flowBonus !== undefined ? sharedWorldData.flowBonus : gameWorld.shared.flowBonus;
-                        gameWorld.shared.flowBonusDate = sharedWorldData.flowBonusDate || getLocalDateString();
+                        gameWorld.shared.flowBonusDate = sharedWorldData.flowBonusDate || todayStr;
                         gameWorld.laddersFixed = sharedWorldData.laddersFixed !== undefined ? sharedWorldData.laddersFixed : gameWorld.laddersFixed;
+                        ensureDailyFlowBonusReset(gameWorld.shared);
 
-                        if (ensureDailyFlowBonusReset(gameWorld.shared) && window.saveSharedWorld) {
-                            sharedWorldData.flowBonus = 0;
-                            sharedWorldData.flowBonusDate = getLocalDateString();
-                            await window.saveSharedWorld(sharedWorldData);
-                        }
-
-                        if (sharedWorldData.zones && typeof sharedWorldData.zones === 'object') {
-                            for (let zKey in gameWorld.zones) {
-                                if (sharedWorldData.zones[zKey]) {
-                                    gameWorld.zones[zKey].gravels = Array.isArray(sharedWorldData.zones[zKey].gravels) ? sharedWorldData.zones[zKey].gravels : [];
-                                    gameWorld.zones[zKey].boulders = Array.isArray(sharedWorldData.zones[zKey].boulders) ? sharedWorldData.zones[zKey].boulders : [];
-                                    gameWorld.zones[zKey].nurseries = Array.isArray(sharedWorldData.zones[zKey].nurseries) ? sharedWorldData.zones[zKey].nurseries : [];
-                                }
-                            }
+                        if (sharedWorldData.zones && sharedWorldData.zones[key]) {
+                            gameWorld.zones[key].gravels = Array.isArray(sharedWorldData.zones[key].gravels) ? sharedWorldData.zones[key].gravels : [];
+                            gameWorld.zones[key].boulders = Array.isArray(sharedWorldData.zones[key].boulders) ? sharedWorldData.zones[key].boulders : [];
+                            gameWorld.zones[key].nurseries = Array.isArray(sharedWorldData.zones[key].nurseries) ? sharedWorldData.zones[key].nurseries : [];
                         }
                     }
                 }
-            } catch(e) { console.error("Kunde inte ladda zondata", e); }
-
-            wildlifeDisturbance = (Math.random() < 0.25);
-            const alertBox = document.getElementById('wildlifeAlert');
-            if (wildlifeDisturbance) {
-                let events = [
-                    "🦫 En bäver simmar i poolen! Fisken är skrämd. Byt sträcka!",
-                    "🦆 Ett gäng knipor plaskar i nacken. Inget fiske här just nu!",
-                    "🦦 En utter rör sig i strömfåran och skrämmer storfisken. Prova en annan zon!"
-                ];
-                document.getElementById('wildlifeText').innerText = events[Math.floor(Math.random() * events.length)];
-                alertBox.classList.remove('hidden');
-            } else {
-                alertBox.classList.add('hidden');
+            } catch (e) {
+                console.error("Fel vid hämtning av sträckans biotop:", e);
             }
 
-            resetAfterCatch();
-            fetchWeather(key);
-            initRises();
-            initDriftLog();
-            initAquaticPlants();
-            initRaindrops();
-            document.getElementById('castStatus').innerText = `Flyttade till ${name}.`;
+            const zState = gameWorld.zones[key];
+            if (zState.playerPos.x === null) {
+                zState.playerPos.x = 56;
+                zState.playerPos.y = Math.max(60, (canvas.height || 260) - 48);
+            }
+            
+            wildlifeDisturbance = Math.random() < 0.03;
+            const alertEl = document.getElementById('wildlifeAlert');
+            if(wildlifeDisturbance) {
+                const animals = ["En bäver plaskar vid nacken!", "En flock storskrake jagar i strömmen!", "En utter simmar förbi intill kanten!"];
+                document.getElementById('wildlifeText').innerText = animals[Math.floor(Math.random()*animals.length)];
+                alertEl.classList.remove('hidden');
+            } else {
+                alertEl.classList.add('hidden');
+            }
+
+            await fetchWeather(key);
             updateUI();
         }
 
-        function getDiscountMultiplier() {
-            let titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            return titleObj.levelIndex >= 5 ? 0.85 : 1.0;
+        function computeZoneBiotopeScore(zState) {
+            const g = (zState && zState.gravels) ? zState.gravels.length : 0;
+            const b = (zState && zState.boulders) ? zState.boulders.length : 0;
+            const n = (zState && zState.nurseries) ? zState.nurseries.length : 0;
+            const t = (gameWorld.shared && gameWorld.shared.trees) ? gameWorld.shared.trees : 0;
+            const sh = (gameWorld.shared && gameWorld.shared.bushes) ? gameWorld.shared.bushes : 0;
+            // Träd och buskar ingår i canvas och väger 1/3 av de andra åtgärderna (biotopvårdskriterierna är dubblade)
+            const weightedScore = (g * 1.0) + (b * 1.0) + (n * 1.0) + ((t + sh) / 3);
+            return { g, b, n, t, sh, weightedScore };
+        }
+
+        function getPopulationHealthTier(zState) {
+            const { weightedScore } = computeZoneBiotopeScore(zState);
+            const damBonus = (gameWorld.shared.damPoints >= 10000 || gameWorld.laddersFixed) ? 2.0 : ((gameWorld.shared.damPoints || 0) >= 5000 ? 1.0 : 0);
+            const effectiveScore = weightedScore + damBonus;
+
+            if (effectiveScore < 2.0) {
+                return { key: "critical", label: "Kritiskt", cls: "pop-status-critical", badgeText: "Röd • Kritiskt" };
+            }
+            if (effectiveScore < 5.0) {
+                return { key: "progress", label: "På gång", cls: "pop-status-progress", badgeText: "Orange • På gång" };
+            }
+            if (effectiveScore < 8.5) {
+                return { key: "ok", label: "OK", cls: "pop-status-ok", badgeText: "Gul • OK" };
+            }
+            return { key: "thriving", label: "Välmående", cls: "pop-status-thriving", badgeText: "Grön • Välmående" };
         }
 
         function updateUI() {
-            const s = gameWorld.shared;
-            const zState = gameWorld.zones[currentZoneKey];
-            const discount = getDiscountMultiplier();
-            const sInfo = window.getEvenWeekSeasonInfo ? window.getEvenWeekSeasonInfo(new Date()) : { seasonId: "" };
-            const evenSeasonId = window.normalizeSeasonKey ? window.normalizeSeasonKey(sInfo.seasonId) : sInfo.seasonId;
-
+            syncXpFields();
             recomputeCurrentFlow();
+            document.getElementById('conservationPoints').innerText = `${gameWorld.points} p`;
+            document.getElementById('dayCounter').innerText = `Dag ${gameWorld.dayOfSeason}/7`;
+            document.getElementById('castsLeft').innerText = `${gameWorld.castsRemaining} / 5`;
+            document.getElementById('currentFlyName').innerText = `${activeFly.name} (${activeFly.size})`;
+
+            const zState = gameWorld.zones[currentZoneKey];
+            const popTier = getPopulationHealthTier(zState);
+            const hudPopEl = document.getElementById('hudPopulation');
+            const hudPopLabelEl = document.getElementById('hudPopulationLabel');
+            const hudPopBadgeEl = document.getElementById('hudPopulationBadge');
+            if (hudPopEl) hudPopEl.innerText = `${gameWorld.shared.population}`;
+            if (hudPopLabelEl) hudPopLabelEl.innerText = popTier.label;
+            if (hudPopBadgeEl) {
+                hudPopBadgeEl.className = `${popTier.cls} px-1.5 py-0.5 rounded-md font-bold text-[10px] underline`;
+                hudPopBadgeEl.title = `Beståndsstatus: ${popTier.badgeText} (kopplat till biotopvård)`;
+            }
+
+            if (gameWorld.equipment) {
+                document.getElementById('hudEqLabel').innerText = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
+            }
 
             document.getElementById('wCondition').innerText = weatherData.condition;
             document.getElementById('wTemp').innerText = weatherData.temp;
             document.getElementById('wWaterTemp').innerText = weatherData.waterTemp;
-            document.getElementById('wFlow').innerText = weatherData.flow + " m³/s";
+            document.getElementById('wFlow').innerText = `${weatherData.flow} m³/s`;
 
-            document.getElementById('conservationPoints').innerText = gameWorld.points + " p";
-            document.getElementById('hudPopulation').innerText = s.population;
-            document.getElementById('castsLeft').innerText = `${gameWorld.castsRemaining} / 5`;
-            document.getElementById('dayCounter').innerText = `Dag ${gameWorld.dayOfSeason}/7`;
-            document.getElementById('currentFlyName').innerText = `${activeFly.name} (${activeFly.size})`;
-            document.getElementById('hudEqLabel').innerText = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
-
-            let titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            let prestigeSup = gameWorld.prestige > 0 ? `<sup>${gameWorld.prestige}</sup>` : "";
-            document.getElementById('currentAnglerLabel').innerHTML = `${lockedAnglerName || '-'} <span class="text-[10px] text-emerald-400 font-normal">(${titleObj.title}${prestigeSup} • ${gameWorld.xp}/${titleObj.max} XP)</span>`;
-
-            let gCost = Math.round(150 * discount);
-            let bCost = Math.round(400 * discount);
-            let nCost = Math.round(250 * discount);
-            let tCost = Math.round(200 * discount);
-            let buCost = Math.round(150 * discount);
-            let dCost = Math.round(500 * discount);
-
-            document.getElementById('costGravelLabel').innerText = `${gCost} p` + (discount < 1 ? " (-15%)" : "");
-            document.getElementById('btnGravel').setAttribute("onclick", `startPlacement('gravel', ${gCost})`);
-
-            document.getElementById('costBoulderLabel').innerText = `${bCost} p` + (discount < 1 ? " (-15%)" : "");
-            document.getElementById('btnBoulder').setAttribute("onclick", `startPlacement('boulder', ${bCost})`);
-
-            document.getElementById('costNurseryLabel').innerText = `${nCost} p` + (discount < 1 ? " (-15%)" : "");
-            document.getElementById('btnNursery').setAttribute("onclick", `startPlacement('nursery', ${nCost})`);
-
-            document.getElementById('costTreeLabel').innerText = `${tCost} p` + (discount < 1 ? " (-15%)" : "");
-            document.getElementById('btnTree').setAttribute("onclick", `doTreePlanting(${tCost})`);
-
-            document.getElementById('costBushLabel').innerText = `${buCost} p` + (discount < 1 ? " (-15%)" : "");
-            document.getElementById('btnBush').setAttribute("onclick", `doBushPlanting(${buCost})`);
-
-            document.getElementById('btnDam').setAttribute("onclick", `contributeToDam(${dCost})`);
-
-
-            document.getElementById('statLadders').innerText = gameWorld.laddersFixed ? "ÅTGÄRDAT" : `${s.damPoints} / ${s.damTarget} p`;
+            let titleObj = getTitleAndProgress(gameWorld.lifetimeXp, gameWorld.seasonXp, gameWorld.prestige);
+            const laddersEl = document.getElementById('statLadders');
             const damCardEl = document.getElementById('damStatusCard');
             const damPillEl = document.getElementById('damStatusPill');
+            if (laddersEl) {
+                if (gameWorld.shared.damPoints >= 10000 || gameWorld.laddersFixed) {
+                    laddersEl.innerText = "Åtgärdat – Fria vägar";
+                } else {
+                    laddersEl.innerText = "Ej åtgärdat – Hinder aktivt";
+                }
+            }
             if (damCardEl) {
-                damCardEl.classList.toggle('is-active-glow', Boolean(gameWorld.laddersFixed || (s.damPoints || 0) > 0));
+                damCardEl.classList.toggle('is-active-glow', gameWorld.shared.damPoints >= 10000 || gameWorld.laddersFixed);
             }
             if (damPillEl) {
-                damPillEl.innerText = gameWorld.laddersFixed ? "Öppet" : `${Math.round(Math.min(100, ((s.damPoints || 0) / (s.damTarget || 10000)) * 100))}%`;
+                damPillEl.innerText = (gameWorld.shared.damPoints >= 10000 || gameWorld.laddersFixed) ? "Öppet" : "Hinder";
             }
 
-            let damPercent = Math.min(100, (s.damPoints / s.damTarget) * 100);
-            document.getElementById('damProgressText').innerText = gameWorld.laddersFixed ? "Vandringshinder Åtgärdat!" : `Insamlad: ${s.damPoints} / ${s.damTarget} p`;
-            document.getElementById('damProgressBar').style.width = damPercent + "%";
+            let damPoints = gameWorld.shared.damPoints || 0;
+            let damTarget = gameWorld.shared.damTarget || 10000;
+            let damPct = Math.min(100, (damPoints / damTarget) * 100);
+            const damProgText = document.getElementById('damProgressText');
+            const damProgBar = document.getElementById('damProgressBar');
+            if (damProgText) damProgText.innerText = `${damPoints} / ${damTarget} p`;
+            if (damProgBar) damProgBar.style.width = `${damPct}%`;
 
-            // --- BIOTOPKRAV PER STRÄCKA & GENERGIK / STOR FISK-STATUS ---
-            // Per sträcka (7 sträckor): 1 ståndsten, 3 lekgrus, 1 träd, 2 buskar (~1 420–1 450 p per sträcka; 10 000 p fördelat över ån)
-            const stretchGravelCount = (zState.gravels || []).length;
-            const stretchBoulderCount = (zState.boulders || []).length;
-            const stretchTreeCount = Math.max(0, Number(s.trees || 0));
-            const stretchBushCount = Math.max(0, Number(s.bushes || 0));
-
-            const stretchNurseryCount = (zState.nurseries || []).length;
-            const stretchReqs = [
-                { label: "stenar", current: stretchBoulderCount, target: 1 },
-                { label: "lekgrus", current: stretchGravelCount, target: 3 },
-                { label: "uppväxtplatser", current: stretchNurseryCount, target: 1 },
-                { label: "träd", current: stretchTreeCount, target: 1 },
-                { label: "buskar", current: stretchBushCount, target: 2 }
+            // Biotopvårdskriterierna är dubblade (2 lekgrus, 2 ståndsten, 2 uppväxtplatser),
+            // medan träd och buskar ingår i canvas och därmed är 3x dubblade (6 träd, 6 buskar)
+            const reqs = [
+                { label: "Lekgrus", current: zState.gravels.length, target: 2 },
+                { label: "Ståndsten", current: zState.boulders.length, target: 2 },
+                { label: "Uppväxtplats", current: zState.nurseries.length, target: 2 },
+                { label: "Kantträd (3×)", current: gameWorld.shared.trees || 0, target: 6 },
+                { label: "Buskar (3×)", current: gameWorld.shared.bushes || 0, target: 6 }
             ];
 
-            const checklistEl = document.getElementById("biotopRequirementChecklist");
+            const checklistEl = document.getElementById('biotopRequirementChecklist');
             if (checklistEl) {
-                checklistEl.innerHTML = stretchReqs.map((req) => {
-                    const isDone = req.target > 0 && req.current >= req.target;
-                    const isPartial = !isDone && req.current > 0;
-                    const stateClass = isDone ? "is-done" : (isPartial ? "is-partial" : "is-empty");
-                    const boxIcon = isDone ? "☑" : "☐";
-                    return `
-                        <div class="biotop-req-item ${stateClass}">
-                            <span>${boxIcon}</span>
-                            <span>${req.current}/${req.target} ${req.label}</span>
-                        </div>
-                    `;
+                checklistEl.innerHTML = reqs.map(r => {
+                    const done = r.current >= r.target;
+                    const stateClass = done ? "is-done biotop-done-glow" : (r.current > 0 ? "is-partial" : "is-empty");
+                    const icon = done ? "✓" : "○";
+                    return `<span class="biotop-req-item ${stateClass}">${icon} ${r.label}: ${Math.min(r.current, r.target)}/${r.target}</span>`;
                 }).join("");
             }
 
-            const allZoneKeys = Object.keys(gameWorld.zones || {});
-            const completedStretches = allZoneKeys.reduce((acc, zKey) => {
-                const zd = gameWorld.zones[zKey] || {};
-                const gOk = ((zd.gravels || []).length) >= 3;
-                const bOk = ((zd.boulders || []).length) >= 1;
-                const nOk = ((zd.nurseries || []).length) >= 1;
-                const tOk = stretchTreeCount >= 1;
-                const buOk = stretchBushCount >= 2;
-                return acc + ((gOk && bOk && nOk && tOk && buOk) ? 1 : 0);
-            }, 0);
+            const bigFishBadge = document.getElementById('riverBigFishBadge');
+            const completedStretchesEl = document.getElementById('completedStretchesCounter');
+            const isCurrentZoneReadyForBigFish = reqs.every(r => r.current >= r.target);
 
-            const totalStretches = Math.max(1, allZoneKeys.length || 7);
-            const allStretchesDone = completedStretches >= totalStretches;
-            const barrierCleared = syncDamStateConsistency();
-            const bigFishUnlocked = allStretchesDone && barrierCleared;
-
-            const badgeEl = document.getElementById("riverBigFishBadge");
-            if (badgeEl) {
-                badgeEl.textContent = bigFishUnlocked ? "Stor fisk trivs" : "Stor fisk – mer åtgärder";
-                badgeEl.className = `bigfish-status-badge ${bigFishUnlocked ? "is-ready" : "is-pending"}`;
-            }
-
-            const counterEl = document.getElementById("completedStretchesCounter");
-            if (counterEl) {
-                counterEl.textContent = `${completedStretches}/${totalStretches} sträckor`;
-                counterEl.className = `stretch-progress-pill${allStretchesDone ? " is-all-done" : ""}`;
-            }
-
-            renderLog();
-            
-            if (lockedAnglerName && window.savePlayerStateToFirebase && (!window._lastPlayerSyncTs || Date.now() - window._lastPlayerSyncTs > 3000)) {
-                window._lastPlayerSyncTs = Date.now();
-                window.savePlayerStateToFirebase(lockedAnglerName, {
-                    points: gameWorld.points,
-                    xp: gameWorld.xp,
-                    prestige: gameWorld.prestige,
-                    flyCounts: gameWorld.flyCounts,
-                    castsRemaining: gameWorld.castsRemaining,
-                    dayOfSeason: gameWorld.dayOfSeason,
-                    seasonId: evenSeasonId,
-                    equipment: gameWorld.equipment,
-                    lastPlayedDate: todayStr,
-                    completedMiniGames: gameWorld.completedMiniGames
-                });
-            }
-        }
-
-        async function nextDay() {
-            if (isActionLocked) return;
-            if(gameWorld.castsRemaining > 0) {
-                showCustomAlert(`Du har fortfarande ${gameWorld.castsRemaining} kast kvar idag!`, "Kast kvar");
-                return;
-            }
-
-            isActionLocked = true;
-            const btn = document.getElementById('nextDayBtn');
-            btn.classList.add('opacity-50', 'cursor-not-allowed');
-
-            try {
-                if(gameWorld.dayOfSeason < 7) {
-                    gameWorld.dayOfSeason++;
-                    gameWorld.castsRemaining = 5;
-                    computeDailyMiniGameOrder();
-                    const s = gameWorld.shared;
-                    let totalGravels = 0, totalBoulders = 0, totalNurseries = 0;
-                    Object.values(gameWorld.zones).forEach(z => {
-                        let gCount = (z.gravels || []).length;
-                        let bCount = (z.boulders || []).length;
-                        let synergy = gCount === 0 ? 0.2 : Math.min(1.0, bCount / Math.max(1, gCount));
-                        totalGravels += gCount * synergy;
-                        totalBoulders += bCount;
-                        totalNurseries += (z.nurseries || []).length;
-                    });
-                    
-                    let breedBoost = Math.floor((totalGravels * 2.5) + (totalBoulders * 1.5) + (totalNurseries * 3) + (gameWorld.laddersFixed ? 8 : 0));
-                    s.population = Math.min(s.maxPop, s.population + breedBoost + 1);
-                    gameWorld.points += 50;
-                    
-                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                    sharedWorldData.population = s.population;
-                    sharedWorldData.maxPop = s.maxPop;
-                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-
-                    fetchWeather(currentZoneKey);
-                    document.getElementById('castStatus').innerText = `Dag ${gameWorld.dayOfSeason}/7 (totalt ${gameWorld.dayOfSeason * 5}/35 kast). 5 nya kast & +50 p!`;
+            if (bigFishBadge) {
+                if (isCurrentZoneReadyForBigFish) {
+                    bigFishBadge.className = "bigfish-status-badge is-ready";
+                    bigFishBadge.innerText = "✨ Stor fisk – redo för storfångst";
                 } else {
-                    showCustomAlert("Du har nått Dag 7/7 (alla 35 kast för detta datum). Ny cykel börjar nästa verkliga datum!", "7/7 Dagar Nått");
+                    bigFishBadge.className = "bigfish-status-badge is-pending";
+                    bigFishBadge.innerText = "Stor fisk – mer åtgärder";
                 }
-                updateUI();
-            } finally {
-                setTimeout(() => {
-                    isActionLocked = false;
-                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
-                }, 800);
             }
+
+            const allZoneKeys = Object.keys(saveanZones);
+            const completedCount = allZoneKeys.filter(zk => {
+                const zs = gameWorld.zones[zk] || { gravels: [], boulders: [], nurseries: [] };
+                return (zs.gravels.length >= 2) &&
+                       (zs.boulders.length >= 2) &&
+                       (zs.nurseries.length >= 2) &&
+                       ((gameWorld.shared.trees || 0) >= 6) &&
+                       ((gameWorld.shared.bushes || 0) >= 6);
+            }).length;
+
+            if (completedStretchesEl) {
+                completedStretchesEl.innerText = `${completedCount}/${allZoneKeys.length} sträckor`;
+                completedStretchesEl.classList.toggle('is-all-done', completedCount > 0);
+            }
+
+            const discountMult = titleObj.levelIndex >= 8 ? 0.85 : 1.0;
+            const gCost = Math.round(150 * discountMult);
+            const bCost = Math.round(400 * discountMult);
+            const nCost = Math.round(250 * discountMult);
+            const tCost = Math.round(200 * discountMult);
+            const shCost = Math.round(150 * discountMult);
+
+            if (document.getElementById('costGravelLabel')) document.getElementById('costGravelLabel').innerText = `${gCost} p`;
+            if (document.getElementById('costBoulderLabel')) document.getElementById('costBoulderLabel').innerText = `${bCost} p`;
+            if (document.getElementById('costNurseryLabel')) document.getElementById('costNurseryLabel').innerText = `${nCost} p`;
+            if (document.getElementById('costTreeLabel')) document.getElementById('costTreeLabel').innerText = `${tCost} p`;
+            if (document.getElementById('costBushLabel')) document.getElementById('costBushLabel').innerText = `${shCost} p`;
+
+            const btnG = document.getElementById('btnGravel');
+            const btnB = document.getElementById('btnBoulder');
+            const btnN = document.getElementById('btnNursery');
+            const btnT = document.getElementById('btnTree');
+            const btnSh = document.getElementById('btnBush');
+            const btnD = document.getElementById('btnDam');
+
+            if (btnG) { btnG.setAttribute('onclick', `startPlacement('gravel', ${gCost})`); btnG.disabled = gameWorld.points < gCost; }
+            if (btnB) { btnB.setAttribute('onclick', `startPlacement('boulder', ${bCost})`); btnB.disabled = gameWorld.points < bCost; }
+            if (btnN) { btnN.setAttribute('onclick', `startPlacement('nursery', ${nCost})`); btnN.disabled = gameWorld.points < nCost; }
+            if (btnT) { btnT.setAttribute('onclick', `doTreePlanting(${tCost})`); btnT.disabled = gameWorld.points < tCost; }
+            if (btnSh) { btnSh.setAttribute('onclick', `doBushPlanting(${shCost})`); btnSh.disabled = gameWorld.points < shCost; }
+            if (btnD) { btnD.disabled = gameWorld.points < 50 || damPoints >= damTarget; }
+
+            updateMiniGameLockUI();
         }
 
-        // --- 9G. BIOTOPVÅRD & VANDRINGSHINDER ---
+        // --- 9G. BIOTOPVÅRD & NÄSTA DAG ---
         function openBiotopModal() {
+            updateUI();
             document.getElementById('biotopModal').classList.remove('hidden');
             document.getElementById('biotopModal').classList.add('flex');
         }
@@ -4535,6 +4685,956 @@
         function closeBiotopModal() {
             document.getElementById('biotopModal').classList.add('hidden');
             document.getElementById('biotopModal').classList.remove('flex');
+        }
+
+        function startPlacement(type, cost) {
+            if (gameWorld.points < cost) return showCustomAlert("Du har inte tillräckligt med poäng!", "För lite poäng");
+            placementMode = type;
+            placementCost = cost;
+            closeBiotopModal();
+            let banner = document.getElementById('modeBanner');
+            let modeNames = { 'gravel': 'Placera Lekgrus', 'boulder': 'Placera Ståndsten', 'nursery': 'Skapa Uppväxtplats' };
+            banner.innerText = `Aktivt läge: Klicka i vattnet för att ${modeNames[type]} (${cost} p)!`;
+            banner.classList.remove('hidden');
+        }
+
+        async function saveCurrentZoneBiotopeToCloud() {
+            const zState = gameWorld.zones[currentZoneKey];
+            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+            sharedWorldData.zones = sharedWorldData.zones || {};
+            sharedWorldData.zones[currentZoneKey] = {
+                gravels: zState.gravels,
+                boulders: zState.boulders,
+                nurseries: zState.nurseries
+            };
+            sharedWorldData.trees = gameWorld.shared.trees;
+            sharedWorldData.bushes = gameWorld.shared.bushes;
+            sharedWorldData.population = gameWorld.shared.population;
+            sharedWorldData.maxPop = gameWorld.shared.maxPop;
+            if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+        }
+
+        async function doTreePlanting(cost) {
+            if (gameWorld.points < cost) return showCustomAlert("Du har inte tillräckligt med poäng!", "För lite poäng");
+            if (window.updatePlayerPointsAtomic && lockedAnglerName) {
+                await window.updatePlayerPointsAtomic(lockedAnglerName, -cost);
+            }
+            gameWorld.points -= cost;
+            gameWorld.shared.trees = (gameWorld.shared.trees || 0) + 1;
+            addXp(25, "Kantträd");
+            checkBiotopeBuilderAchievement();
+            closeBiotopModal();
+            
+            await saveCurrentZoneBiotopeToCloud();
+
+            if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Planterade kantträd (${gameWorld.shared.trees}/6)`, saveanZones[currentZoneKey].name);
+            updateUI();
+            if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+            }
+            showPostCatchPopup(`Du planterade ett kantträd! Skuggan svalkar vattnet och stärker beståndet (${gameWorld.shared.trees}/6).`, "Kantträd Planterat");
+        }
+
+        async function doBushPlanting(cost) {
+            if (gameWorld.points < cost) return showCustomAlert("Du har inte tillräckligt med poäng!", "För lite poäng");
+            if (window.updatePlayerPointsAtomic && lockedAnglerName) {
+                await window.updatePlayerPointsAtomic(lockedAnglerName, -cost);
+            }
+            gameWorld.points -= cost;
+            gameWorld.shared.bushes = (gameWorld.shared.bushes || 0) + 1;
+            addXp(20, "Buske");
+            checkBiotopeBuilderAchievement();
+            closeBiotopModal();
+            
+            await saveCurrentZoneBiotopeToCloud();
+
+            if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Planterade buske (${gameWorld.shared.bushes}/6)`, saveanZones[currentZoneKey].name);
+            updateUI();
+            if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+            }
+            showPostCatchPopup(`Du planterade en buske! Den ger skugga och skydd längs åkanten (${gameWorld.shared.bushes}/6).`, "Buske Planterad");
+        }
+
+        function checkBiotopeBuilderAchievement() {
+            const zonesWithBiotope = Object.keys(gameWorld.zones).filter(zk => {
+                const z = gameWorld.zones[zk] || {};
+                return ((z.gravels || []).length + (z.boulders || []).length + (z.nurseries || []).length) > 0;
+            });
+            if (zonesWithBiotope.length >= 3) {
+                unlockAchievement("biotope_builder");
+            }
+        }
+
+        async function removeMyLatestBiotope() {
+            const zState = gameWorld.zones[currentZoneKey];
+            let removed = false;
+            if (zState.gravels.length > 0) { zState.gravels.pop(); gameWorld.points += 150; removed = true; }
+            else if (zState.boulders.length > 0) { zState.boulders.pop(); gameWorld.points += 400; removed = true; }
+            else if (zState.nurseries.length > 0) { zState.nurseries.pop(); gameWorld.points += 250; removed = true; }
+            
+            if (removed) {
+                await saveCurrentZoneBiotopeToCloud();
+                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, "Ångrade biotopvård", saveanZones[currentZoneKey].name);
+                updateUI();
+                if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                    await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+                }
+                showPostCatchPopup("Senaste biotopvård på denna sträcka togs bort och poäng återbetalades.", "Ångrat");
+            } else {
+                showCustomAlert("Ingen biotopvård att ångra på denna sträcka.", "Info");
+            }
+            closeBiotopModal();
+        }
+
+        async function contributeToDam() {
+            let cost = 50;
+            let damPoints = gameWorld.shared.damPoints || 0;
+            let damTarget = gameWorld.shared.damTarget || 10000;
+            if (gameWorld.points < cost) return showCustomAlert("Du behöver minst 50 poäng för att bidra!", "För lite poäng");
+            if (damPoints >= damTarget) return showCustomAlert("Vandringshindret är redan helt åtgärdat!", "Klart");
+
+            if (window.updatePlayerPointsAtomic && lockedAnglerName) {
+                await window.updatePlayerPointsAtomic(lockedAnglerName, -cost);
+            }
+            gameWorld.points -= cost;
+            damPoints = Math.min(damTarget, damPoints + 100);
+            gameWorld.shared.damPoints = damPoints;
+
+            let isNowFixed = damPoints >= damTarget;
+            if (isNowFixed && !gameWorld.laddersFixed) {
+                gameWorld.laddersFixed = true;
+                gameWorld.shared.population = Math.min(gameWorld.shared.maxPop, gameWorld.shared.population + 120);
+                addXp(250, "Hinder rivet!");
+                showCustomAlert("🎉 VANDRINGSHINDRT BORTTAGET!\n\nAlla laxar och öringar har nu fri väg upp i hela Säveån! +250 XP & +120 fiskar i beståndet!", "Vandringshinder Åtgärdat");
+            } else {
+                addXp(25, "Vandringshinder");
+                unlockAchievement("migration_ally");
+            }
+
+            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+            sharedWorldData.damPoints = damPoints;
+            sharedWorldData.laddersFixed = isNowFixed;
+            sharedWorldData.population = gameWorld.shared.population;
+            if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+
+            if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Bidrog till vandringshinder (${damPoints}/${damTarget} p)`, saveanZones[currentZoneKey].name);
+            updateUI();
+            if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+            }
+        }
+
+        function startMoveRod() {
+            placementMode = 'moveRod';
+            let banner = document.getElementById('modeBanner');
+            banner.innerText = "Aktivt läge: Klicka på en ny plats längs åkanten!";
+            banner.classList.remove('hidden');
+        }
+
+        async function nextDay() {
+            if (isActionLocked) return;
+            isActionLocked = true;
+            const btnNextDay = document.getElementById('nextDayBtn');
+            if (btnNextDay) btnNextDay.disabled = true;
+
+            try {
+                todayStr = getLocalDateString();
+                const sInfo = window.getEvenWeekSeasonInfo ? window.getEvenWeekSeasonInfo(new Date()) : { seasonId: "" };
+                const evenSeasonId = window.normalizeSeasonKey ? window.normalizeSeasonKey(sInfo.seasonId) : sInfo.seasonId;
+                const prevSeasonId = gameWorld.seasonId || "";
+                const didEvenWeekReset = window.runEvenWeekMondayResetIfNeeded
+                    ? await window.runEvenWeekMondayResetIfNeeded(prevSeasonId, evenSeasonId)
+                    : false;
+
+                if (didEvenWeekReset) {
+                    gameWorld.seasonId = evenSeasonId;
+                    gameWorld.lastPlayedDate = todayStr;
+                    gameWorld.dayOfSeason = 1;
+                    gameWorld.castsRemaining = 5;
+                    gameWorld.points = 700;
+                    gameWorld.seasonXp = 0;
+                    gameWorld.laddersFixed = false;
+                    gameWorld.shared.flowBonus = 0;
+                    gameWorld.shared.flowBonusDate = todayStr;
+                    gameWorld.zones = createFreshZones();
+                    await fetchWeather(currentZoneKey);
+                    updateUI();
+                    if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                        await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+                    }
+                    showCustomAlert("🏆 Ny 14-dagarsperiod! Livstids-XP bevaras, Säsongs-XP startar om på 0, spelplan & biotop nollställs och Hall of Fame uppdateras.", "Ny Säsong");
+                    return;
+                }
+
+                if (gameWorld.dayOfSeason < 7) {
+                    gameWorld.dayOfSeason++;
+                    gameWorld.castsRemaining = 5;
+                    gameWorld.points += 50;
+                    ensureDailyFlowBonusReset(gameWorld.shared);
+                    addXp(60, `Dag ${gameWorld.dayOfSeason}`);
+                    await fetchWeather(currentZoneKey);
+                    updateUI();
+                    if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                        await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+                    }
+                    showPostCatchPopup(`Ny fiskedag (${gameWorld.dayOfSeason}/7)! Du fick +5 kast, +50 p och +60 XP.`, "Ny Dag");
+                } else {
+                    gameWorld.dayOfSeason = 1;
+                    gameWorld.castsRemaining = 5;
+                    gameWorld.points += 150;
+                    ensureDailyFlowBonusReset(gameWorld.shared);
+                    addXp(120, "Ny fiskvecka");
+                    await fetchWeather(currentZoneKey);
+                    updateUI();
+                    if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                        await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+                    }
+                    showPostCatchPopup("Ny fiskvecka påbörjad! +5 kast, +150 p och +120 XP.", "Ny Vecka");
+                }
+            } finally {
+                isActionLocked = false;
+                if (btnNextDay) btnNextDay.disabled = false;
+            }
+        }
+
+        // --- 9H. CANVAS-RENDRINGSKONTROLL & INTERAKTION ---
+        let isDraggingCast = false;
+        let castStartPos = { x: 0, y: 0 };
+        let castCurrentPos = { x: 0, y: 0 };
+
+        function getCanvasPointFromEvent(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else if (e.changedTouches && e.changedTouches.length > 0) {
+                clientX = e.changedTouches[0].clientX;
+                clientY = e.changedTouches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            const scaleX = rect.width > 0 ? (canvas.width / rect.width) : 1;
+            const scaleY = rect.height > 0 ? (canvas.height / rect.height) : 1;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function handleCanvasPointerDown(e) {
+            if (isFighting || isAnyModalOpen() || isActionLocked) return;
+            if (e.cancelable) e.preventDefault();
+            const pt = getCanvasPointFromEvent(e);
+            const x = pt.x;
+            const y = pt.y;
+
+            const zState = gameWorld.zones[currentZoneKey];
+
+            if (placementMode) {
+                if (placementMode === 'moveRod') {
+                    zState.playerPos.x = Math.max(25, Math.min(canvas.width - 25, x));
+                    zState.playerPos.y = Math.max(40, Math.min(canvas.height - 25, y));
+                    placementMode = null;
+                    document.getElementById('modeBanner').classList.add('hidden');
+                    updateUI();
+                    return;
+                }
+
+                let cost = placementCost;
+                if (gameWorld.points < cost) {
+                    placementMode = null;
+                    document.getElementById('modeBanner').classList.add('hidden');
+                    return showCustomAlert("För lite poäng!", "Fel");
+                }
+
+                if (placementMode === 'gravel') zState.gravels.push({ x, y });
+                else if (placementMode === 'boulder') zState.boulders.push({ x, y });
+                else if (placementMode === 'nursery') zState.nurseries.push({ x, y });
+
+                (async () => {
+                    if (window.updatePlayerPointsAtomic && lockedAnglerName) {
+                        await window.updatePlayerPointsAtomic(lockedAnglerName, -cost);
+                    }
+                    gameWorld.points -= cost;
+                    addXp(20, "Biotopvård", { x, y });
+                    checkBiotopeBuilderAchievement();
+                    placementMode = null;
+                    document.getElementById('modeBanner').classList.add('hidden');
+
+                    await saveCurrentZoneBiotopeToCloud();
+
+                    if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Byggde ${cost === 150 || cost === 128 ? 'lekgrus' : (cost === 400 || cost === 340 ? 'ståndsten' : 'uppväxtplats')}`, saveanZones[currentZoneKey].name);
+                    updateUI();
+                    if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                        await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+                    }
+                })();
+                return;
+            }
+
+            if (gameWorld.castsRemaining <= 0) {
+                return showCustomAlert("Du har inga kast kvar idag! Gå till nästa dag för fler kast.", "Inga kast kvar");
+            }
+
+            isDraggingCast = true;
+            castStartPos = { x, y };
+            castCurrentPos = { x, y };
+        }
+
+        function handleCanvasPointerMove(e) {
+            if (!isDraggingCast || isFighting || isAnyModalOpen()) return;
+            if (e.cancelable) e.preventDefault();
+            castCurrentPos = getCanvasPointFromEvent(e);
+        }
+
+        function handleCanvasPointerUp(e) {
+            if (!isDraggingCast || isFighting || isAnyModalOpen()) return;
+            if (e.cancelable) e.preventDefault();
+            isDraggingCast = false;
+
+            const pt = getCanvasPointFromEvent(e);
+            let targetX = pt.x;
+            let targetY = pt.y;
+            if (targetX === 0 && targetY === 0 && castCurrentPos.x > 0) {
+                targetX = castCurrentPos.x;
+                targetY = castCurrentPos.y;
+            }
+
+            const zState = gameWorld.zones[currentZoneKey];
+            const rodX = zState.playerPos.x !== null ? zState.playerPos.x : 56;
+            const rodY = zState.playerPos.y !== null ? zState.playerPos.y : Math.max(60, canvas.height - 48);
+
+            let maxDist = getMaxCastDistance();
+            let dx = targetX - rodX;
+            let dy = targetY - rodY;
+            let dist = Math.hypot(dx, dy);
+            if (dist > maxDist) {
+                let ratio = maxDist / dist;
+                targetX = rodX + dx * ratio;
+                targetY = rodY + dy * ratio;
+            }
+
+            executeCastToPoint(targetX, targetY);
+        }
+
+        canvas.addEventListener('pointerdown', handleCanvasPointerDown);
+        window.addEventListener('pointermove', handleCanvasPointerMove, { passive: false });
+        window.addEventListener('pointerup', handleCanvasPointerUp);
+        window.addEventListener('pointercancel', () => { isDraggingCast = false; });
+
+        canvas.addEventListener('touchstart', handleCanvasPointerDown, { passive: false });
+        canvas.addEventListener('touchmove', handleCanvasPointerMove, { passive: false });
+        canvas.addEventListener('touchend', handleCanvasPointerUp, { passive: false });
+        canvas.addEventListener('touchcancel', () => { isDraggingCast = false; });
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let waterGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            waterGrad.addColorStop(0, '#0f2942');
+            waterGrad.addColorStop(0.5, '#134e4a');
+            waterGrad.addColorStop(1, '#0c4a6e');
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = 1.5;
+            let flowSpeed = Math.max(2, (parseFloat(weatherData.flow) || 15) * 0.15);
+            for (let y = 30; y < canvas.height; y += 28) {
+                ctx.beginPath();
+                let xOff = (Date.now() * 0.02 * flowSpeed) % 60;
+                for (let x = -60; x < canvas.width + 60; x += 60) {
+                    ctx.moveTo(x + xOff, y);
+                    ctx.quadraticCurveTo(x + 15 + xOff, y - 5, x + 30 + xOff, y);
+                }
+                ctx.stroke();
+            }
+
+            const zState = gameWorld.zones[currentZoneKey];
+
+            (zState.gravels || []).forEach(g => {
+                ctx.fillStyle = 'rgba(217, 119, 6, 0.45)';
+                ctx.beginPath();
+                ctx.ellipse(g.x, g.y, 16, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            (zState.boulders || []).forEach(b => {
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            (zState.nurseries || []).forEach(n => {
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, 14, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            aquaticPlants.forEach(p => {
+                let sway = Math.sin(Date.now() * p.swaySpeed + p.offset) * 5;
+                ctx.strokeStyle = '#15803d';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.quadraticCurveTo(p.x + sway, p.y - p.height * 0.5, p.x + sway * 1.3, p.y - p.height);
+                ctx.stroke();
+            });
+
+            if (singleDriftLog) {
+                singleDriftLog.x += flowSpeed * 0.8;
+                if (singleDriftLog.x > canvas.width + 80) singleDriftLog.x = -80;
+                ctx.save();
+                ctx.translate(singleDriftLog.x, singleDriftLog.y);
+                ctx.rotate(singleDriftLog.angle);
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(-singleDriftLog.width/2, -singleDriftLog.height/2, singleDriftLog.width, singleDriftLog.height);
+                ctx.restore();
+            }
+
+            if (floatingBushe) {
+                floatingBushe.x += flowSpeed * 0.65;
+                floatingBushe.timer += 0.04;
+                if (floatingBushe.x > canvas.width + 80) floatingBushe.x = -120;
+                ctx.save();
+                ctx.translate(floatingBushe.x, floatingBushe.y + Math.sin(floatingBushe.timer) * 3);
+                ctx.fillStyle = '#166534';
+                ctx.beginPath();
+                ctx.arc(0, 0, floatingBushe.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            rises.forEach(r => {
+                r.timer++;
+                if (r.timer % 120 === 0) {
+                    r.radius = 2;
+                    r.alpha = 0.8;
+                }
+                if (r.radius < r.maxRadius) {
+                    r.radius += 0.25;
+                    r.alpha = Math.max(0, r.alpha - 0.005);
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            });
+
+            if (weatherData.condition && weatherData.condition.includes("Regn")) {
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+                ctx.lineWidth = 1.2;
+                raindrops.forEach(d => {
+                    d.y += d.speed;
+                    d.x -= d.speed * 0.2;
+                    if (d.y > canvas.height) { d.y = -10; d.x = Math.random() * canvas.width; }
+                    ctx.beginPath();
+                    ctx.moveTo(d.x, d.y);
+                    ctx.lineTo(d.x - d.length * 0.2, d.y + d.length);
+                    ctx.stroke();
+                });
+            }
+
+            let rodX = zState.playerPos.x !== null ? zState.playerPos.x : 56;
+            let rodY = zState.playerPos.y !== null ? zState.playerPos.y : Math.max(60, canvas.height - 48);
+
+            // Visuell bonus: Nivåbaserad vadarring + gyllene aura för Legendar/Mästare
+            const titleObj = getTitleAndProgress(gameWorld.lifetimeXp, gameWorld.seasonXp, gameWorld.prestige);
+            const ringFill = titleObj.ringFill || "#14532d";
+            const ringStroke = titleObj.ringStroke || "#22c55e";
+
+            if (titleObj.isLegend || titleObj.levelIndex >= 11) {
+                const pulse = 20 + Math.sin(Date.now() * 0.006) * 3;
+                ctx.save();
+                ctx.strokeStyle = titleObj.isLegend ? "rgba(250, 204, 21, 0.85)" : "rgba(245, 158, 11, 0.65)";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(rodX, rodY, pulse, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = ringFill;
+            ctx.beginPath();
+            ctx.arc(rodX, rodY, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = ringStroke;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            if (isDraggingCast) {
+                let maxDist = getMaxCastDistance();
+                let dx = castCurrentPos.x - rodX;
+                let dy = castCurrentPos.y - rodY;
+                let dist = Math.hypot(dx, dy);
+                let endX = castCurrentPos.x;
+                let endY = castCurrentPos.y;
+                if (dist > maxDist) {
+                    let ratio = maxDist / dist;
+                    endX = rodX + dx * ratio;
+                    endY = rodY + dy * ratio;
+                }
+
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(rodX, rodY);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+                ctx.beginPath();
+                ctx.arc(endX, endY, 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (castLine) {
+                if (castLine.progress < 1) {
+                    castLine.progress += 0.08;
+                    castLine.currentX = rodX + (castLine.targetX - rodX) * castLine.progress;
+                    castLine.currentY = rodY + (castLine.targetY - rodY) * castLine.progress;
+                } else {
+                    castLine.currentX = castLine.targetX;
+                    castLine.currentY = castLine.targetY;
+                }
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(rodX, rodY);
+                ctx.lineTo(castLine.currentX, castLine.currentY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(castLine.currentX, castLine.currentY, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Flygande XP-siffror på canvasen
+            if (floatingXpPopups.length > 0) {
+                for (let i = floatingXpPopups.length - 1; i >= 0; i--) {
+                    const p = floatingXpPopups[i];
+                    p.y += p.vy;
+                    p.alpha -= 0.014;
+                    if (p.alpha <= 0) {
+                        floatingXpPopups.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+                    ctx.font = 'bold 11px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#09090b';
+                    ctx.fillText(p.text, p.x + 1, p.y + 1);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(p.text, p.x, p.y);
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        // --- 9I. KASTLOGIK, NAPP, DRILLNING & FISKVÄLFÄRD ---
+        async function executeCastToPoint(targetX, targetY) {
+            if (isActionLocked) return;
+            isActionLocked = true;
+
+            try {
+                if (gameWorld.castsRemaining <= 0) {
+                    return showCustomAlert("Inga kast kvar denna dag! Gå till nästa dag.", "Inga kast");
+                }
+
+                const zState = gameWorld.zones[currentZoneKey];
+                const rodX = zState.playerPos.x !== null ? zState.playerPos.x : 56;
+                const rodY = zState.playerPos.y !== null ? zState.playerPos.y : Math.max(60, canvas.height - 48);
+
+                gameWorld.castsRemaining--;
+                updateUI();
+
+                if (lockedAnglerName && window.consumeCastAtomic) {
+                    await window.consumeCastAtomic(lockedAnglerName);
+                }
+
+                castLine = {
+                    targetX,
+                    targetY,
+                    currentX: rodX,
+                    currentY: rodY,
+                    progress: 0
+                };
+
+                gameWorld.flyCounts = gameWorld.flyCounts || {};
+                gameWorld.flyCounts[activeFly.name] = (gameWorld.flyCounts[activeFly.name] || 0) + 1;
+
+                document.getElementById('castStatus').innerText = `Kastar ${activeFly.name} (${activeFly.size}) i ${saveanZones[currentZoneKey].name}...`;
+
+                let flow = parseFloat(weatherData.flow) || 15;
+                let has14Flow = flow >= 14;
+                let baseChance = 0.65;
+                if (wildlifeDisturbance) baseChance *= 0.5;
+                if (has14Flow) baseChance += 0.15;
+
+                let isSnagged = Math.random() < 0.08;
+                if (isSnagged) {
+                    setTimeout(() => {
+                        castLine = null;
+                        document.getElementById('castStatus').innerText = "Linan fastnade i botten!";
+                        showPostCatchPopup("Flugan fastnade i en bottensten/stock och linan gick av!", "Fastnat i botten!", "danger");
+                    }, 600);
+                    return;
+                }
+
+                let biteSuccess = Math.random() < baseChance;
+                if (!biteSuccess) {
+                    setTimeout(() => {
+                        castLine = null;
+                        document.getElementById('castStatus').innerText = "Inget napp denna gång. Prova ny vinkel eller fluga.";
+                    }, 750);
+                    return;
+                }
+
+                setTimeout(() => {
+                    if (!isFighting && !isAnyModalOpen()) {
+                        triggerFishBite(flow, has14Flow, { x: targetX, y: targetY });
+                    }
+                }, 750);
+            } finally {
+                isActionLocked = false;
+            }
+        }
+
+        function triggerFishBite(flow, has14Flow, bitePos = null) {
+            const zState = gameWorld.zones[currentZoneKey];
+            const reqsMet = (zState.gravels.length >= 2) &&
+                            (zState.boulders.length >= 2) &&
+                            (zState.nurseries.length >= 2) &&
+                            ((gameWorld.shared.trees || 0) >= 6) &&
+                            ((gameWorld.shared.bushes || 0) >= 6);
+
+            let speciesRoll = Math.random();
+            let species = "Öring";
+            let size = 35 + Math.random() * 25;
+
+            if (has14Flow && speciesRoll < 0.55) {
+                species = "Lax";
+                size = reqsMet ? (65 + Math.random() * 45) : (48 + Math.random() * 25);
+            } else if (speciesRoll < 0.85) {
+                species = "Öring";
+                size = reqsMet ? (45 + Math.random() * 35) : (32 + Math.random() * 22);
+            } else {
+                species = "Havsöring";
+                size = reqsMet ? (50 + Math.random() * 30) : (35 + Math.random() * 20);
+            }
+
+            size = Math.round(size * 10) / 10;
+
+            currentFish = {
+                species,
+                size,
+                fly: `${activeFly.name} (${activeFly.size})`,
+                zone: saveanZones[currentZoneKey].name,
+                bitePos
+            };
+
+            startFightMechanic(size);
+        }
+
+        function startFightMechanic(fishSize) {
+            isFighting = true;
+            isPressingScreen = false;
+            tippetStress = 0;
+            
+            let duration = 4.0 + (fishSize / 35);
+            totalFightDuration = Math.min(8.5, Math.max(4.0, duration));
+            fightTimeRemaining = totalFightDuration;
+
+            const overlay = document.getElementById('fightOverlay');
+            const fightCard = document.getElementById('fightCard');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            fightCard.classList.remove('finger-hold-active');
+
+            const titleObj = getTitleAndProgress(gameWorld.lifetimeXp, gameWorld.seasonXp, gameWorld.prestige);
+            const stressReduction = titleObj.levelIndex >= 11 ? 0.82 : (titleObj.levelIndex >= 6 ? 0.88 : 1.0);
+
+            const onHoldStart = (e) => {
+                if (!isFighting) return;
+                if (e && e.cancelable) e.preventDefault();
+                isPressingScreen = true;
+                fightCard.classList.add('finger-hold-active');
+            };
+            const onHoldEnd = (e) => {
+                if (!isFighting) return;
+                if (e && e.cancelable) e.preventDefault();
+                isPressingScreen = false;
+                fightCard.classList.remove('finger-hold-active');
+            };
+
+            overlay.addEventListener('pointerdown', onHoldStart);
+            window.addEventListener('pointerup', onHoldEnd);
+            window.addEventListener('pointercancel', onHoldEnd);
+            overlay.addEventListener('touchstart', onHoldStart, { passive: false });
+            window.addEventListener('touchend', onHoldEnd, { passive: false });
+            window.addEventListener('touchcancel', onHoldEnd, { passive: false });
+
+            fightInterval = setInterval(() => {
+                fightTimeRemaining -= 0.1;
+
+                if (isPressingScreen) {
+                    fightTimeRemaining -= 0.12;
+                    tippetStress = Math.min(100, tippetStress + (2.4 * stressReduction));
+                } else {
+                    tippetStress = Math.max(0, tippetStress - 1.8);
+                }
+
+                let stressBar = document.getElementById('stressBar');
+                let stressText = document.getElementById('stressValueText');
+                let timeText = document.getElementById('fightTimeText');
+
+                if (stressBar) {
+                    stressBar.style.width = `${tippetStress}%`;
+                    fightCard.classList.remove('fight-glow-green', 'fight-glow-gold', 'fight-glow-red');
+                    if (tippetStress > 75) {
+                        stressBar.className = "bg-rose-500 h-full rounded-full transition-all duration-75";
+                        fightCard.classList.add('fight-glow-red');
+                    } else if (tippetStress > 45) {
+                        stressBar.className = "bg-amber-400 h-full rounded-full transition-all duration-75";
+                        fightCard.classList.add('fight-glow-gold');
+                    } else {
+                        stressBar.className = "bg-emerald-500 h-full rounded-full transition-all duration-75";
+                        fightCard.classList.add('fight-glow-green');
+                    }
+                }
+                if (stressText) stressText.innerText = `${Math.round(tippetStress)}%`;
+                if (timeText) timeText.innerText = `${Math.max(0, fightTimeRemaining).toFixed(1)}s`;
+
+                if (tippetStress >= 100) {
+                    clearInterval(fightInterval);
+                    cleanupFightListeners();
+                    isFighting = false;
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                    castLine = null;
+                    gameWorld.crStreak = 0;
+                    document.getElementById('castStatus').innerText = "Tafsen gick av på grund av för hög stress!";
+                    showPostCatchPopup("Tafsen gick av! Släpp trycket när mätaren blir röd.", "Tafsbrott!", "danger");
+                    return;
+                }
+
+                if (fightTimeRemaining <= 0) {
+                    clearInterval(fightInterval);
+                    cleanupFightListeners();
+                    isFighting = false;
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                    castLine = null;
+                    openWelfareModal();
+                }
+            }, 100);
+
+            function cleanupFightListeners() {
+                overlay.removeEventListener('pointerdown', onHoldStart);
+                window.removeEventListener('pointerup', onHoldEnd);
+                window.removeEventListener('pointercancel', onHoldEnd);
+                overlay.removeEventListener('touchstart', onHoldStart);
+                window.removeEventListener('touchend', onHoldEnd);
+                window.removeEventListener('touchcancel', onHoldEnd);
+            }
+        }
+
+        function openWelfareModal() {
+            if (!currentFish) return;
+            document.getElementById('caughtFishDetails').innerText = `Du landade en ${currentFish.species} på ${currentFish.size} cm (${currentFish.fly})!`;
+            document.getElementById('sliderAirTime').value = 5;
+            updateAirTimeLabel(5);
+            
+            const btnSample = document.getElementById('btnSampleFish');
+            if (currentFish.species.includes("Lax") && Math.random() < 0.25) {
+                btnSample.classList.remove('hidden');
+            } else {
+                btnSample.classList.add('hidden');
+            }
+
+            document.getElementById('welfareModal').classList.remove('hidden');
+            document.getElementById('welfareModal').classList.add('flex');
+        }
+
+        function updateAirTimeLabel(val) {
+            document.getElementById('lblAirTime').innerText = `${val}s`;
+        }
+
+        function closeWelfareModal() {
+            document.getElementById('welfareModal').classList.add('hidden');
+            document.getElementById('welfareModal').classList.remove('flex');
+        }
+
+        function trackSpeciesVarietyAchievement(speciesName) {
+            const base = String(speciesName || "").split(" ")[0].trim();
+            if (!base) return;
+            gameWorld.speciesCaughtSet = Array.isArray(gameWorld.speciesCaughtSet) ? gameWorld.speciesCaughtSet : [];
+            if (!gameWorld.speciesCaughtSet.includes(base)) {
+                gameWorld.speciesCaughtSet.push(base);
+                addXp(25, `Ny art: ${base}`);
+                if (gameWorld.speciesCaughtSet.length >= 4) {
+                    unlockAchievement("species_hunter");
+                }
+            }
+        }
+
+        async function releaseFish() {
+            if (!currentFish) return;
+            let airTime = parseInt(document.getElementById('sliderAirTime').value) || 0;
+            let survived = airTime <= 10;
+
+            let pointsEarned = survived ? 120 : 40;
+            let xpEarned = survived ? 75 : 25;
+            if (survived && airTime <= 5) {
+                xpEarned += 15; // Varsam hantering-bonus
+            }
+
+            if (window.updatePlayerPointsAtomic && lockedAnglerName) {
+                await window.updatePlayerPointsAtomic(lockedAnglerName, pointsEarned);
+            }
+            gameWorld.points += pointsEarned;
+            addXp(xpEarned, "C&R", currentFish.bitePos || null);
+            trackSpeciesVarietyAchievement(currentFish.species);
+
+            if (currentZoneKey === "dickson" || currentZoneKey === "kahogsforsen") {
+                unlockAchievement("first_rapids");
+            }
+            if (survived) {
+                gameWorld.crStreak = (gameWorld.crStreak || 0) + 1;
+                if (gameWorld.crStreak >= 5) unlockAchievement("careful_cr");
+            } else {
+                gameWorld.crStreak = 0;
+            }
+
+            if (window.saveCatchToFirebase && lockedAnglerName) {
+                const eqLabel = gameWorld.equipment ? `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}` : "Standard";
+                await window.saveCatchToFirebase(lockedAnglerName, currentFish.species, currentFish.size, currentFish.fly, currentFish.zone, eqLabel);
+            }
+
+            closeWelfareModal();
+            updateUI();
+            if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+            }
+            showPostCatchPopup(`Fisken simmade iväg (${survived ? 'överlevde' : 'skadad av lång lufttid'})! +${pointsEarned} p & +${xpEarned} XP.`, "Återutsatt");
+            currentFish = null;
+        }
+
+        async function keepFish() {
+            if (!currentFish) return;
+            gameWorld.crStreak = 0;
+            if (currentZoneKey === "dickson" || currentZoneKey === "kahogsforsen") {
+                unlockAchievement("first_rapids");
+            }
+            trackSpeciesVarietyAchievement(currentFish.species);
+
+            let pointsEarned = 60;
+            let xpEarned = 40;
+            if (window.updatePlayerPointsAtomic && lockedAnglerName) {
+                await window.updatePlayerPointsAtomic(lockedAnglerName, pointsEarned);
+            }
+            gameWorld.points += pointsEarned;
+            addXp(xpEarned, "Fångst", currentFish.bitePos || null);
+
+            if (window.saveCatchToFirebase && lockedAnglerName) {
+                const eqLabel = gameWorld.equipment ? `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}` : "Standard";
+                await window.saveCatchToFirebase(lockedAnglerName, currentFish.species, currentFish.size, currentFish.fly, currentFish.zone, eqLabel);
+            }
+
+            closeWelfareModal();
+            updateUI();
+            if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+            }
+            showPostCatchPopup(`Du behöll fångsten (${currentFish.species}, ${currentFish.size} cm). +${pointsEarned} p & +${xpEarned} XP.`, "Fångst Sparad");
+            currentFish = null;
+        }
+
+        async function sampleFish() {
+            if (!currentFish) return;
+            let pointsEarned = 180;
+            let xpEarned = 90;
+            if (window.updatePlayerPointsAtomic && lockedAnglerName) {
+                await window.updatePlayerPointsAtomic(lockedAnglerName, pointsEarned);
+            }
+            gameWorld.points += pointsEarned;
+            addXp(xpEarned, "Svampprov", currentFish.bitePos || null);
+            unlockAchievement("fungus_sampler");
+            if (currentZoneKey === "dickson" || currentZoneKey === "kahogsforsen") {
+                unlockAchievement("first_rapids");
+            }
+            trackSpeciesVarietyAchievement(currentFish.species);
+
+            if (window.saveCatchToFirebase && lockedAnglerName) {
+                const eqLabel = gameWorld.equipment ? `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}` : "Standard";
+                await window.saveCatchToFirebase(lockedAnglerName, `${currentFish.species} (Prov)`, currentFish.size, currentFish.fly, currentFish.zone, eqLabel);
+            }
+
+            closeWelfareModal();
+            updateUI();
+            if (lockedAnglerName && window.savePlayerStateToFirebase) {
+                await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
+            }
+            showPostCatchPopup(`Tack för svampprovet! Forskningen uppskattar ditt bidrag. +${pointsEarned} p & +${xpEarned} XP.`, "Prov Skickat");
+            currentFish = null;
+        }
+
+        // --- 9J. FLUGVAL, HIGHSCORE, REGLER & STARTLOOP ---
+        function changeFlyModal() {
+            const listEl = document.getElementById('flyList');
+            listEl.innerHTML = "";
+            flies.forEach(f => {
+                let row = document.createElement('div');
+                row.className = "bg-stone-900 p-2 rounded-xl border border-amber-500/35 hover:border-amber-400 flex flex-col gap-1.5 transition";
+                
+                let topRow = document.createElement('div');
+                topRow.className = "flex justify-between items-center text-xs";
+                topRow.innerHTML = `<span class="font-bold text-amber-300">${f.name}</span><span class="text-[10px] text-amber-200/75">${f.category}</span>`;
+                
+                let sizeRow = document.createElement('div');
+                sizeRow.className = "flex flex-wrap gap-1";
+                f.sizes.forEach(sz => {
+                    let btn = document.createElement('button');
+                    btn.type = "button";
+                    let isSelected = activeFly.name === f.name && activeFly.size === sz;
+                    btn.className = `px-2 py-0.5 rounded-lg text-[10px] font-bold transition ${isSelected ? 'bg-amber-400 text-stone-950 shadow-sm' : 'bg-stone-950 text-amber-200 hover:bg-amber-400/20 border border-amber-400/30'}`;
+                    btn.innerText = sz;
+                    btn.onclick = () => {
+                        activeFly = { name: f.name, category: f.category, size: sz };
+                        updateUI();
+                        closeFlyModal();
+                    };
+                    sizeRow.appendChild(btn);
+                });
+
+                row.appendChild(topRow);
+                row.appendChild(sizeRow);
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('flyModal').classList.remove('hidden');
+            document.getElementById('flyModal').classList.add('flex');
+        }
+
+        function closeFlyModal() {
+            document.getElementById('flyModal').classList.add('hidden');
+            document.getElementById('flyModal').classList.remove('flex');
         }
 
         function openHighscoreModal() {
@@ -4548,1607 +5648,45 @@
             document.getElementById('highscoreModal').classList.remove('flex');
         }
 
-        function closeFlyModal() {
-            document.getElementById('flyModal').classList.add('hidden');
-            document.getElementById('flyModal').classList.remove('flex');
-        }
-
-        function startPlacement(type, cost) {
-            if(gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
-            placementMode = type;
-            placementCost = cost;
-            closeBiotopModal();
-            const banner = document.getElementById('modeBanner');
-            banner.innerText = `Placeringsläge: Klicka på spelytan för att placera på denna sträcka!`;
-            banner.classList.remove('hidden');
-        }
-
-        function startMoveRod() {
-            placementMode = 'rod';
-            const banner = document.getElementById('modeBanner');
-            banner.innerText = `Flytta ståplats: Klicka var du vill stå!`;
-            banner.classList.remove('hidden');
-        }
-
-
-        function syncDamStateConsistency() {
-            const s = gameWorld.shared;
-            const target = Number(s.damTarget) || 10000;
-            const pts = Math.max(0, Number(s.damPoints) || 0);
-            s.damPoints = pts;
-            s.damTarget = target;
-            const resolvedFixed = Boolean(gameWorld.laddersFixed || s.laddersFixed || pts >= target);
-            gameWorld.laddersFixed = resolvedFixed;
-            s.laddersFixed = resolvedFixed;
-            return resolvedFixed;
-        }
-
-        async function saveCurrentZoneBiotopeToCloud(extraUpdates = null) {
-            syncDamStateConsistency();
-            let sharedWorldData = await window.loadSharedWorld() || {
-                population: gameWorld.shared.population,
-                maxPop: gameWorld.shared.maxPop,
-                trees: gameWorld.shared.trees,
-                bushes: gameWorld.shared.bushes,
-                damPoints: gameWorld.shared.damPoints || 0,
-                damTarget: gameWorld.shared.damTarget || 10000,
-                laddersFixed: gameWorld.laddersFixed || false,
-                flowBonus: gameWorld.shared.flowBonus || 0,
-                flowBonusDate: gameWorld.shared.flowBonusDate || getLocalDateString(),
-                seasonId: getCurrentWeekKey(),
-                zones: {}
-            };
-            sharedWorldData.seasonId = getCurrentWeekKey();
-            sharedWorldData.zones = sharedWorldData.zones || {};
-            sharedWorldData.damPoints = gameWorld.shared.damPoints || 0;
-            sharedWorldData.damTarget = gameWorld.shared.damTarget || 10000;
-            sharedWorldData.laddersFixed = gameWorld.laddersFixed || false;
-            sharedWorldData.zones[currentZoneKey] = {
-                gravels: gameWorld.zones[currentZoneKey].gravels || [],
-                boulders: gameWorld.zones[currentZoneKey].boulders || [],
-                nurseries: gameWorld.zones[currentZoneKey].nurseries || []
-            };
-            if (extraUpdates && typeof extraUpdates === "object") {
-                Object.assign(sharedWorldData, extraUpdates);
-            }
-            if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-        }
-
-        async function removeMyLatestBiotope() {
-            const zState = gameWorld.zones[currentZoneKey];
-            let allMyItems = [];
-
-            (zState.gravels || []).forEach((item, index) => {
-                if (item.author === lockedAnglerName) allMyItems.push({ type: 'gravel', index, timestamp: item.timestamp || 0 });
-            });
-            (zState.boulders || []).forEach((item, index) => {
-                if (item.author === lockedAnglerName) allMyItems.push({ type: 'boulder', index, timestamp: item.timestamp || 0 });
-            });
-            (zState.nurseries || []).forEach((item, index) => {
-                if (item.author === lockedAnglerName) allMyItems.push({ type: 'nursery', index, timestamp: item.timestamp || 0 });
-            });
-
-            if (allMyItems.length === 0) {
-                showCustomAlert("Du har inga egna placerade biotoper på den här sträckan att ta bort!", "Inga åtgärder");
-                return;
-            }
-
-            allMyItems.sort((a, b) => b.timestamp - a.timestamp);
-            let latest = allMyItems[0];
-            let removedName = "";
-
-            let discount = getDiscountMultiplier();
-
-            if (latest.type === 'gravel') {
-                zState.gravels.splice(latest.index, 1);
-                removedName = "Lekgrus";
-                gameWorld.points += Math.round(150 * discount * 0.5);
-            } else if (latest.type === 'boulder') {
-                zState.boulders.splice(latest.index, 1);
-                gameWorld.shared.maxPop -= 15;
-                removedName = "Ståndsten";
-                gameWorld.points += Math.round(400 * discount * 0.5);
-            } else if (latest.type === 'nursery') {
-                zState.nurseries.splice(latest.index, 1);
-                removedName = "Uppväxtplats";
-                gameWorld.points += Math.round(250 * discount * 0.5);
-            }
-            
-            await saveCurrentZoneBiotopeToCloud();
-            if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Tog bort ${removedName}`, saveanZones[currentZoneKey].name);
-            updateUI();
-            closeBiotopModal();
-            showCustomAlert(`Tog bort din senaste ${removedName}! Delvis poäng återbetalade.`, "Åtgärd borttagen");
-        }
-
-        async function doTreePlanting(cost) {
-            if (isActionLocked) return;
-            if(gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
-            isActionLocked = true;
-            try {
-                gameWorld.points -= cost;
-                const s = gameWorld.shared;
-                s.trees += 1;
-                s.maxPop += 12;
-                addXp(15);
-
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.trees = s.trees;
-                sharedWorldData.maxPop = s.maxPop;
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, "Planterade Kantträd", saveanZones[currentZoneKey].name);
-                updateUI();
-                closeBiotopModal();
-            } finally {
-                isActionLocked = false;
-            }
-        }
-
-        async function doBushPlanting(cost) {
-            if (isActionLocked) return;
-            if(gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
-            isActionLocked = true;
-            try {
-                gameWorld.points -= cost;
-                const s = gameWorld.shared;
-                s.bushes += 1;
-                s.maxPop += 8;
-                addXp(15);
-
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.bushes = s.bushes;
-                sharedWorldData.maxPop = s.maxPop;
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, "Planterade Buske", saveanZones[currentZoneKey].name);
-                updateUI();
-                closeBiotopModal();
-            } finally {
-                isActionLocked = false;
-            }
-        }
-
-        async function contributeToDam(overrideCost) {
-            if (isActionLocked) return;
-            syncDamStateConsistency();
-            let discount = getDiscountMultiplier();
-            let contribution = overrideCost || Math.round(500 * discount);
-            if(gameWorld.laddersFixed) return showCustomAlert("Vandringshindret är redan helt åtgärdat!", "Klart");
-            if(gameWorld.points < contribution) return showCustomAlert(`Du behöver minst ${contribution} p för att bidra!`, "Poäng saknas");
-            isActionLocked = true;
-            try {
-                gameWorld.points -= contribution;
-                const s = gameWorld.shared;
-                s.damPoints = (s.damPoints || 0) + contribution;
-                addXp(25);
-
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.damPoints = s.damPoints;
-
-                if(s.damPoints >= s.damTarget) {
-                    const alreadyFixed = Boolean(gameWorld.laddersFixed || sharedWorldData.laddersFixed);
-                    gameWorld.laddersFixed = true;
-                    s.laddersFixed = true;
-                    sharedWorldData.laddersFixed = true;
-                    if (!alreadyFixed) {
-                        sharedWorldData.maxPop = (sharedWorldData.maxPop || s.maxPop || 380) + 150;
-                        sharedWorldData.population = Math.min(sharedWorldData.maxPop, (sharedWorldData.population || s.population || 210) + 30);
-                        s.maxPop = sharedWorldData.maxPop;
-                        s.population = sharedWorldData.population;
-                    }
-                    showCustomAlert("🎉 Målet nått! Vandringshindret är nu helt åtgärdat i hela ån!", "Stort Genombrott");
-                } else {
-                    showCustomAlert(`Tack för ditt bidrag på ${contribution} p! Mål: ${s.damPoints} / ${s.damTarget} p.`, "Fiskevård");
-                }
-
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Bidrog med ${contribution}p till vandringshinder`, saveanZones[currentZoneKey].name);
-                updateUI();
-            } finally {
-                isActionLocked = false;
-            }
-        }
-
-        // --- 9H. CANVAS-ANIMATION & STRÖMDRIFT ---
-        let flowOffset = 0;
-        let _drawLoopScheduled = false;
-        function draw() {
-            _drawLoopScheduled = false;
-            try {
-                if (!canvas.width || !canvas.height) {
-                    resizeCanvas();
-                }
-                ctx.save();
-                ctx.globalAlpha = 1;
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const zState = gameWorld.zones[currentZoneKey];
-            const s = gameWorld.shared;
-            let rodX = zState.playerPos && zState.playerPos.x !== null ? zState.playerPos.x : 40;
-            let rodY = zState.playerPos && zState.playerPos.y !== null ? zState.playerPos.y : canvas.height - 36;
-
-            let timePulse = Math.sin(Date.now() * 0.0012) * 14;
-            let bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            
-            if (currentZoneKey === 'edbergsrakan') {
-                bgGrad.addColorStop(0.0, '#06263f');
-                bgGrad.addColorStop(0.5, '#1b4965');
-                bgGrad.addColorStop(1.0, '#62b6cb');
-            } else if (currentZoneKey === 'mannered') {
-                bgGrad.addColorStop(0, `rgb(${4 + Math.floor(timePulse/1.5)}, ${75 + Math.floor(timePulse)}, ${125 + Math.floor(timePulse)})`);
-                bgGrad.addColorStop(0.5, '#027bb0');
-                bgGrad.addColorStop(1, '#032c44');
-            } else if (currentZoneKey === 'lortholjan') {
-                bgGrad.addColorStop(0, '#02182b');
-                bgGrad.addColorStop(0.5, '#03335c');
-                bgGrad.addColorStop(1, '#01111c');
-            } else {
-                bgGrad.addColorStop(0, `rgb(${3 + Math.floor(timePulse)}, ${105 + Math.floor(timePulse*1.2)}, ${165 + Math.floor(timePulse)})`);
-                bgGrad.addColorStop(0.5, '#028dc2');
-                bgGrad.addColorStop(1, '#013a57');
-            }
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            let time = Date.now() * 0.002;
-
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
-            for (let i = 0; i < 5; i++) {
-                let bx = (canvas.width * 0.22 * i) + Math.sin(time * 0.8 + i) * 80;
-                let by = (canvas.height * 0.25 * i) + Math.cos(time * 0.6) * 50;
-                ctx.beginPath();
-                ctx.ellipse(bx, by, 110, 42, 0.35, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            let dicksonBlockX = canvas.width / 3;
-            if (currentZoneKey === 'dickson') {
-                ctx.fillStyle = '#1e293b';
-                ctx.beginPath();
-                ctx.ellipse(dicksonBlockX, 35, 60, 25, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-
-            ctx.fillStyle = '#1c1917';
-            ctx.fillRect(0, 0, canvas.width, 32);
-            ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
-            
-            ctx.fillStyle = '#14532d';
-            ctx.fillRect(0, 0, canvas.width, 12);
-            ctx.fillRect(0, canvas.height - 8, canvas.width, 8);
-
-            let shoreGradTop = ctx.createLinearGradient(0, 12, 0, 28);
-            shoreGradTop.addColorStop(0, 'rgba(20, 83, 45, 0.95)');
-            shoreGradTop.addColorStop(1, 'rgba(2, 98, 148, 0)');
-            ctx.fillStyle = shoreGradTop;
-            ctx.fillRect(0, 12, canvas.width, 16);
-
-            let shoreGradBot = ctx.createLinearGradient(0, canvas.height - 20, 0, canvas.height - 8);
-            shoreGradBot.addColorStop(0, 'rgba(2, 98, 148, 0)');
-            shoreGradBot.addColorStop(1, 'rgba(20, 83, 45, 0.95)');
-            ctx.fillStyle = shoreGradBot;
-            ctx.fillRect(0, canvas.height - 20, canvas.width, 12);
-
-            ctx.strokeStyle = 'rgba(34, 197, 94, 0.75)';
-            ctx.lineWidth = 2.5;
-            aquaticPlants.forEach((p) => {
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y + 16);
-                let tipX = p.x + Math.sin(time * p.swaySpeed + p.offset) * 12;
-                let tipY = p.y - p.height;
-                ctx.quadraticCurveTo(p.x + 5, p.y - p.height * 0.5, tipX, tipY);
-                ctx.stroke();
-            });
-
-            for (let i = 0; i < (s.trees || 2); i++) {
-                let tx = 50 + (i * 130) % Math.max(80, canvas.width - 80);
-                let ty = i % 2 === 0 ? 14 : canvas.height - 10;
-                ctx.fillStyle = '#78350f';
-                ctx.fillRect(tx - 3, ty - 6, 6, 12);
-                ctx.fillStyle = '#166534';
-                ctx.beginPath();
-                ctx.arc(tx, ty, 12, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = '#14532d';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-            }
-
-            for (let i = 0; i < (s.bushes || 2); i++) {
-                let bx = 90 + (i * 150) % Math.max(100, canvas.width - 100);
-                let by = i % 2 === 0 ? 18 : canvas.height - 14;
-                ctx.fillStyle = '#15803d';
-                ctx.beginPath();
-                ctx.ellipse(bx, by, 14, 7, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            (zState.gravels || []).forEach(g => {
-                ctx.fillStyle = 'rgba(253, 224, 71, 0.5)';
-                ctx.beginPath();
-                ctx.arc(g.x, g.y, 22, 0, Math.PI*2);
-                ctx.fill();
-
-                ctx.fillStyle = 'rgba(70, 60, 40, 0.75)';
-                let dotOffsets = [
-                    {dx: -8, dy: -5}, {dx: 6, dy: -10}, {dx: -3, dy: 8}, 
-                    {dx: 10, dy: 4}, {dx: -12, dy: 2}, {dx: 2, dy: -2}
-                ];
-                dotOffsets.forEach(d => {
-                    ctx.beginPath();
-                    ctx.arc(g.x + d.dx, g.y + d.dy, 2.2, 0, Math.PI*2);
-                    ctx.fill();
-                });
-            });
-
-            (zState.boulders || []).forEach(b => {
-                ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
-                ctx.beginPath();
-                ctx.ellipse(b.x, b.y, 25, 13, 0.1, 0, Math.PI*2);
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-            });
-
-            (zState.nurseries || []).forEach(n => {
-                ctx.fillStyle = 'rgba(21, 128, 61, 0.6)';
-                ctx.beginPath();
-                ctx.ellipse(n.x, n.y, 36, 18, 0.1, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(74, 222, 128, 0.9)';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-
-                ctx.fillStyle = 'rgba(100, 116, 139, 0.9)';
-                ctx.beginPath();
-                ctx.arc(n.x - 10, n.y - 3, 3.5, 0, Math.PI * 2);
-                ctx.arc(n.x + 10, n.y + 3, 4, 0, Math.PI * 2);
-                ctx.arc(n.x + 3, n.y - 5, 3, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            let paused = isAnyModalOpen();
-            let currentFlow = parseFloat(weatherData.flow);
-            let flowMultiplier = currentFlow > 14 ? 2.5 : 1.0;
-            let flowDirection = 1;
-
-            if (!paused) {
-                flowOffset += (1.5 + (currentFlow * 0.05)) * flowMultiplier * flowDirection;
-                if(flowOffset > 40) flowOffset = 0;
-                if(flowOffset < -40) flowOffset = 0;
-
-                if (currentFlow >= 14 && singleDriftLog) {
-                    singleDriftLog.x += (0.7 + currentFlow * 0.035);
-                    if (singleDriftLog.x > canvas.width + 90) {
-                        singleDriftLog.x = -90;
-                        singleDriftLog.y = canvas.height * 0.25 + Math.random() * (canvas.height * 0.5);
-                    }
-                }
-
-                if (currentFlow >= 26 && floatingBushe) {
-                    floatingBushe.x += (0.35 + currentFlow * 0.02);
-                    if (floatingBushe.x > canvas.width + 180) {
-                        floatingBushe.x = -250;
-                        floatingBushe.y = canvas.height * 0.2 + Math.random() * (canvas.height * 0.5);
-                    }
-                }
-            }
-            
-            ctx.strokeStyle = currentFlow > 14 ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.28)';
-            ctx.lineWidth = currentFlow > 14 ? 1.5 : 1;
-            for(let y = 42; y < canvas.height - 22; y += 34) {
-                ctx.beginPath();
-                for(let x = -40; x < canvas.width + 40; x += 35) {
-                    ctx.lineTo(x + flowOffset, y + Math.sin((x + flowOffset + time*25) * 0.055) * 4.5);
-                }
-                ctx.stroke();
-            }
-
-            if (currentFlow >= 14 && singleDriftLog) {
-                ctx.save();
-                ctx.translate(singleDriftLog.x, singleDriftLog.y);
-                ctx.rotate(0.04 * Math.sin(time));
-                
-                ctx.fillStyle = '#3d2817';
-                ctx.beginPath();
-                ctx.roundRect(-40, -8, 80, 16, 4);
-                ctx.fill();
-
-                ctx.strokeStyle = '#27180e';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(-35, -3); ctx.lineTo(35, -3);
-                ctx.moveTo(-25, 4); ctx.lineTo(20, 4);
-                ctx.stroke();
-
-                ctx.fillStyle = '#8d5b3c';
-                ctx.beginPath();
-                ctx.ellipse(40, 0, 3, 8, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.restore();
-            }
-
-            if (currentFlow >= 26 && floatingBushe) {
-                ctx.save();
-                ctx.translate(floatingBushe.x, floatingBushe.y);
-                ctx.fillStyle = '#15803d';
-                ctx.beginPath();
-                ctx.arc(0, 0, floatingBushe.radius, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#166534';
-                ctx.beginPath();
-                ctx.arc(-4, -2, floatingBushe.radius * 0.7, 0, Math.PI * 2);
-                ctx.arc(5, 2, floatingBushe.radius * 0.6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
-
-            if (weatherData.condition.includes("Regn")) {
-                ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
-                ctx.lineWidth = 1;
-                raindrops.forEach(drop => {
-                    if (!paused) {
-                        drop.y += drop.speed;
-                        drop.x -= 1;
-                        if (drop.y > canvas.height) {
-                            drop.y = -10;
-                            drop.x = Math.random() * canvas.width;
-                        }
-                    }
-                    ctx.beginPath();
-                    ctx.moveTo(drop.x, drop.y);
-                    ctx.lineTo(drop.x - 1, drop.y + drop.length);
-                    ctx.stroke();
-                });
-            }
-
-            let kahogRocks = [{x: canvas.width * 0.3, y: 100}, {x: canvas.width * 0.7, y: 120}];
-            if (currentZoneKey === 'kahogsforsen') {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                kahogRocks.forEach(r => {
-                    ctx.beginPath();
-                    ctx.ellipse(r.x, r.y, 35, 18, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                });
-            }
-
-            if (currentZoneKey === 'mannered') {
-                ctx.fillStyle = '#d4b17e';
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.bezierCurveTo(canvas.width * 0.4, canvas.height * 0.7, canvas.width * 0.6, canvas.height * 0.3, canvas.width, 0);
-                ctx.lineTo(canvas.width, 0);
-                ctx.fill();
-                ctx.strokeStyle = '#b89765';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-
-            if (currentZoneKey === 'brittamaja') {
-                ctx.fillStyle = '#d4b17e';
-                ctx.beginPath();
-                ctx.moveTo(0, canvas.height);
-                ctx.lineTo(0, canvas.height * 0.5);
-                ctx.quadraticCurveTo(canvas.width * 0.35, canvas.height * 0.6, canvas.width * 0.5, canvas.height);
-                ctx.closePath();
-                ctx.fill();
-                ctx.strokeStyle = '#b89765';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-
-            rises.forEach(r => {
-                if (!paused) {
-                    r.timer++;
-                    if(r.timer > 150) {
-                        r.radius += 0.45;
-                        r.alpha = Math.max(0, 1 - (r.radius / r.maxRadius));
-                        if(r.radius > r.maxRadius) {
-                            r.radius = 2; r.alpha = 1.0; r.timer = 0;
-                            r.x = 60 + Math.random() * Math.max(40, canvas.width - 120);
-                            r.y = 65 + Math.random() * Math.max(40, canvas.height - 120);
-                        }
-                    }
-                }
-                ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha * 0.9})`;
-                ctx.lineWidth = 1.3;
-                ctx.beginPath();
-                ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-                ctx.stroke();
-
-                if (r.radius > 6) {
-                    ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha * 0.45})`;
-                    ctx.beginPath();
-                    ctx.arc(r.x, r.y, r.radius - 5, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-            });
-
-            if (!castLine && !placementMode) {
-                let maxCastDist = getMaxCastDistance();
-                ctx.save();
-                ctx.strokeStyle = 'rgba(254, 240, 138, 0.22)';
-                ctx.lineWidth = 1.2;
-                ctx.setLineDash([5, 6]);
-                ctx.beginPath();
-                ctx.arc(rodX, rodY, maxCastDist, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            let titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            let rodFillColor = '#14532d';
-            let rodStrokeColor = '#22c55e';
-
-            if (titleObj.isLegend || titleObj.levelIndex >= 7) {
-                rodFillColor = '#422006';
-                rodStrokeColor = '#eab308';
-                
-                ctx.save();
-                ctx.shadowColor = '#eab308';
-                ctx.shadowBlur = 14;
-                ctx.fillStyle = rodFillColor;
-                ctx.beginPath();
-                ctx.arc(rodX, rodY, 15, 0, Math.PI*2);
-                ctx.fill();
-                ctx.strokeStyle = rodStrokeColor;
-                ctx.lineWidth = 4;
-                ctx.stroke();
-                ctx.restore();
-            } else {
-                if (titleObj.levelIndex === 2) { rodFillColor = '#0369a1'; rodStrokeColor = '#38bdf8'; }
-                else if (titleObj.levelIndex === 3) { rodFillColor = '#3f6212'; rodStrokeColor = '#84cc16'; }
-                else if (titleObj.levelIndex === 4) { rodFillColor = '#78350f'; rodStrokeColor = '#f59e0b'; }
-                else if (titleObj.levelIndex === 5) { rodFillColor = '#581c87'; rodStrokeColor = '#a855f7'; }
-                else if (titleObj.levelIndex === 6) { rodFillColor = '#7c2d12'; rodStrokeColor = '#f97316'; }
-
-                ctx.fillStyle = rodFillColor;
-                ctx.beginPath();
-                ctx.arc(rodX, rodY, 15, 0, Math.PI*2);
-                ctx.fill();
-                ctx.strokeStyle = rodStrokeColor;
-                ctx.lineWidth = 3.5;
-                ctx.stroke();
-            }
-
-            if(castLine) {
-                if (!paused) {
-                    if (castLine.state === 'extending') {
-                        let dx = castLine.targetX - castLine.currentX;
-                        let dy = castLine.targetY - castLine.currentY;
-                        let dist = Math.hypot(dx, dy);
-                        let speed = 12;
-                        if(dist <= speed) {
-                            castLine.currentX = castLine.targetX;
-                            castLine.currentY = castLine.targetY;
-                            const landSnagReason = checkObstacleSnag(castLine.currentX, castLine.currentY);
-                            if (landSnagReason) {
-                                castLine = null;
-                                setTimeout(() => triggerSnagLineBreak(landSnagReason), 0);
-                            } else {
-                                castLine.state = 'drifting';
-                                castLine.driftTimer = 0;
-                                castLine.nextBiteCheck = 34;
-                                document.getElementById('castStatus').innerText = "Flugan fiskar genom strömmen...";
-                            }
-                        } else {
-                            castLine.currentX += (dx/dist) * speed;
-                            castLine.currentY += (dy/dist) * speed;
-                            const snagReason = checkObstacleSnag(castLine.currentX, castLine.currentY);
-                            if (snagReason) {
-                                castLine = null;
-                                setTimeout(() => triggerSnagLineBreak(snagReason), 0);
-                            }
-                        }
-                    } else if (castLine.state === 'drifting') {
-                        castLine.currentX += (0.55 + currentFlow * 0.025) * flowMultiplier;
-                        castLine.currentY += Math.sin(Date.now() * 0.006) * 0.4;
-                        castLine.driftTimer++;
-
-                        const driftSnagReason = checkObstacleSnag(castLine.currentX, castLine.currentY);
-                        if (driftSnagReason) {
-                            castLine = null;
-                            setTimeout(() => triggerSnagLineBreak(driftSnagReason), 0);
-                        } else if (castLine.driftTimer >= castLine.nextBiteCheck && !currentFish) {
-                            castLine.nextBiteCheck += 64;
-                            checkBite(false);
-                        }
-
-                        if (castLine && castLine.currentX >= canvas.width - 12) {
-                            castLine = null;
-                            document.getElementById('castStatus').innerText = "Flugan har fiskat ut hela canvasen. Klicka för nytt kast!";
-                        }
-                    }
-                }
-
-                if (castLine) {
-                    ctx.strokeStyle = '#fef08a';
-                    ctx.lineWidth = 2.5;
-                    ctx.beginPath();
-                    ctx.moveTo(rodX, rodY);
-                    ctx.lineTo(castLine.currentX, castLine.currentY);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#fef08a';
-                    ctx.beginPath();
-                    ctx.arc(castLine.currentX, castLine.currentY, 5, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-                ctx.restore();
-            } catch (err) {
-                console.error("Canvas draw frame recovery:", err);
-                try { ctx.restore(); } catch (_) {}
-            }
-            if (!_drawLoopScheduled) {
-                _drawLoopScheduled = true;
-                requestAnimationFrame(draw);
-            }
-        }
-
-        // --- 9I. KLICK I VATTNET, KAST & HUGGLOGIK ---
-        canvas.addEventListener('click', async (e) => {
-            const rect = canvas.getBoundingClientRect();
-            let clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
-            const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
-
-            const zState = gameWorld.zones[currentZoneKey];
-            let rodX = zState.playerPos && zState.playerPos.x !== null ? zState.playerPos.x : 40;
-            let rodY = zState.playerPos && zState.playerPos.y !== null ? zState.playerPos.y : canvas.height - 36;
-
-            if(placementMode) {
-                if(placementMode === 'rod') {
-                    zState.playerPos = { x: clickX, y: clickY };
-                    placementMode = null;
-                    document.getElementById('modeBanner').classList.add('hidden');
-                    updateUI();
-                    return;
-                }
-
-                gameWorld.points -= placementCost;
-                addXp(15);
-
-                let newItem = { x: clickX, y: clickY, author: lockedAnglerName, timestamp: Date.now() };
-                let actionText = "";
-                const s = gameWorld.shared;
-
-                if(placementMode === 'gravel') {
-                    zState.gravels = zState.gravels || [];
-                    zState.gravels.push(newItem);
-                    s.maxPop += 15;
-                    actionText = "Placerade Lekgrus";
-                } else if(placementMode === 'boulder') {
-                    zState.boulders = zState.boulders || [];
-                    zState.boulders.push(newItem);
-                    s.maxPop += 15;
-                    actionText = "Placerade Ståndsten";
-                } else if(placementMode === 'nursery') {
-                    zState.nurseries = zState.nurseries || [];
-                    zState.nurseries.push(newItem);
-                    s.maxPop += 15;
-                    actionText = "Skapade Uppväxtplats";
-                }
-
-                await saveCurrentZoneBiotopeToCloud({ maxPop: s.maxPop });
-
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, actionText, saveanZones[currentZoneKey].name);
-                placementMode = null;
-                document.getElementById('modeBanner').classList.add('hidden');
-                updateUI();
-                return;
-            }
-
-            if(Math.hypot(clickX - rodX, clickY - rodY) < 28) {
-                if (wildlifeDisturbance) {
-                    document.getElementById('castStatus').innerText = "🐾 Djur på sträckan – det går inte att fiska här nu!";
-                    return;
-                }
-                if (isFighting || currentFish) return;
-                if (castLine && castLine.state === 'drifting') {
-                    let dxToRod = rodX - castLine.currentX;
-                    let dyToRod = rodY - castLine.currentY;
-                    let distToRod = Math.hypot(dxToRod, dyToRod);
-                    if (distToRod <= 30) {
-                        castLine.currentX = rodX;
-                        castLine.currentY = rodY;
-                        castLine = null;
-                        document.getElementById('castStatus').innerText = "Flugan hemtagen till gubben. Klicka för att kasta!";
-                        return;
-                    }
-                    let stepPx = 30;
-                    castLine.currentX += (dxToRod / distToRod) * stepPx;
-                    castLine.currentY += (dyToRod / distToRod) * stepPx;
-                    castLine.driftTimer = Math.max(0, (castLine.driftTimer || 0) - 8);
-                    checkBite(true);
-                } else if (castLine && castLine.state === 'extending') {
-                    document.getElementById('castStatus').innerText = "Flugan är på väg ut i kastet...";
-                } else {
-                    document.getElementById('castStatus').innerText = "Linan är redan hemtagen. Klicka i vattnet för kast!";
-                }
-                return;
-            }
-
-            if (isFighting || currentFish) return;
-
-            if (wildlifeDisturbance) {
-                return showCustomAlert("🐾 Det finns vilda djur på sträckan! Det går inte att fiska här just nu – byt sträcka.", "Djur på sträckan");
-            }
-
-            if (castLine) {
-                document.getElementById('castStatus').innerText = "Låt flugan fiska ut hela vägen över canvasen innan du kastar igen!";
-                return;
-            }
-
-            if(gameWorld.castsRemaining <= 0) {
-                return showCustomAlert("Du har inga kast kvar idag! Klicka på 'Nästa dag'.", "Kast slut");
-            }
-
-            let distToTarget = Math.hypot(clickX - rodX, clickY - rodY);
-            let maxCastDist = getMaxCastDistance();
-
-            if (distToTarget > maxCastDist) {
-                let angle = Math.atan2(clickY - rodY, clickX - rodX);
-                clickX = rodX + Math.cos(angle) * maxCastDist;
-                clickY = rodY + Math.sin(angle) * maxCastDist;
-                document.getElementById('castStatus').innerText = "Kastade så långt du orkar! (Högre XP/nivå ger längre kast)";
-            }
-
-            if(currentZoneKey === 'dickson') {
-                let dicksonBlockX = canvas.width / 3;
-                if(Math.hypot(clickX - dicksonBlockX, clickY - 35) < 40) {
-                    return showCustomAlert("🚫 Hinder vid Dickson! Du kan inte kasta eller vada direkt i blockeringen.", "Hinder");
-                }
-            }
-
-            gameWorld.castsRemaining--;
-            updateUI();
-
-            if (lockedAnglerName && window.consumeCastAtomic) {
-                await window.consumeCastAtomic(lockedAnglerName);
-            }
-
-            let flyKey = `${activeFly.name} (${activeFly.size})`;
-            gameWorld.flyCounts[flyKey] = (gameWorld.flyCounts[flyKey] || 0) + 1;
-
-            castLine = {
-                currentX: rodX,
-                currentY: rodY,
-                targetX: clickX,
-                targetY: clickY,
-                state: 'extending',
-                driftTimer: 0,
-                maxDriftTime: 999999
-            };
-            document.getElementById('castStatus').innerText = "Kastar flugan mot valt ställe...";
-        });
-
-        function getFlySizeNumber(sizeStr) {
-            if (!sizeStr || sizeStr === "Tub") return 6;
-            const n = parseInt(String(sizeStr).replace(/[^0-9]/g, ''), 10);
-            return isNaN(n) ? 8 : n;
-        }
-
-        function triggerSnagLineBreak(reasonText) {
-            castLine = null;
-            currentFish = null;
-            isFighting = false;
-            isPressingScreen = false;
-            resetFightWindowRocking();
-            triggerStrongPhoneVibration([320, 50, 320]);
-            if (fightInterval) {
-                clearInterval(fightInterval);
-                fightInterval = null;
-            }
-            const fOverlay = document.getElementById('fightOverlay');
-            if (fOverlay) {
-                fOverlay.classList.add('hidden');
-                fOverlay.classList.remove('flex');
-            }
-            const statusEl = document.getElementById('castStatus');
-            if (statusEl) statusEl.innerText = reasonText;
-            showPostCatchPopup(reasonText, "💥 Tafsbrott!", "danger");
-            updateUI();
-        }
-
-        function pointInEllipse(px, py, cx, cy, rx, ry) {
-            if (rx <= 0 || ry <= 0) return false;
-            const dx = (px - cx) / rx;
-            const dy = (py - cy) / ry;
-            return (dx * dx + dy * dy) <= 1;
-        }
-
-        function pointNearRoundedRect(px, py, cx, cy, halfW, halfH, pad = 2) {
-            const dx = Math.max(0, Math.abs(px - cx) - halfW);
-            const dy = Math.max(0, Math.abs(py - cy) - halfH);
-            return Math.hypot(dx, dy) <= pad;
-        }
-
-        function checkObstacleSnag(x, y) {
-            if (!castLine || currentFish || isFighting) return null;
-            const activeFlow = parseFloat(weatherData.flow) || 0;
-
-            // Drivved: ritas runt (-40, -8) med bredd 80 och höjd 16
-            if (activeFlow >= 14 && singleDriftLog) {
-                if (pointNearRoundedRect(x, y, singleDriftLog.x, singleDriftLog.y, 40, 8, 2)) {
-                    return "🪵 Flugan fastnade i drivveden och tafsen gick av!";
-                }
-            }
-
-            // Dickson: ritas som elips vid (dicksonBlockX, 35) med rx = 60, ry = 25
-            if (currentZoneKey === 'dickson') {
-                const dicksonBlockX = canvas.width / 3;
-                if (pointInEllipse(x, y, dicksonBlockX, 35, 62, 27)) {
-                    return "🪨 Flugan fastnade i stenen vid Dickson och tafsen gick av!";
-                }
-            }
-
-            // Kåhögsforsen: ritas som elipser med rx = 35, ry = 18
-            if (currentZoneKey === 'kahogsforsen') {
-                const rocks = [
-                    { x: canvas.width * 0.3, y: 100 },
-                    { x: canvas.width * 0.7, y: 120 }
-                ];
-                for (const r of rocks) {
-                    if (pointInEllipse(x, y, r.x, r.y, 37, 20)) {
-                        return "🪨 Flugan fastnade i stenarna i Kåhögsforsen och tafsen gick av!";
-                    }
-                }
-            }
-
-            return null;
-        }
-
-        function checkBite(isStripTug = false) {
-            if(wildlifeDisturbance) return;
-            if(!castLine || castLine.state !== 'drifting' || currentFish || isFighting) return;
-
-            const zState = gameWorld.zones[currentZoneKey];
-            const s = gameWorld.shared;
-            const flowVal = parseFloat(weatherData.flow) || 15;
-            // 4# = störst (4), 16# = minst (16)
-            const flyNum = getFlySizeNumber(activeFly.size);
-            const isSmallFly = flyNum >= 10;
-
-            let gCount = (zState.gravels || []).length;
-            let bCount = (zState.boulders || []).length;
-            let nCount = (zState.nurseries || []).length;
-            let tCount = s.trees || 0;
-            let buCount = s.bushes || 0;
-            let synergy = gCount === 0 ? 0.2 : Math.min(1.0, bCount / Math.max(1, gCount));
-
-            // Biotopkvalitet (0.0 -> ~1.0) styr huggfrekvens, stora fiskar och återväxt
-            let biotopeRaw = (gCount * synergy * 0.14) + (bCount * 0.12) + (nCount * 0.10) + ((tCount + buCount) * 0.025) + (gameWorld.laddersFixed ? 0.22 : 0);
-            let biotopeQuality = Math.min(1.0, Math.max(0.0, biotopeRaw));
-
-            // Vattenflöde: lågt flöde (< 10 m³/s) gynnar små flugor (10#–16#)
-            let lowFlowSmallFlyBoost = (flowVal < 10 && isSmallFly);
-            let smallFlyMultiplier = lowFlowSmallFlyBoost ? 1.42 : (isSmallFly ? 0.85 : 1.0);
-
-            let popFactor = Math.min(1.25, Math.max(0.18, (s.population || 100) / 260));
-            // Lägre passiv huggrisk så du hinner tricksa/ta hem flugan, med tydligare nappchans vid ryck
-            let baseChance = isStripTug ? 0.21 : 0.075;
-            let biteChance = Math.min(0.42, Math.max(0.025, baseChance * popFactor * (0.52 + biotopeQuality * 0.68) * smallFlyMultiplier));
-
-            if (Math.random() > biteChance) return;
-
-            let spec = gameWorld.equipment.spec || "";
-            let isHeavyRod = spec.includes("#7") || spec.includes("#8") || spec.includes("#9/10") || spec.includes("#10/11");
-            // Lax hugger aldrig på torrflugor eller haröra
-            let salmonAllowedFly = activeFly.category !== "Torrfluga" && activeFly.name !== "Haröra" && (activeFly.category === "Laxfluga" || activeFly.name === "Den Vanliga");
-
-            let species = "Öring";
-            let size = 40;
-
-            let salmonProb = (isHeavyRod && salmonAllowedFly)
-                ? Math.min(0.48, (0.22 + biotopeQuality * 0.13 + Math.max(0, (flowVal - 12) * 0.008)) * (lowFlowSmallFlyBoost ? 1.15 : 1.0))
-                : 0;
-
-            const isDamFixed = syncDamStateConsistency();
-
-            // === STORLEKSGRÄNSER PER ART (ÄNDRA HÄR VID BEHOV) ===
-            // Format: { minUnfixed, maxUnfixed, minFixed, maxFixed, skew }
-            // Lägre 'skew' = oftare större fiskar inom spannet; högre 'skew' = oftare mindre fiskar (mycket sällan max).
-            const SIZE_CONFIG = {
-                salmon: { minUnfixed: 65, maxUnfixed: 85, minFixed: 70, maxFixed: 125, skew: 2.35 },
-                trout:  { minUnfixed: 26, maxUnfixed: 50, minFixed: 28, maxFixed: 77,  skew: 3.20 },
-                perch:  { minUnfixed: 16, maxUnfixed: 33, minFixed: 16, maxFixed: 46,  skew: 1.60 },
-                pike:   { minUnfixed: 50, maxUnfixed: 72, minFixed: 50, maxFixed: 100, skew: 1.70 },
-                zander: { minUnfixed: 40, maxUnfixed: 56, minFixed: 40, maxFixed: 78,  skew: 1.60 },
-                ide:    { minUnfixed: 35, maxUnfixed: 64, minFixed: 35, maxFixed: 64,  skew: 6.50 },
-                chub:   { minUnfixed: 35, maxUnfixed: 64, minFixed: 35, maxFixed: 64,  skew: 6.20 }
-            };
-
-            const applyHighFlowMinSize = (speciesKey, currentSize, maxLimit) => {
-                if (flowVal <= 14) return currentSize;
-                const minAllowed = Math.ceil(maxLimit * 0.70);
-                return Math.max(currentSize, minAllowed);
-            };
-
-            // Artvikter anpassade efter flöde (> 14 m³/s vs <= 14 m³/s):
-            // - Abborre föredrar lugnare vatten (<= 14 m³/s) och napppar väldigt sällan (> 14 m³/s)
-            // - Id följer abborrens mönster i lugnare vatten (<= 14 m³/s) och är sällsynt över 14 m³/s
-            // - Färna är en stark strömfisk (gynnas starkt över 14 m³/s och i strömmen, sällsynt under 14 m³/s)
-            const isHighFlow = flowVal > 14;
-            const troutWeight = lowFlowSmallFlyBoost ? 0.34 : 0.27;
-            const perchWeight = isHighFlow ? 0.015 : 0.24;
-            const ideWeight   = isHighFlow ? 0.015 : 0.16;
-            const chubWeight  = isHighFlow ? 0.24  : 0.03;
-            const pikeWeight  = isHighFlow ? 0.08  : 0.08;
-            const zanderWeight= isHighFlow ? 0.06  : 0.06;
-
-            const nonSalmonTotal = troutWeight + perchWeight + ideWeight + chubWeight + pikeWeight + zanderWeight;
-            const scale = (1 - salmonProb) / nonSalmonTotal;
-
-            const pTrout  = troutWeight * scale;
-            const pPerch  = perchWeight * scale;
-            const pIde    = ideWeight * scale;
-            const pChub   = chubWeight * scale;
-            const pPike   = pikeWeight * scale;
-
-            const roll = Math.random();
-            const c1 = salmonProb;
-            const c2 = c1 + pTrout;
-            const c3 = c2 + pPerch;
-            const c4 = c3 + pIde;
-            const c5 = c4 + pChub;
-            const c6 = c5 + pPike;
-
-            if (salmonProb > 0 && roll < c1) {
-                species = "Lax";
-                const cfg = SIZE_CONFIG.salmon;
-                const salmonMaxLimit = isDamFixed ? cfg.maxFixed : cfg.maxUnfixed;
-                const salmonFloor = isDamFixed ? cfg.minFixed : cfg.minUnfixed;
-                let highFlowBiotopeDrive = Math.min(1.0, Math.max(0.0, biotopeQuality * 0.65 + Math.max(0, (flowVal - 10) / 25) * 0.45));
-                let minLen = Math.round(salmonFloor + highFlowBiotopeDrive * (isDamFixed ? 22 : 10) + (lowFlowSmallFlyBoost ? 4 : 0));
-                let spanLen = Math.max(5, salmonMaxLimit - minLen);
-                let skewed = Math.pow(Math.random(), cfg.skew - highFlowBiotopeDrive * 0.55);
-                size = Math.min(salmonMaxLimit, Math.max(salmonFloor, Math.floor(minLen + skewed * spanLen)));
-                size = Math.min(salmonMaxLimit, applyHighFlowMinSize("salmon", size, salmonMaxLimit));
-            } else if (roll < c2) {
-                species = "Öring";
-                const cfg = SIZE_CONFIG.trout;
-                const troutMaxLimit = isDamFixed ? cfg.maxFixed : cfg.maxUnfixed;
-                const troutFloor = isDamFixed ? cfg.minFixed : cfg.minUnfixed;
-                let troutDrive = Math.min(1.0, Math.max(0.0, biotopeQuality * 0.65 + Math.max(0, (flowVal - 10) / 26) * 0.4));
-                let minTrout = Math.round(troutFloor + troutDrive * (isDamFixed ? 14 : 8) + (lowFlowSmallFlyBoost ? 3 : 0));
-                let maxTroutCap = Math.min(troutMaxLimit, Math.round((isDamFixed ? 56 : 40) + troutDrive * (isDamFixed ? 21 : 10)));
-                let skewedTrout = Math.pow(Math.random(), cfg.skew - troutDrive * 0.65);
-                size = Math.min(troutMaxLimit, Math.max(troutFloor, Math.floor(minTrout + skewedTrout * Math.max(5, maxTroutCap - minTrout))));
-                size = Math.min(troutMaxLimit, applyHighFlowMinSize("trout", size, troutMaxLimit));
-            } else if (roll < c3) {
-                species = "Abborre";
-                const cfg = SIZE_CONFIG.perch;
-                const perchMaxLimit = isDamFixed ? cfg.maxFixed : cfg.maxUnfixed;
-                const perchFloor = isDamFixed ? cfg.minFixed : cfg.minUnfixed;
-                let perchBase = perchFloor + biotopeQuality * (isDamFixed ? 6 : 3);
-                size = Math.min(perchMaxLimit, Math.max(perchFloor, Math.floor(perchBase + Math.pow(Math.random(), cfg.skew) * (isDamFixed ? 24 : 14))));
-                size = Math.min(perchMaxLimit, applyHighFlowMinSize("perch", size, perchMaxLimit));
-            } else if (roll < c4) {
-                species = "Id";
-                const cfg = SIZE_CONFIG.ide;
-                const ideMin = cfg.minUnfixed; // 35 cm
-                const ideMax = cfg.maxUnfixed; // 64 cm (mycket sällan nära 64 cm pga hög skew)
-                let skewedIde = Math.pow(Math.random(), cfg.skew);
-                size = Math.min(ideMax, Math.max(ideMin, Math.floor(ideMin + skewedIde * (ideMax - ideMin))));
-                size = Math.min(ideMax, applyHighFlowMinSize("ide", size, ideMax));
-            } else if (roll < c5) {
-                species = "Färna";
-                const cfg = SIZE_CONFIG.chub;
-                const chubMin = cfg.minUnfixed; // 35 cm
-                const chubMax = cfg.maxUnfixed; // 64 cm (mycket sällan nära 64 cm pga hög skew)
-                let flowSkewAdj = isHighFlow ? Math.max(4.4, cfg.skew - Math.min(1.5, (flowVal - 14) * 0.06)) : cfg.skew;
-                let skewedChub = Math.pow(Math.random(), flowSkewAdj);
-                size = Math.min(chubMax, Math.max(chubMin, Math.floor(chubMin + skewedChub * (chubMax - chubMin))));
-                size = Math.min(chubMax, applyHighFlowMinSize("chub", size, chubMax));
-            } else if (roll < c6) {
-                species = "Gädda";
-                const cfg = SIZE_CONFIG.pike;
-                const pikeMaxLimit = isDamFixed ? cfg.maxFixed : cfg.maxUnfixed;
-                const pikeFloor = isDamFixed ? cfg.minFixed : cfg.minUnfixed;
-                let pikeBase = pikeFloor + biotopeQuality * (isDamFixed ? 12 : 6);
-                size = Math.min(pikeMaxLimit, Math.max(pikeFloor, Math.floor(pikeBase + Math.pow(Math.random(), cfg.skew) * (isDamFixed ? 38 : 16))));
-                size = Math.min(pikeMaxLimit, applyHighFlowMinSize("pike", size, pikeMaxLimit));
-            } else {
-                species = "Gös";
-                const cfg = SIZE_CONFIG.zander;
-                const zanderMaxLimit = isDamFixed ? cfg.maxFixed : cfg.maxUnfixed;
-                const zanderFloor = isDamFixed ? cfg.minFixed : cfg.minUnfixed;
-                let zanderBase = zanderFloor + biotopeQuality * (isDamFixed ? 10 : 5);
-                size = Math.min(zanderMaxLimit, Math.max(zanderFloor, Math.floor(zanderBase + Math.pow(Math.random(), cfg.skew) * (isDamFixed ? 28 : 12))));
-                size = Math.min(zanderMaxLimit, applyHighFlowMinSize("zander", size, zanderMaxLimit));
-            }
-
-            let hasFungus = (species === "Lax" || species === "Öring") && Math.random() < 0.18;
-
-            currentFish = {
-                species,
-                size,
-                fly: `${activeFly.name} (${activeFly.size})`,
-                zone: saveanZones[currentZoneKey].name,
-                angler: lockedAnglerName || "Fiskare",
-                lowFlowSmallFly: lowFlowSmallFlyBoost,
-                hasFungus
-            };
-
-            castLine = null;
-            startFishFight();
-        }
-
-        // --- 9J. DRILLNING & TAFSTRESS ---
-        let fightVibrationTimer = null;
-
-        function triggerStrongPhoneVibration(pattern = [250, 45, 250, 45, 340]) {
-            try {
-                if (navigator && typeof navigator.vibrate === 'function') {
-                    navigator.vibrate(pattern);
-                }
-            } catch (_) {}
-        }
-
-        function startContinuousFingerVibration() {
-            stopContinuousFingerVibration();
-            try {
-                if (navigator && typeof navigator.vibrate === 'function') {
-                    navigator.vibrate(280);
-                    fightVibrationTimer = setInterval(() => {
-                        if (!isFighting || !isPressingScreen) {
-                            stopContinuousFingerVibration();
-                            return;
-                        }
-                        try { navigator.vibrate([200, 25, 240]); } catch (_) {}
-                    }, 155);
-                }
-            } catch (_) {}
-        }
-
-        function stopContinuousFingerVibration() {
-            if (fightVibrationTimer) {
-                clearInterval(fightVibrationTimer);
-                fightVibrationTimer = null;
-            }
-            try {
-                if (navigator && typeof navigator.vibrate === 'function') {
-                    navigator.vibrate(0);
-                }
-            } catch (_) {}
-        }
-
-        function applyFightWindowRocking(nowMs = performance.now()) {
-            const card = document.getElementById('fightCard');
-            if (!card || !isFighting) return;
-
-            const sizeFactor = currentFish ? Math.max(0.9, Math.min(1.5, currentFish.size / 76)) : 1.0;
-            const stressBoost = 1 + (tippetStress / 100) * 0.65;
-            const holdBoost = isPressingScreen ? 1.18 : 1.0;
-            const ampX = (8 + (tippetStress / 100) * 9.5) * sizeFactor * holdBoost;
-            const ampY = (5.5 + (tippetStress / 100) * 6.5) * sizeFactor * holdBoost;
-            const rotDeg = Math.sin(nowMs * 0.0075) * (2.6 * stressBoost) * holdBoost;
-            const swayX = Math.sin(nowMs * 0.0058) * ampX;
-            const swayY = Math.cos(nowMs * 0.0082) * ampY;
-
-            const vibX = isPressingScreen ? Math.sin(nowMs * 0.105) * 2.6 : 0;
-            const vibY = isPressingScreen ? Math.cos(nowMs * 0.12) * 2.2 : 0;
-            const vibRot = isPressingScreen ? Math.sin(nowMs * 0.125) * 0.85 : 0;
-
-            card.style.animation = 'none';
-            card.style.transform = `translate3d(${(swayX + vibX).toFixed(1)}px, ${(swayY + vibY).toFixed(1)}px, 0) rotate(${(rotDeg + vibRot).toFixed(2)}deg)`;
-        }
-
-        function resetFightWindowRocking() {
-            const overlay = document.getElementById('fightOverlay');
-            const card = document.getElementById('fightCard');
-            if (overlay) {
-                overlay.style.transform = '';
-            }
-            if (card) {
-                card.style.transform = '';
-                card.style.animation = '';
-                card.classList.remove('finger-hold-active');
-            }
-            stopContinuousFingerVibration();
-        }
-
-        function startFishFight() {
-            if (!currentFish || isFighting) return;
-            triggerStrongPhoneVibration([280, 50, 280, 50, 360]);
-            isFighting = true;
-            isPressingScreen = false;
-            tippetStress = 0;
-
-            // Dynamisk drillningstid: små fiskar (~20-35 cm) = kort drillning (~2.2-3.5s), stora fiskar (~90-125 cm) = lång drillning (~8-11.5s)
-            const normSize = Math.max(0, Math.min(1, (currentFish.size - 20) / 105));
-            totalFightDuration = Number((2.2 + Math.pow(normSize, 1.15) * 9.3).toFixed(1));
-            fightTimeRemaining = totalFightDuration;
-            let sizeFactor = Math.max(0.75, Math.min(1.65, currentFish.size / 68));
-
-            const titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            const knotMasteryFactor = titleObj.levelIndex >= 4 ? 0.92 : 1.0;
-
-            // Visa inte art eller storlek förrän drillningen är avklarad
-            document.getElementById('fightTitle').innerText = `Drillning pågår – Håll inne fingret!`;
-            document.getElementById('fightOverlay').classList.remove('hidden');
-            document.getElementById('fightOverlay').classList.add('flex');
-            updateFightVisuals();
-            applyFightWindowRocking(performance.now());
-
-            const dt = 0.03;
-            if (fightInterval) clearInterval(fightInterval);
-            fightInterval = setInterval(() => {
-                if (!isFighting) {
-                    clearInterval(fightInterval);
-                    return;
-                }
-                if (isAnyModalOpen() && document.getElementById('fightOverlay').classList.contains('hidden')) {
-                    return;
-                }
-
-                const nowMs = Date.now();
-                let surge = Math.sin(nowMs * 0.0145) > 0.48 ? 1.42 : 1.04;
-                // Lite känsligare tafsmätare än tidigare, men fortfarande kontrollerbar på stor fisk
-                let bigFishStressDamp = currentFish && currentFish.size >= 85
-                    ? 0.84
-                    : (currentFish && currentFish.size >= 60 ? 0.94 : 1.04);
-                if (isPressingScreen) {
-                    tippetStress += (90 * sizeFactor * bigFishStressDamp * surge * knotMasteryFactor) * dt;
-                    fightTimeRemaining = Math.max(0, fightTimeRemaining - dt);
-                } else {
-                    tippetStress = Math.max(0, tippetStress - 78 * dt);
-                }
-
-                updateFightVisuals();
-                applyFightWindowRocking(nowMs);
-
-                if (tippetStress >= 100) {
-                    clearInterval(fightInterval);
-                    isFighting = false;
-                    isPressingScreen = false;
-                    resetFightWindowRocking();
-                    triggerStrongPhoneVibration([380, 60, 380, 60, 480]);
-                    document.getElementById('fightOverlay').classList.add('hidden');
-                    document.getElementById('fightOverlay').classList.remove('flex');
-                    let lostFish = currentFish;
-                    currentFish = null;
-                    showCustomAlert(`💥 Tafsen gick av! Den starka ${lostFish.species}n (${lostFish.size} cm) slet sig loss. Håll koll på fingret och släpp när mätaren stiger!`, "Tafsbrott");
-                    document.getElementById('castStatus').innerText = "Tafsbrott! Knyt på ny fluga och kasta igen.";
-                    return;
-                }
-
-                if (fightTimeRemaining <= 0) {
-                    clearInterval(fightInterval);
-                    isFighting = false;
-                    isPressingScreen = false;
-                    resetFightWindowRocking();
-                    document.getElementById('fightOverlay').classList.add('hidden');
-                    document.getElementById('fightOverlay').classList.remove('flex');
-                    openWelfareModal();
-                }
-            }, dt * 1000);
-        }
-
-        function updateFightVisuals() {
-            const clamped = Math.max(0, Math.min(100, Math.round(tippetStress)));
-            const bar = document.getElementById('stressBar');
-            const text = document.getElementById('stressValueText');
-            const timeEl = document.getElementById('fightTimeText');
-            const card = document.getElementById('fightCard');
-
-            if (text) text.innerText = `${clamped}%`;
-            if (timeEl) timeEl.innerText = `${fightTimeRemaining.toFixed(1)}s`;
-
-            if (bar) {
-                bar.style.width = `${clamped}%`;
-                if (clamped >= 70) {
-                    bar.className = "bg-rose-500 h-full rounded-full transition-none";
-                } else if (clamped >= 40) {
-                    bar.className = "bg-amber-400 h-full rounded-full transition-none";
-                } else {
-                    bar.className = "bg-emerald-500 h-full rounded-full transition-none";
-                }
-            }
-
-            if (card) {
-                card.classList.remove('fight-glow-green', 'fight-glow-gold', 'fight-glow-red', 'fight-stream-sway', 'fight-stream-sway-hard', 'finger-hold-active');
-                if (clamped >= 70) {
-                    card.classList.add('fight-glow-red');
-                } else if (clamped >= 40) {
-                    card.classList.add('fight-glow-gold');
-                } else {
-                    card.classList.add('fight-glow-green');
-                }
-                if (isPressingScreen) {
-                    card.classList.add('finger-hold-active');
-                }
-            }
-        }
-
-        (function bindFightHoldControls() {
-            const onPress = (e) => {
-                if (!isFighting) return;
-                if (e.target && e.target.closest('button, input, select, a')) return;
-                if (e.cancelable) e.preventDefault();
-                isPressingScreen = true;
-                updateFightVisuals();
-                applyFightWindowRocking(performance.now());
-                startContinuousFingerVibration();
-            };
-            const onRelease = () => {
-                if (!isPressingScreen) return;
-                isPressingScreen = false;
-                updateFightVisuals();
-                applyFightWindowRocking(performance.now());
-                stopContinuousFingerVibration();
-            };
-
-            document.addEventListener('pointerdown', onPress, { passive: false });
-            document.addEventListener('pointerup', onRelease);
-            document.addEventListener('pointercancel', onRelease);
-            document.addEventListener('touchstart', onPress, { passive: false });
-            document.addEventListener('touchend', onRelease);
-            document.addEventListener('touchcancel', onRelease);
-            window.addEventListener('blur', onRelease);
-        })();
-
-        // --- 9K. C&R, HEMTAGNING & DAGBÖCKER ---
-        function openWelfareModal() {
-            if (!currentFish) return;
-            let detailsText = `Du landade en ${currentFish.species} på ${currentFish.size} cm vid ${currentFish.zone}!`;
-            if (currentFish.hasFungus) {
-                detailsText += ` ⚠️ Fisken har synliga tecken på svampangrepp!`;
-            }
-            document.getElementById('caughtFishDetails').innerText = detailsText;
-            document.getElementById('sliderAirTime').value = 5;
-            document.getElementById('lblAirTime').innerText = "5s";
-
-            const sp = currentFish.species;
-            const isPredator = (sp === "Abborre" || sp === "Gädda" || sp === "Gös");
-            const keepBtn = document.getElementById('btnKeepFish');
-            if (keepBtn) {
-                keepBtn.innerText = isPredator ? "Avliva" : "Behåll";
-            }
-
-            const sampleBtn = document.getElementById('btnSampleFish');
-            if (sampleBtn) {
-                sampleBtn.classList.toggle('hidden', !currentFish.hasFungus);
-            }
-
-            currentWelfareQuestion = null;
-
-            document.getElementById('welfareModal').classList.remove('hidden');
-            document.getElementById('welfareModal').classList.add('flex');
-        }
-
-        function updateAirTimeLabel(val) {
-            document.getElementById('lblAirTime').innerText = val + "s";
-        }
-
-        let isWelfareSubmitting = false;
-
-        async function releaseFish() {
-            if (!currentFish || isWelfareSubmitting) return;
-            isWelfareSubmitting = true;
-            try {
-            let airSec = parseInt(document.getElementById('sliderAirTime').value);
-
-            let survival = 0.96 - (airSec * 0.05);
-            survival = Math.max(0.05, Math.min(0.99, survival));
-            let survived = Math.random() < survival;
-
-            let pointsEarned = survived ? Math.max(15, 45 - airSec * 2) : 5;
-            gameWorld.points += pointsEarned;
-            addXp(survived ? (airSec <= 5 ? 20 : 12) : 5);
-
-            const s = gameWorld.shared;
-            if (!survived) {
-                s.population = Math.max(30, s.population - 1);
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.population = s.population;
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-            }
-
-            let eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
-            if (window.saveCatchToFirebase) {
-                await window.saveCatchToFirebase(lockedAnglerName, currentFish.species, currentFish.size, currentFish.fly, currentFish.zone, eqFull);
-            }
-
-            addLog(`${currentFish.species} (${currentFish.size} cm)`);
-
-            let fishName = currentFish.species;
-            resetAfterCatch();
-            updateUI();
-
-            if (survived) {
-                showPostCatchPopup(`🌿 Skonsam C&R! ${fishName} simmade iväg (${Math.round(survival*100)}%). +${pointsEarned} poäng!`, "Återutsatt");
-            } else {
-                showPostCatchPopup(`⚠️ Tyvärr klarade inte ${fishName}n hanteringen (${airSec}s ovan ytan). Beståndet -1.`, "Dålig överlevnad");
-            }
-            } finally {
-                isWelfareSubmitting = false;
-            }
-        }
-
-        async function keepFish() {
-            if (!currentFish || isWelfareSubmitting) return;
-            isWelfareSubmitting = true;
-            try {
-            const sp = currentFish.species;
-            const sz = currentFish.size;
-            const isPredator = (sp === "Abborre" || sp === "Gädda" || sp === "Gös");
-
-            let pointsEarned = 15;
-            let xpEarned = 10;
-            let statusMsg = "";
-
-            if (sp === "Abborre") {
-                if (sz < 38) {
-                    pointsEarned = 40;
-                    xpEarned = 18;
-                    statusMsg = `Avlivade liten abborre (${sz} cm) – skyddar smolt och yngel! +${pointsEarned} p.`;
-                } else {
-                    pointsEarned = 10;
-                    xpEarned = 8;
-                    statusMsg = `Avlivade stor abborre (${sz} cm) – stor abborre balanserar hellre beståndet. +${pointsEarned} p.`;
-                }
-            } else if (sp === "Gädda") {
-                if (sz < 80) {
-                    pointsEarned = 45;
-                    xpEarned = 20;
-                    statusMsg = `Avlivade mindre gädda (${sz} cm) – minskar smoltpredation! +${pointsEarned} p.`;
-                } else {
-                    pointsEarned = 10;
-                    xpEarned = 8;
-                    statusMsg = `Avlivade stor gädda (${sz} cm) – stora gäddor håller nere småfisk. +${pointsEarned} p.`;
-                }
-            } else if (sp === "Gös") {
-                pointsEarned = 45;
-                xpEarned = 20;
-                statusMsg = `Tog hem/avlivade gös (${sz} cm) – uppskattad fångst och fiskevård! +${pointsEarned} p.`;
-            } else if (String(sp).toLowerCase().includes("lax")) {
-                if (sz < 70) {
-                    pointsEarned = 25;
-                    xpEarned = 12;
-                    statusMsg = `Behöll lax under 70 cm (${sz} cm) – +${pointsEarned} poäng, men beståndet minskar.`;
-                } else if (!currentFish.hasFungus) {
-                    pointsEarned = -25;
-                    xpEarned = 5;
-                    statusMsg = `Behöll frisk lax över 70 cm (${sz} cm) – ${pointsEarned} poäng och beståndet minskar!`;
-                } else {
-                    pointsEarned = 15;
-                    xpEarned = 10;
-                    statusMsg = `Behöll lax med svampangrepp (${sz} cm). +${pointsEarned} poäng, beståndet minskar.`;
-                }
-            } else {
-                pointsEarned = 15;
-                xpEarned = 10;
-                statusMsg = `Behöll ${sp} (${sz} cm). +${pointsEarned} p.`;
-            }
-
-            gameWorld.points += pointsEarned;
-            addXp(xpEarned);
-
-            const s = gameWorld.shared;
-            s.population = Math.max(30, s.population - 1);
-            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-            sharedWorldData.population = s.population;
-            if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-
-            let eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
-            if (window.saveCatchToFirebase) {
-                await window.saveCatchToFirebase(lockedAnglerName, sp, sz, currentFish.fly, currentFish.zone, eqFull);
-            }
-
-            addLog(`${sp} (${sz} cm)`);
-
-            resetAfterCatch();
-            updateUI();
-            showPostCatchPopup(statusMsg, isPredator ? "Avlivad" : "Behållen");
-            } finally {
-                isWelfareSubmitting = false;
-            }
-        }
-
-        async function sampleFish() {
-            if (!currentFish || isWelfareSubmitting) return;
-            isWelfareSubmitting = true;
-            try {
-            gameWorld.points += 35;
-            addXp(25);
-            const s = gameWorld.shared;
-            s.population = Math.max(30, s.population - 1);
-            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-            sharedWorldData.population = s.population;
-            if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-
-            let eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
-            if (window.saveCatchToFirebase) {
-                await window.saveCatchToFirebase(lockedAnglerName, currentFish.species, currentFish.size, currentFish.fly, currentFish.zone, eqFull);
-            }
-
-            addLog(`${currentFish.species} (${currentFish.size} cm)`);
-
-            resetAfterCatch();
-            updateUI();
-            showPostCatchPopup("🧬 Provtagning slutförd! Forskningen får ny data. +35 poäng & +25 XP!", "Provtagning");
-            } finally {
-                isWelfareSubmitting = false;
-            }
-        }
-
-        function resetAfterCatch() {
-            currentFish = null;
-            currentWelfareQuestion = null;
-            isWelfareSubmitting = false;
-            isFighting = false;
-            isPressingScreen = false;
-            resetFightWindowRocking();
-            if (fightInterval) {
-                clearInterval(fightInterval);
-                fightInterval = null;
-            }
-            const fOverlay = document.getElementById('fightOverlay');
-            if (fOverlay) {
-                fOverlay.classList.add('hidden');
-                fOverlay.classList.remove('flex');
-            }
-            const wModal = document.getElementById('welfareModal');
-            if (wModal) {
-                wModal.classList.add('hidden');
-                wModal.classList.remove('flex');
-            }
-            if (!canvas.width || !canvas.height) {
-                resizeCanvas();
-            }
-            if (!_drawLoopScheduled) {
-                _drawLoopScheduled = true;
-                requestAnimationFrame(draw);
-            }
-            const statusEl = document.getElementById('castStatus');
-            if (statusEl) statusEl.innerText = "Redo för kast.";
-        }
-
-        function addLog(text) {
-            const zState = gameWorld.zones[currentZoneKey];
-            zState.log = zState.log || [];
-            zState.log.unshift({ text, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
-            if(zState.log.length > 15) zState.log.pop();
-            renderLog();
-        }
-
-        function renderLog() {
-            if (window.fetchCatchDiaryFromFirebase) {
-                window.fetchCatchDiaryFromFirebase();
-            }
-        }
-
-        function changeFlyModal() {
-            const listEl = document.getElementById('flyList');
-            let html = "";
-            flies.forEach(f => {
-                let isSelected = (activeFly.name === f.name);
-                let borderStyle = isSelected ? "border-amber-400 shadow-[0_0_12px_rgba(250,204,21,0.28)]" : "border-amber-500/25 hover:border-amber-400/70";
-                let badgeStyle = isSelected ? "bg-amber-400 text-stone-950 font-extrabold" : "bg-stone-900 text-amber-300 border border-amber-400/40 font-semibold";
-                html += `
-                    <div class="bg-stone-900 p-2 rounded-xl border ${borderStyle} flex flex-col gap-1 transition">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-bold text-amber-300">${f.name}</span>
-                            <span class="text-[10px] text-amber-200/80">${f.category}</span>
+        function openRulesModal() {
+            let modal = document.getElementById('rulesModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'rulesModal';
+                modal.className = "fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-3";
+                modal.innerHTML = `
+                    <div id="rulesCard" class="bg-stone-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-4 shadow-2xl flex flex-col gap-2.5 max-h-[85vh] overflow-y-auto">
+                        <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
+                            <h3 class="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+                                <span>📜</span> Spelregler &amp; Info
+                            </h3>
+                            <button type="button" onclick="closeRulesModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-2 py-1">✕</button>
                         </div>
-                        <div class="flex flex-wrap gap-1 mt-0.5">
-                            ${f.sizes.map(sz => {
-                                let isSizeActive = isSelected && activeFly.size === sz;
-                                return `<button type="button" onclick="selectFly('${f.name}', '${f.category}', '${sz}')" class="px-2 py-0.5 rounded text-[10px] transition ${isSizeActive ? 'bg-amber-400 text-stone-950 font-extrabold' : badgeStyle + ' hover:bg-amber-400/20'}">${sz}</button>`;
-                            }).join("")}
+                        <div class="text-xs text-stone-300 space-y-2 leading-relaxed">
+                            <p><strong class="text-emerald-400">1. Kasta &amp; Drilla:</strong> Dra i vattnet för att kasta. Vid napp håller du inne fingret/knappen för att pressa fisken, men släpp när tafsmätaren blir röd så linan inte går av.</p>
+                            <p><strong class="text-emerald-400">2. Biotopvård &amp; Bestånd:</strong> Kriterierna är 2 lekgrus, 2 ståndstenar och 2 uppväxtplatser per sträcka, medan träd och buskar ingår i canvas och är 3× dubblade (6 träd, 6 buskar). Beståndet färgkodas efter biotopvården: Röd (Kritiskt), Orange (På gång), Gul (OK) och Grön (Välmående).</p>
+                            <p><strong class="text-emerald-400">3. Tvådelad XP &amp; Säsonger:</strong> Livstids-XP bevaras och leder upp till nivå 11 (<strong>Mästare</strong>) och nivå 12 (<strong>Legendar</strong>). Säsongs-XP börjar om varje ny säsong så du inte startar med förra säsongens bonus. Varje jämn vecka på måndag arkiveras rekord till Hall of Fame.</p>
                         </div>
+                        <button type="button" onclick="closeRulesModal()" class="w-full bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold py-2 rounded-xl text-xs shadow transition">Förstått!</button>
                     </div>
                 `;
-            });
-            listEl.innerHTML = html;
-            document.getElementById('flyModal').classList.remove('hidden');
-            document.getElementById('flyModal').classList.add('flex');
+                document.body.appendChild(modal);
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
-        function selectFly(name, category, size) {
-            activeFly = { name, category, size };
-            closeFlyModal();
-            updateUI();
+        function closeRulesModal() {
+            const modal = document.getElementById('rulesModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
 
-        // --- 9L. STARTA RENDERLOOP ---
         resizeCanvas();
         updateUI();
         draw();
-    
-        function openRulesModal() {
-            const dd = document.getElementById("customDropdownList");
-            if (dd && !dd.classList.contains("hidden")) dd.classList.add("hidden");
-            const modal = document.getElementById("rulesModal");
-            if (modal) {
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
-            }
-        }
-        function closeRulesModal() {
-            const modal = document.getElementById("rulesModal");
-            if (modal) {
-                modal.classList.add("hidden");
-                modal.classList.remove("flex");
-            }
-        }
-        function applyBiotopeCompletionGlow() {
-            const statChecks = [
-                { id: "statGravel", done: (typeof stretchGravelCount !== "undefined" ? stretchGravelCount : 0) >= 2 },
-                { id: "statBoulders", done: (typeof stretchBoulderCount !== "undefined" ? stretchBoulderCount : 0) >= 2 },
-                { id: "statNursery", done: (typeof stretchNurseryCount !== "undefined" ? stretchNurseryCount : 0) >= 2 },
-                { id: "statTrees", done: (typeof stretchTreeCount !== "undefined" ? stretchTreeCount : 0) >= 2 },
-                { id: "statBushes", done: (typeof stretchBushCount !== "undefined" ? stretchBushCount : 0) >= 2 },
-                { id: "statLadders", done: !!(typeof gameWorld !== "undefined" && gameWorld && gameWorld.laddersFixed) }
-            ];
-            statChecks.forEach(({ id, done }) => {
-                const valEl = document.getElementById(id);
-                if (!valEl) return;
-                valEl.classList.toggle("biotop-done-glow", !!done);
-                if (valEl.parentElement) {
-                    valEl.parentElement.classList.toggle("border-emerald-500/50", !!done);
-                }
-            });
-
-            document.querySelectorAll("#biotopRequirementChecklist .biotop-req-item").forEach((el) => {
-                el.classList.toggle("biotop-done-glow", el.classList.contains("is-done"));
-            });
-
-            const counterEl = document.getElementById("completedStretchesCounter");
-            if (counterEl) {
-                counterEl.classList.toggle("biotop-done-glow", counterEl.classList.contains("is-complete"));
-            }
-
-            const badgeEl = document.getElementById("riverBigFishBadge");
-            if (badgeEl) {
-                const text = (badgeEl.textContent || "").trim();
-                const isReady = badgeEl.classList.contains("is-ready") || text.includes("Stor fisk trivs") || text.includes("Stor fisk - trivs");
-                badgeEl.classList.toggle("biotop-done-glow", isReady);
-            }
-        }
-        document.addEventListener("DOMContentLoaded", () => {
-            applyBiotopeCompletionGlow();
-            const observer = new MutationObserver(() => applyBiotopeCompletionGlow());
-            const targets = [
-                "riverBigFishBadge",
-                "completedStretchesCounter",
-                "biotopRequirementChecklist",
-                "statLadders"
-            ];
-            targets.forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) observer.observe(el, { childList: true, subtree: true, attributes: true, characterData: true });
-            });
-        });
-
     </script>
-
-    <!-- === REGLER-MODAL === -->
-    <div id="rulesModal" onclick="if(event.target===this) closeRulesModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-[110] p-3">
-        <div class="bg-stone-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-3.5 shadow-2xl flex flex-col gap-2 max-h-[85vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
-                <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                    <span>ℹ️</span> Info
-                </h3>
-                <button type="button" onclick="closeRulesModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-1.5 py-0.5">✕</button>
-            </div>
-            <p class="text-[11px] text-stone-300 leading-relaxed">
-                Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en bra miljö för fisken, tänk även på smolten. Det finns även arter som inte passar så bra i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
-            </p>
-        </div>
-    </div>
-
 </body>
 </html>
