@@ -241,28 +241,6 @@
             text-shadow: 0 0 8px rgba(74, 222, 128, 0.78), 0 0 18px rgba(34, 197, 94, 0.42);
             box-shadow: 0 0 12px rgba(74, 222, 128, 0.24);
         }
-        .status-card-emerald {
-            background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(9, 13, 12, 0.92));
-            border: 1px solid rgba(52, 211, 153, 0.42);
-            box-shadow: 0 0 14px rgba(16, 185, 129, 0.16), inset 0 0 10px rgba(16, 185, 129, 0.08);
-            transition: all 0.25s ease;
-        }
-        .status-card-emerald.is-active-glow {
-            background: linear-gradient(135deg, rgba(6, 95, 70, 0.68), rgba(4, 47, 46, 0.92));
-            border-color: rgba(74, 222, 128, 0.85);
-            box-shadow: 0 0 18px rgba(74, 222, 128, 0.42), 0 0 34px rgba(16, 185, 129, 0.2), inset 0 0 12px rgba(74, 222, 128, 0.18);
-        }
-        .status-card-cyan {
-            background: linear-gradient(135deg, rgba(12, 74, 110, 0.44), rgba(9, 12, 16, 0.92));
-            border: 1px solid rgba(56, 189, 248, 0.42);
-            box-shadow: 0 0 14px rgba(14, 165, 233, 0.16), inset 0 0 10px rgba(56, 189, 248, 0.08);
-            transition: all 0.25s ease;
-        }
-        .status-card-cyan.is-active-glow {
-            background: linear-gradient(135deg, rgba(7, 89, 133, 0.72), rgba(8, 47, 73, 0.94));
-            border-color: rgba(56, 189, 248, 0.9);
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.48), 0 0 36px rgba(14, 165, 233, 0.24), inset 0 0 14px rgba(125, 211, 252, 0.2);
-        }
 
     </style>
 </head>
@@ -538,12 +516,8 @@
                     </div>
                 </div>
                 <button type="button" onclick="openRulesModal()" id="rulesMenuBtn" class="bg-stone-950 hover:bg-amber-950/50 border border-amber-500/40 rounded-lg px-2.5 py-1 text-xs text-amber-300 font-bold flex items-center gap-1.5 focus:outline-none focus:border-amber-400 transition whitespace-nowrap">
-                    <span>ℹ️</span>
-                    <span>Info</span>
-                </button>
-                <button type="button" onclick="openHighscoreModal()" id="highscoreTopBtn" class="bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/60 rounded-lg px-2.5 py-1 text-xs text-amber-300 hover:text-amber-200 font-bold flex items-center gap-1.5 focus:outline-none focus:border-amber-400 transition whitespace-nowrap shadow-xs">
-                    <span>🏆</span>
-                    <span>Highscore</span>
+                    <span>📜</span>
+                    <span>Regler</span>
                 </button>
                 </div>
 
@@ -577,7 +551,7 @@
                 <div class="absolute top-1.5 left-2 right-2 bg-stone-900/90 backdrop-blur px-2.5 py-1 rounded-lg border border-stone-800 text-[10px] md:text-[11px] flex flex-wrap justify-between items-center gap-2 z-20 shadow">
                     <div class="flex items-center gap-2.5">
                         <span>Fluga: <strong id="currentFlyName" class="text-emerald-400">Fireball (6#)</strong></span>
-                        <span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-amber-400 underline">210</strong> st 🪧</span>
+                        <span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-orange-400 underline">På gång</strong> 🪧</span>
                         <span>Kast: <strong id="castsLeft" class="text-amber-400">5 / 5</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5">
@@ -647,26 +621,17 @@
                     </div>
                 </div>
                 <div id="biotopRequirementChecklist" class="biotop-req-checklist mb-2"></div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                    <div id="damStatusCard" class="status-card-emerald px-3 py-2 rounded-xl flex items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center text-sm shrink-0 shadow-[0_0_10px_rgba(52,211,153,0.3)]">🌿</span>
-                            <div class="min-w-0">
-                                <span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-300/85 block leading-tight">Vandringshinder</span>
-                                <span id="statLadders" class="font-extrabold text-emerald-200 text-xs block truncate drop-shadow-[0_0_6px_rgba(74,222,128,0.55)]">Ej åtgärdat</span>
-                            </div>
-                        </div>
-                        <span id="damStatusPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 shrink-0">Fria vägar</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[10px]">
+                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
+                        <span class="text-stone-400 block leading-tight">Vandringshinder</span>
+                        <span id="statLadders" class="font-bold text-stone-100">Ej åtgärdat</span>
                     </div>
-                    <div id="flowBonusBox" class="status-card-cyan px-3 py-2 rounded-xl flex items-center justify-between gap-2.5" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sm shrink-0 shadow-[0_0_10px_rgba(56,189,248,0.35)]">🌊</span>
-                            <div class="min-w-0">
-                                <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-300/85 block leading-tight">Bonusflöde</span>
-                                <span id="flowBonusValue" class="font-extrabold text-cyan-200 text-xs block truncate drop-shadow-[0_0_6px_rgba(56,189,248,0.65)]">0 m³/s</span>
-                            </div>
-                        </div>
-                        <span id="flowBonusPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-950/90 text-cyan-300 border border-sky-400/45 shrink-0">Omlöp</span>
+                    <button type="button" onclick="openHighscoreModal()" class="bg-amber-600/20 hover:bg-amber-600/35 px-2 py-1.5 rounded-lg border border-amber-500 text-center flex items-center justify-center transition cursor-pointer group">
+                        <span class="text-amber-300 font-bold group-hover:text-amber-200">🏆 Highscore</span>
+                    </button>
+                    <div id="flowBonusBox" class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
+                        <span class="text-stone-400 block leading-tight">Bonusflöde</span>
+                        <span id="flowBonusValue" class="font-bold text-cyan-300">0 m³/s</span>
                     </div>
                 </div>
             </div>
@@ -2051,16 +2016,19 @@
 
                 let html = "";
                 visitors.forEach(v => {
-                    let xp = v.xp || 0;
+                    let lifetimeXp = v.xp || 0;
+                    let currentSeason = normalizeSeasonKey(getCurrentWeekKey());
+                    let vSeason = normalizeSeasonKey(v.seasonId || "");
+                    let sXp = (vSeason === currentSeason && v.seasonXp !== undefined) ? v.seasonXp : (v.seasonXp !== undefined && !vSeason ? v.seasonXp : 0);
                     let prestige = applyOneTimePrestigeFix(v.prestige || 0, v.name);
-                    let titleObj = getTitleAndProgress(xp, prestige);
+                    let titleObj = getTitleAndProgress(sXp, prestige);
                     let titleDisplay = prestige > 0 ? `${titleObj.title}<sup>${prestige}</sup>` : titleObj.title;
 
                     html += `
                         <div class="border-b border-stone-900 pb-1 flex justify-between items-center text-[11px]">
                             <div>
                                 <span class="font-bold text-amber-300 cursor-pointer hover:underline" onclick="openPlayerProfile('${escapeJsAttr(v.name)}')">🎣 ${v.name}</span>
-                                <span class="text-emerald-400 text-[9px] block">(${titleDisplay} • ${xp} XP)</span>
+                                <span class="text-emerald-400 text-[9px] block">(${titleDisplay} • Säsong: ${sXp} XP • Livstid: ${lifetimeXp} XP)</span>
                             </div>
                             <span class="text-stone-500 text-[9px]">${v.lastActive ? new Date(v.lastActive).toLocaleDateString() : ""}</span>
                         </div>
@@ -2213,7 +2181,9 @@
         let gameWorld = {
             points: 700,
             xp: 0,
+            seasonXp: 0,
             prestige: 0,
+            unlockedMilestones: {},
             flyCounts: {},
             laddersFixed: false,
             lastPlayedDate: todayStr,
@@ -2843,12 +2813,8 @@
             if (bonusEl) {
                 bonusEl.innerText = bonus > 0 ? `+${bonus.toFixed(1).replace('.', ',')} m³/s` : `0 m³/s`;
             }
-            const flowPill = document.getElementById('flowBonusPill');
             if (bonusBox) {
-                bonusBox.classList.toggle('is-active-glow', bonus > 0);
-            }
-            if (flowPill) {
-                flowPill.innerText = bonus > 0 ? "Aktivt flöde" : "Omlöp";
+                bonusBox.className = "bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800";
             }
         }
 
@@ -2890,7 +2856,8 @@
                 gameWorld.shared.flowBonus = 4.5;
                 gameWorld.shared.flowBonusDate = todayStr;
                 recomputeCurrentFlow();
-                addXp(15);
+                addXp(15, "Omlöpsbäck", { showFloating: true });
+                if (gotAllThreeBonus) checkAndAwardMilestone("ms_all_minigames");
                 updateUI();
 
                 if (window.saveSharedWorld) {
@@ -3065,7 +3032,8 @@
                 try {
                     const gotAllThreeBonus = await markMiniGameCompletedToday('tangle');
                     gameWorld.points += 25;
-                    addXp(15);
+                    addXp(15, "Lintrassel", { showFloating: true });
+                    if (gotAllThreeBonus) checkAndAwardMilestone("ms_all_minigames");
                     updateUI();
                     closeMinigamesModal();
                     triggerPuzzleWaveSweep();
@@ -3299,7 +3267,8 @@
                     (async () => {
                         const gotAllThreeBonus = await markMiniGameCompletedToday('drift');
                         gameWorld.points += 25;
-                        addXp(15);
+                        addXp(15, "Bottendrift", { showFloating: true });
+                        if (gotAllThreeBonus) checkAndAwardMilestone("ms_all_minigames");
                         updateUI();
                         closeMinigamesModal();
                         triggerPuzzleWaveSweep();
@@ -3443,29 +3412,93 @@
             return p > 10 ? 2 : Math.max(0, Math.floor(p));
         }
 
-        function getTitleAndProgress(xp, prestige) {
+        const SEASON_LEVELS = [
+            { level: 1,  title: "Strömentusiast",       min: 0,    max: 160,  bonus: "" },
+            { level: 2,  title: "Nackspanare",          min: 160,  max: 350,  bonus: "🎁 Bonus: +4% kastlängd längs strömkanten!" },
+            { level: 3,  title: "Vattenkännare",        min: 350,  max: 570,  bonus: "🎁 Bonus: +8% kastlängd & bättre känsla i strömmen!" },
+            { level: 4,  title: "Strömvadare",          min: 570,  max: 820,  bonus: "🎁 Bonus: +5% långsammare tafsstress vid drillning!" },
+            { level: 5,  title: "Flugbindarlärling",    min: 820,  max: 1100, bonus: "🎁 Bonus: 5% rabatt på biotopvård!" },
+            { level: 6,  title: "Knut- och tafsmästare",min: 1100, max: 1410, bonus: "🎁 Bonus: +10% långsammare tafsstress & +18% kastlängd!" },
+            { level: 7,  title: "Stenläggare",          min: 1410, max: 1750, bonus: "🎁 Bonus: 10% rabatt på alla biotopåtgärder!" },
+            { level: 8,  title: "Fiskevårdare",         min: 1750, max: 2120, bonus: "🎁 Bonus: 15% rabatt på biotopvård & +25% kastlängd!" },
+            { level: 9,  title: "Forsläsare",           min: 2120, max: 2520, bonus: "🎁 Bonus: +14% långsammare tafsstress i hård ström!" },
+            { level: 10, title: "Storlaxjägare",        min: 2520, max: 2950, bonus: "🎁 Bonus: +34% kastlängd & ökad huggchans!" },
+            { level: 11, title: "Å-veteran",            min: 2950, max: 3420, bonus: "🎁 Bonus: 18% rabatt på biotopvård & +38% kastlängd!" },
+            { level: 12, title: "Älvväktare",           min: 3420, max: 3920, bonus: "🎁 Bonus: +18% långsammare tafsstress & +42% kastlängd!" },
+            { level: 13, title: "Mästare",              min: 3920, max: 4500, bonus: "🎁 Mästarnivå: 20% rabatt på biotopvård & +46% kastlängd!" },
+            { level: 14, title: "Legendar",             min: 4500, max: 4500, bonus: "👑 Legendar: Maxad kastlängd (+50%), 22% rabatt & +20% tafskontroll!" }
+        ];
+
+        const XP_MILESTONES = [
+            { id: "ms_first_cast",     label: "Första kastet i ån",          xp: 15 },
+            { id: "ms_first_biotope",  label: "Första biotopåtgärden",        xp: 20 },
+            { id: "ms_5_biotopes",     label: "5 biotopåtgärder utförda",     xp: 35 },
+            { id: "ms_15_biotopes",    label: "15 biotopåtgärder utförda",    xp: 55 },
+            { id: "ms_stretch_done",   label: "En hel sträcka återställd",    xp: 45 },
+            { id: "ms_dam_helper",     label: "Bidrog till vandringshindret", xp: 25 },
+            { id: "ms_dam_opened",     label: "Vandringshindret rivet!",      xp: 75 },
+            { id: "ms_all_minigames",  label: "Alla 3 minispel på en dag",    xp: 35 },
+            { id: "ms_salmon_80",      label: "Lax över 80 cm landad",        xp: 30 },
+            { id: "ms_salmon_100",     label: "Drömlax över 100 cm!",         xp: 60 },
+            { id: "ms_trout_60",       label: "Storöring över 60 cm!",        xp: 40 },
+            { id: "ms_lifetime_1000",  label: "1 000 livstids-XP uppnått",    xp: 30 },
+            { id: "ms_lifetime_5000",  label: "5 000 livstids-XP uppnått",    xp: 50 },
+            { id: "ms_lifetime_10000", label: "10 000 livstids-XP uppnått",   xp: 75 }
+        ];
+
+        let floatingXpTexts = [];
+
+        function spawnFloatingXpText(amount, label = "", customX = null, customY = null) {
+            if (!canvas || !amount) return;
+            const zState = (gameWorld.zones && gameWorld.zones[currentZoneKey]) || {};
+            const baseX = customX !== null ? customX : (zState.playerPos && zState.playerPos.x !== null ? zState.playerPos.x : canvas.width * 0.5);
+            const baseY = customY !== null ? customY : (zState.playerPos && zState.playerPos.y !== null ? zState.playerPos.y - 24 : canvas.height * 0.5);
+            const jitterX = (Math.random() - 0.5) * 36;
+            const stackOffset = floatingXpTexts.length * 16;
+            floatingXpTexts.push({
+                text: label ? `+${amount} XP • ${label}` : `+${amount} XP`,
+                x: Math.max(95, Math.min((canvas.width || 400) - 95, baseX + jitterX)),
+                y: Math.max(48, Math.min((canvas.height || 300) - 32, baseY - stackOffset)),
+                alpha: 1.0,
+                vy: -0.55,
+                life: 0,
+                maxLife: 115
+            });
+        }
+
+        function getTitleAndProgress(seasonXp, prestige) {
             const p = prestige || 0;
-            if (p > 0) {
-                return { title: "Säveå-Legendar", min: 0, max: 1350, current: xp, levelIndex: 7, isLegend: true };
+            const sXp = Math.max(0, Number(seasonXp) || 0);
+            let chosen = SEASON_LEVELS[0];
+            for (let i = 0; i < SEASON_LEVELS.length; i++) {
+                if (sXp >= SEASON_LEVELS[i].min) {
+                    chosen = SEASON_LEVELS[i];
+                } else {
+                    break;
+                }
             }
-            if (xp < 150) return { title: "Strömentusiast", min: 0, max: 150, current: xp, levelIndex: 1, isLegend: false };
-            if (xp < 330) return { title: "Vattenkännare", min: 150, max: 330, current: xp, levelIndex: 2, isLegend: false };
-            if (xp < 540) return { title: "Strömvadare", min: 330, max: 540, current: xp, levelIndex: 3, isLegend: false };
-            if (xp < 780) return { title: "Knut- och tafsmästare", min: 540, max: 780, current: xp, levelIndex: 4, isLegend: false };
-            if (xp < 1050) return { title: "Fiskevårdare", min: 780, max: 1050, current: xp, levelIndex: 5, isLegend: false };
-            if (xp < 1350) return { title: "Å-veteran", min: 1050, max: 1350, current: xp, levelIndex: 6, isLegend: false };
-            return { title: "Säveå-Legendar", min: 1350, max: 1350, current: xp, levelIndex: 7, isLegend: true };
+            const isLegend = chosen.level >= 14;
+            return {
+                title: chosen.title,
+                min: chosen.min,
+                max: chosen.max,
+                current: sXp,
+                levelIndex: chosen.level,
+                totalLevels: SEASON_LEVELS.length,
+                isLegend,
+                prestige: p
+            };
         }
 
         function getMaxCastDistance() {
             const baseRange = canvas.height * 0.55;
-            const titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            if (titleObj.isLegend || titleObj.levelIndex >= 7) {
+            const titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
+            if (titleObj.isLegend || titleObj.levelIndex >= 14) {
                 return baseRange * 1.5;
             }
-            const levelProgress = Math.max(0, Math.min(1, (titleObj.levelIndex - 1) / 6));
+            const levelProgress = Math.max(0, Math.min(1, (titleObj.levelIndex - 1) / (SEASON_LEVELS.length - 1)));
             const xpInLevelRatio = titleObj.max > titleObj.min
-                ? Math.max(0, Math.min(1, (gameWorld.xp - titleObj.min) / (titleObj.max - titleObj.min)))
+                ? Math.max(0, Math.min(1, (gameWorld.seasonXp - titleObj.min) / (titleObj.max - titleObj.min)))
                 : 1;
             const combinedProgress = Math.max(0, Math.min(1, (levelProgress * 0.85) + (xpInLevelRatio * 0.15)));
             const bonusMultiplier = 1 + (0.5 * combinedProgress);
@@ -3474,8 +3507,8 @@
 
         function showLevelUpBanner(title, bonusDesc) {
             const banner = document.getElementById('levelUpBannerModal');
-            document.getElementById('levelUpBannerText').innerText = `Du har nått titeln: ${title}!`;
-            document.getElementById('levelUpBonusText').innerText = bonusDesc;
+            document.getElementById('levelUpBannerText').innerText = `Du har nått säsongsnivån: ${title}!`;
+            document.getElementById('levelUpBonusText').innerText = bonusDesc || "Fortsätt fiska och vårda Säveån!";
             banner.classList.remove('hidden');
             banner.classList.add('flex');
             setTimeout(() => {
@@ -3484,26 +3517,44 @@
             }, 4000);
         }
 
-        function addXp(amount) {
-            let oldTitleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            gameWorld.xp += amount;
-            
-            if (gameWorld.xp >= 1350) {
-                gameWorld.prestige = (gameWorld.prestige || 0) + 1;
-                gameWorld.xp = 0;
-                showLevelUpBanner(`Säveå-Legendar${gameWorld.prestige > 1 ? '^' + gameWorld.prestige : ''}`, "⭐ Livstidsvarv avklarat! Alla dina legendarbonusar (+50% kastlängd, tafskontroll & rabatter) är bibehållna!");
-            } else {
-                let newTitleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-                if (!oldTitleObj.isLegend && newTitleObj.levelIndex > oldTitleObj.levelIndex) {
-                    let bonusText = "";
-                    if (newTitleObj.levelIndex === 4) bonusText = "🎁 Låst upp: Knut- och tafskontroll (+12% långsammare tafsstress) & längre kast!";
-                    else if (newTitleObj.levelIndex === 5) bonusText = "🎁 Låst upp: Fiskevårdsrabatt (15% billigare biotopvård) & längre kast!";
-                    else if (newTitleObj.levelIndex === 6) bonusText = "🎁 Låst upp: Å-veterans lokalkännedom & ännu längre kast!";
-                    else if (newTitleObj.levelIndex === 7) bonusText = "🎁 Mästarnivå nådd: Max kastbonus (+50%) & alla fördelar maximerade!";
-                    
-                    showLevelUpBanner(newTitleObj.title, bonusText);
-                }
+        function checkAndAwardMilestone(milestoneId, customX = null, customY = null) {
+            gameWorld.unlockedMilestones = gameWorld.unlockedMilestones || {};
+            if (gameWorld.unlockedMilestones[milestoneId]) return false;
+            const ms = XP_MILESTONES.find(m => m.id === milestoneId);
+            if (!ms) return false;
+            gameWorld.unlockedMilestones[milestoneId] = true;
+            addXp(ms.xp, `Milstolpe: ${ms.label}`, { showFloating: true, x: customX, y: customY, skipMilestoneCheck: true });
+            return true;
+        }
+
+        function addXp(amount, reasonLabel = "", opts = {}) {
+            if (!amount || amount <= 0) return;
+            const showFloating = opts.showFloating !== undefined ? Boolean(opts.showFloating) : true;
+            let oldTitleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
+
+            gameWorld.xp = (gameWorld.xp || 0) + amount;
+            gameWorld.seasonXp = (gameWorld.seasonXp || 0) + amount;
+
+            if (showFloating) {
+                spawnFloatingXpText(amount, reasonLabel, opts.x ?? null, opts.y ?? null);
             }
+
+            let newTitleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
+            if (newTitleObj.levelIndex > oldTitleObj.levelIndex) {
+                if (newTitleObj.levelIndex === 14 && oldTitleObj.levelIndex < 14) {
+                    gameWorld.prestige = (gameWorld.prestige || 0) + 1;
+                }
+                const lvlMeta = SEASON_LEVELS.find(l => l.level === newTitleObj.levelIndex);
+                const bonusText = (lvlMeta && lvlMeta.bonus) ? lvlMeta.bonus : `🎁 Nivå ${newTitleObj.levelIndex}/14 upplåst!`;
+                showLevelUpBanner(newTitleObj.title, bonusText);
+            }
+
+            if (!opts.skipMilestoneCheck) {
+                if (gameWorld.xp >= 1000) checkAndAwardMilestone("ms_lifetime_1000");
+                if (gameWorld.xp >= 5000) checkAndAwardMilestone("ms_lifetime_5000");
+                if (gameWorld.xp >= 10000) checkAndAwardMilestone("ms_lifetime_10000");
+            }
+
             updateUI();
         }
 
@@ -3601,9 +3652,14 @@
                 if (cloudSt) targetPlayerState = cloudSt;
             }
 
-            let xp = targetPlayerState.xp || 0;
+            let lifetimeXp = targetPlayerState.xp || 0;
+            let currentSeason = window.normalizeSeasonKey ? window.normalizeSeasonKey(window.getCurrentWeekKey()) : "";
+            let pSeason = window.normalizeSeasonKey ? window.normalizeSeasonKey(targetPlayerState.seasonId || "") : "";
+            let sXp = (targetPlayerState === gameWorld)
+                ? (gameWorld.seasonXp || 0)
+                : ((pSeason === currentSeason && targetPlayerState.seasonXp !== undefined) ? targetPlayerState.seasonXp : 0);
             let prestige = applyOneTimePrestigeFix(targetPlayerState.prestige || 0, anglerName);
-            let titleObj = getTitleAndProgress(xp, prestige);
+            let titleObj = getTitleAndProgress(sXp, prestige);
             let prestigeDisplay = prestige > 0 ? `<span>Legendar<sup>${prestige}</sup></span>` : "";
 
             let targetFavFly = "Ingen loggad";
@@ -3620,8 +3676,9 @@
             
             const xpSummaryEl = document.getElementById('profileXpSummary');
             xpSummaryEl.innerHTML = `
-                <div><strong>Nivå:</strong> ${titleObj.title}</div>
-                <div><strong>Livstids-XP:</strong> ${xp} XP</div>
+                <div><strong>Säsongsnivå (${titleObj.levelIndex}/14):</strong> ${titleObj.title}</div>
+                <div><strong>Säsongs-XP:</strong> ${sXp} XP</div>
+                <div><strong>Livstids-XP:</strong> ${lifetimeXp} XP</div>
                 <div><strong>Favoritfluga:</strong> ${targetFavFly}</div>
             `;
 
@@ -4020,6 +4077,12 @@
                     if (cloudState.equipment) gameWorld.equipment = cloudState.equipment;
                     gameWorld.points = cloudState.points !== undefined ? cloudState.points : 700;
                     gameWorld.xp = cloudState.xp !== undefined ? cloudState.xp : 0;
+                    gameWorld.seasonXp = (prevSeasonId === evenSeasonId && cloudState.seasonXp !== undefined)
+                        ? cloudState.seasonXp
+                        : (prevSeasonId === evenSeasonId ? Math.min(gameWorld.xp, 3800) : 0);
+                    gameWorld.unlockedMilestones = (cloudState.unlockedMilestones && typeof cloudState.unlockedMilestones === 'object')
+                        ? cloudState.unlockedMilestones
+                        : {};
                     gameWorld.prestige = cloudState.prestige !== undefined ? applyOneTimePrestigeFix(cloudState.prestige, lockedAnglerName) : 0;
                     gameWorld.flyCounts = cloudState.flyCounts !== undefined ? cloudState.flyCounts : {};
                     if (cloudState.completedMiniGames && typeof cloudState.completedMiniGames === 'object') {
@@ -4028,8 +4091,9 @@
                     
                     let lastDate = cloudState.lastPlayedDate || todayStr;
                     
-                    if (didEvenWeekReset) {
+                    if (didEvenWeekReset || (prevSeasonId && prevSeasonId !== evenSeasonId)) {
                         gameWorld.seasonId = evenSeasonId;
+                        gameWorld.seasonXp = 0;
                         gameWorld.lastPlayedDate = todayStr;
                         gameWorld.dayOfSeason = 1;
                         gameWorld.castsRemaining = 5;
@@ -4039,7 +4103,9 @@
                         gameWorld.shared.flowBonusDate = todayStr;
                         gameWorld.zones = createFreshZones();
                         await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
-                        showCustomAlert("🏆 Ny 14-dagarsperiod (jämn vecka)! Spelplan och biotopvård är återställda, Hall of Fame är uppdaterad och säsongens highscore är nollställd (PB & gästbok bevarade).", "Ny Säsong");
+                        if (didEvenWeekReset) {
+                            showCustomAlert("🏆 Ny 14-dagarsperiod (jämn vecka)! Spelplan, biotopvård och säsongs-XP är återställda (livstids-XP, PB & gästbok bevarade).", "Ny Säsong");
+                        }
                     } else if (lastDate === todayStr) {
                         gameWorld.seasonId = evenSeasonId;
                         gameWorld.dayOfSeason = cloudState.dayOfSeason || 1;
@@ -4064,7 +4130,7 @@
                         gameWorld.dayOfSeason = 1; 
                         ensureDailyFlowBonusReset(gameWorld.shared);
                         
-                        addXp(80);
+                        addXp(40, 'Daglig inloggning');
                         
                         gameWorld.shared.population = Math.max(30, gameWorld.shared.population - (2 * diffDays));
                         
@@ -4082,7 +4148,9 @@
                     gameWorld.lastPlayedDate = todayStr;
                     gameWorld.castsRemaining = 5;
                     gameWorld.dayOfSeason = 1;
-                    gameWorld.xp = 80;
+                    gameWorld.xp = 40;
+                    gameWorld.seasonXp = 40;
+                    gameWorld.unlockedMilestones = {};
                     gameWorld.shared.flowBonus = 0;
                     gameWorld.shared.flowBonusDate = todayStr;
                     await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
@@ -4329,8 +4397,22 @@
         }
 
         function getDiscountMultiplier() {
-            let titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            return titleObj.levelIndex >= 5 ? 0.85 : 1.0;
+            let titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
+            if (titleObj.levelIndex >= 14) return 0.78;
+            if (titleObj.levelIndex >= 13) return 0.80;
+            if (titleObj.levelIndex >= 11) return 0.82;
+            if (titleObj.levelIndex >= 8)  return 0.85;
+            if (titleObj.levelIndex >= 7)  return 0.90;
+            if (titleObj.levelIndex >= 5)  return 0.95;
+            return 1.0;
+        }
+
+        function getPopulationStatusDisplay(pop) {
+            const val = Number(pop) || 0;
+            if (val < 120) return { label: "Kritisk", className: "text-rose-400 underline" };
+            if (val < 220) return { label: "På gång", className: "text-orange-400 underline" };
+            if (val < 320) return { label: "Skapligt", className: "text-yellow-400 underline" };
+            return { label: "Välmående", className: "text-emerald-400 underline" };
         }
 
         function updateUI() {
@@ -4348,15 +4430,21 @@
             document.getElementById('wFlow').innerText = weatherData.flow + " m³/s";
 
             document.getElementById('conservationPoints').innerText = gameWorld.points + " p";
-            document.getElementById('hudPopulation').innerText = s.population;
+            const popStatus = getPopulationStatusDisplay(s.population);
+            const hudPopEl = document.getElementById('hudPopulation');
+            if (hudPopEl) {
+                hudPopEl.innerText = popStatus.label;
+                hudPopEl.className = popStatus.className;
+            }
             document.getElementById('castsLeft').innerText = `${gameWorld.castsRemaining} / 5`;
             document.getElementById('dayCounter').innerText = `Dag ${gameWorld.dayOfSeason}/7`;
             document.getElementById('currentFlyName').innerText = `${activeFly.name} (${activeFly.size})`;
             document.getElementById('hudEqLabel').innerText = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
 
-            let titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
+            let titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
             let prestigeSup = gameWorld.prestige > 0 ? `<sup>${gameWorld.prestige}</sup>` : "";
-            document.getElementById('currentAnglerLabel').innerHTML = `${lockedAnglerName || '-'} <span class="text-[10px] text-emerald-400 font-normal">(${titleObj.title}${prestigeSup} • ${gameWorld.xp}/${titleObj.max} XP)</span>`;
+            let xpSpanText = titleObj.isLegend ? `${gameWorld.seasonXp} XP` : `${gameWorld.seasonXp}/${titleObj.max} XP`;
+            document.getElementById('currentAnglerLabel').innerHTML = `${lockedAnglerName || '-'} <span class="text-[10px] text-emerald-400 font-normal">(Nivå ${titleObj.levelIndex}/14 ${titleObj.title}${prestigeSup} • ${xpSpanText} | Livstid: ${gameWorld.xp} XP)</span>`;
 
             let gCost = Math.round(150 * discount);
             let bCost = Math.round(400 * discount);
@@ -4365,33 +4453,27 @@
             let buCost = Math.round(150 * discount);
             let dCost = Math.round(500 * discount);
 
-            document.getElementById('costGravelLabel').innerText = `${gCost} p` + (discount < 1 ? " (-15%)" : "");
+            const discPct = Math.round((1 - discount) * 100);
+            const discSuffix = discPct > 0 ? ` (-${discPct}%)` : "";
+            document.getElementById('costGravelLabel').innerText = `${gCost} p` + discSuffix;
             document.getElementById('btnGravel').setAttribute("onclick", `startPlacement('gravel', ${gCost})`);
 
-            document.getElementById('costBoulderLabel').innerText = `${bCost} p` + (discount < 1 ? " (-15%)" : "");
+            document.getElementById('costBoulderLabel').innerText = `${bCost} p` + discSuffix;
             document.getElementById('btnBoulder').setAttribute("onclick", `startPlacement('boulder', ${bCost})`);
 
-            document.getElementById('costNurseryLabel').innerText = `${nCost} p` + (discount < 1 ? " (-15%)" : "");
+            document.getElementById('costNurseryLabel').innerText = `${nCost} p` + discSuffix;
             document.getElementById('btnNursery').setAttribute("onclick", `startPlacement('nursery', ${nCost})`);
 
-            document.getElementById('costTreeLabel').innerText = `${tCost} p` + (discount < 1 ? " (-15%)" : "");
+            document.getElementById('costTreeLabel').innerText = `${tCost} p` + discSuffix;
             document.getElementById('btnTree').setAttribute("onclick", `doTreePlanting(${tCost})`);
 
-            document.getElementById('costBushLabel').innerText = `${buCost} p` + (discount < 1 ? " (-15%)" : "");
+            document.getElementById('costBushLabel').innerText = `${buCost} p` + discSuffix;
             document.getElementById('btnBush').setAttribute("onclick", `doBushPlanting(${buCost})`);
 
             document.getElementById('btnDam').setAttribute("onclick", `contributeToDam(${dCost})`);
 
 
             document.getElementById('statLadders').innerText = gameWorld.laddersFixed ? "ÅTGÄRDAT" : `${s.damPoints} / ${s.damTarget} p`;
-            const damCardEl = document.getElementById('damStatusCard');
-            const damPillEl = document.getElementById('damStatusPill');
-            if (damCardEl) {
-                damCardEl.classList.toggle('is-active-glow', Boolean(gameWorld.laddersFixed || (s.damPoints || 0) > 0));
-            }
-            if (damPillEl) {
-                damPillEl.innerText = gameWorld.laddersFixed ? "Öppet" : `${Math.round(Math.min(100, ((s.damPoints || 0) / (s.damTarget || 10000)) * 100))}%`;
-            }
 
             let damPercent = Math.min(100, (s.damPoints / s.damTarget) * 100);
             document.getElementById('damProgressText').innerText = gameWorld.laddersFixed ? "Vandringshinder Åtgärdat!" : `Insamlad: ${s.damPoints} / ${s.damTarget} p`;
@@ -4406,11 +4488,11 @@
 
             const stretchNurseryCount = (zState.nurseries || []).length;
             const stretchReqs = [
-                { label: "stenar", current: stretchBoulderCount, target: 1 },
-                { label: "lekgrus", current: stretchGravelCount, target: 3 },
-                { label: "uppväxtplatser", current: stretchNurseryCount, target: 1 },
-                { label: "träd", current: stretchTreeCount, target: 1 },
-                { label: "buskar", current: stretchBushCount, target: 2 }
+                { label: "stenar", current: stretchBoulderCount, target: 2 },
+                { label: "lekgrus", current: stretchGravelCount, target: 6 },
+                { label: "uppväxtplatser", current: stretchNurseryCount, target: 2 },
+                { label: "träd", current: stretchTreeCount, target: 3 },
+                { label: "buskar", current: stretchBushCount, target: 6 }
             ];
 
             const checklistEl = document.getElementById("biotopRequirementChecklist");
@@ -4432,11 +4514,11 @@
             const allZoneKeys = Object.keys(gameWorld.zones || {});
             const completedStretches = allZoneKeys.reduce((acc, zKey) => {
                 const zd = gameWorld.zones[zKey] || {};
-                const gOk = ((zd.gravels || []).length) >= 3;
-                const bOk = ((zd.boulders || []).length) >= 1;
-                const nOk = ((zd.nurseries || []).length) >= 1;
-                const tOk = stretchTreeCount >= 1;
-                const buOk = stretchBushCount >= 2;
+                const gOk = ((zd.gravels || []).length) >= 6;
+                const bOk = ((zd.boulders || []).length) >= 2;
+                const nOk = ((zd.nurseries || []).length) >= 2;
+                const tOk = stretchTreeCount >= 3;
+                const buOk = stretchBushCount >= 6;
                 return acc + ((gOk && bOk && nOk && tOk && buOk) ? 1 : 0);
             }, 0);
 
@@ -4464,6 +4546,8 @@
                 window.savePlayerStateToFirebase(lockedAnglerName, {
                     points: gameWorld.points,
                     xp: gameWorld.xp,
+                    seasonXp: gameWorld.seasonXp,
+                    unlockedMilestones: gameWorld.unlockedMilestones,
                     prestige: gameWorld.prestige,
                     flyCounts: gameWorld.flyCounts,
                     castsRemaining: gameWorld.castsRemaining,
@@ -4661,6 +4745,25 @@
             showCustomAlert(`Tog bort din senaste ${removedName}! Delvis poäng återbetalade.`, "Åtgärd borttagen");
         }
 
+        function checkBiotopeMilestones(x = null, y = null) {
+            checkAndAwardMilestone("ms_first_biotope", x, y);
+            const s = gameWorld.shared;
+            let totalActions = Math.max(0, (s.trees || 2) - 2) + Math.max(0, (s.bushes || 2) - 2);
+            let anyStretchComplete = false;
+            Object.values(gameWorld.zones || {}).forEach(zd => {
+                const g = (zd.gravels || []).length;
+                const b = (zd.boulders || []).length;
+                const n = (zd.nurseries || []).length;
+                totalActions += g + b + n;
+                if (g >= 6 && b >= 2 && n >= 2 && (s.trees || 0) >= 3 && (s.bushes || 0) >= 6) {
+                    anyStretchComplete = true;
+                }
+            });
+            if (totalActions >= 5) checkAndAwardMilestone("ms_5_biotopes", x, y);
+            if (totalActions >= 15) checkAndAwardMilestone("ms_15_biotopes", x, y);
+            if (anyStretchComplete) checkAndAwardMilestone("ms_stretch_done", x, y);
+        }
+
         async function doTreePlanting(cost) {
             if (isActionLocked) return;
             if(gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
@@ -4670,7 +4773,8 @@
                 const s = gameWorld.shared;
                 s.trees += 1;
                 s.maxPop += 12;
-                addXp(15);
+                addXp(15, "Kantträd", { showFloating: true });
+                checkBiotopeMilestones();
 
                 let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
                 sharedWorldData.trees = s.trees;
@@ -4694,7 +4798,8 @@
                 const s = gameWorld.shared;
                 s.bushes += 1;
                 s.maxPop += 8;
-                addXp(15);
+                addXp(15, "Buske", { showFloating: true });
+                checkBiotopeMilestones();
 
                 let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
                 sharedWorldData.bushes = s.bushes;
@@ -4721,7 +4826,11 @@
                 gameWorld.points -= contribution;
                 const s = gameWorld.shared;
                 s.damPoints = (s.damPoints || 0) + contribution;
-                addXp(25);
+                addXp(25, "Vandringshinder", { showFloating: true });
+                checkAndAwardMilestone("ms_dam_helper");
+                if (s.damPoints >= s.damTarget) {
+                    checkAndAwardMilestone("ms_dam_opened");
+                }
 
                 let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
                 sharedWorldData.damPoints = s.damPoints;
@@ -5086,11 +5195,11 @@
                 ctx.restore();
             }
 
-            let titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
+            let titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
             let rodFillColor = '#14532d';
             let rodStrokeColor = '#22c55e';
 
-            if (titleObj.isLegend || titleObj.levelIndex >= 7) {
+            if (titleObj.isLegend || titleObj.levelIndex >= 14) {
                 rodFillColor = '#422006';
                 rodStrokeColor = '#eab308';
                 
@@ -5106,11 +5215,12 @@
                 ctx.stroke();
                 ctx.restore();
             } else {
-                if (titleObj.levelIndex === 2) { rodFillColor = '#0369a1'; rodStrokeColor = '#38bdf8'; }
-                else if (titleObj.levelIndex === 3) { rodFillColor = '#3f6212'; rodStrokeColor = '#84cc16'; }
-                else if (titleObj.levelIndex === 4) { rodFillColor = '#78350f'; rodStrokeColor = '#f59e0b'; }
-                else if (titleObj.levelIndex === 5) { rodFillColor = '#581c87'; rodStrokeColor = '#a855f7'; }
-                else if (titleObj.levelIndex === 6) { rodFillColor = '#7c2d12'; rodStrokeColor = '#f97316'; }
+                if (titleObj.levelIndex >= 13) { rodFillColor = '#7f1d1d'; rodStrokeColor = '#f43f5e'; }
+                else if (titleObj.levelIndex >= 11) { rodFillColor = '#7c2d12'; rodStrokeColor = '#f97316'; }
+                else if (titleObj.levelIndex >= 8) { rodFillColor = '#581c87'; rodStrokeColor = '#a855f7'; }
+                else if (titleObj.levelIndex >= 6) { rodFillColor = '#78350f'; rodStrokeColor = '#f59e0b'; }
+                else if (titleObj.levelIndex >= 4) { rodFillColor = '#3f6212'; rodStrokeColor = '#84cc16'; }
+                else if (titleObj.levelIndex >= 2) { rodFillColor = '#0369a1'; rodStrokeColor = '#38bdf8'; }
 
                 ctx.fillStyle = rodFillColor;
                 ctx.beginPath();
@@ -5186,6 +5296,31 @@
                 }
             }
 
+                if (floatingXpTexts && floatingXpTexts.length > 0) {
+                    for (let i = floatingXpTexts.length - 1; i >= 0; i--) {
+                        const ft = floatingXpTexts[i];
+                        ft.life++;
+                        ft.y += ft.vy;
+                        if (ft.life > ft.maxLife * 0.65) {
+                            ft.alpha = Math.max(0, 1 - ((ft.life - ft.maxLife * 0.65) / (ft.maxLife * 0.35)));
+                        }
+                        if (ft.life >= ft.maxLife || ft.alpha <= 0) {
+                            floatingXpTexts.splice(i, 1);
+                            continue;
+                        }
+                        ctx.save();
+                        ctx.globalAlpha = ft.alpha;
+                        ctx.font = '800 12px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.lineWidth = 3.5;
+                        ctx.strokeStyle = 'rgba(9, 9, 11, 0.9)';
+                        ctx.strokeText(ft.text, ft.x, ft.y);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText(ft.text, ft.x, ft.y);
+                        ctx.restore();
+                    }
+                }
+
                 ctx.restore();
             } catch (err) {
                 console.error("Canvas draw frame recovery:", err);
@@ -5217,7 +5352,8 @@
                 }
 
                 gameWorld.points -= placementCost;
-                addXp(15);
+                const placeLabel = placementMode === 'gravel' ? "Lekgrus" : (placementMode === 'boulder' ? "Ståndsten" : "Uppväxtplats");
+                addXp(15, placeLabel, { showFloating: true, x: clickX, y: clickY });
 
                 let newItem = { x: clickX, y: clickY, author: lockedAnglerName, timestamp: Date.now() };
                 let actionText = "";
@@ -5240,6 +5376,7 @@
                     actionText = "Skapade Uppväxtplats";
                 }
 
+                checkBiotopeMilestones(clickX, clickY);
                 await saveCurrentZoneBiotopeToCloud({ maxPop: s.maxPop });
 
                 if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, actionText, saveanZones[currentZoneKey].name);
@@ -5312,6 +5449,7 @@
             }
 
             gameWorld.castsRemaining--;
+            checkAndAwardMilestone("ms_first_cast", rodX, rodY - 20);
             updateUI();
 
             if (lockedAnglerName && window.consumeCastAtomic) {
@@ -5672,8 +5810,12 @@
             fightTimeRemaining = totalFightDuration;
             let sizeFactor = Math.max(0.75, Math.min(1.65, currentFish.size / 68));
 
-            const titleObj = getTitleAndProgress(gameWorld.xp, gameWorld.prestige);
-            const knotMasteryFactor = titleObj.levelIndex >= 4 ? 0.92 : 1.0;
+            const titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
+            const knotMasteryFactor = titleObj.levelIndex >= 14 ? 0.80
+                : (titleObj.levelIndex >= 12 ? 0.82
+                : (titleObj.levelIndex >= 9 ? 0.86
+                : (titleObj.levelIndex >= 6 ? 0.90
+                : (titleObj.levelIndex >= 4 ? 0.95 : 1.0))));
 
             // Visa inte art eller storlek förrän drillningen är avklarad
             document.getElementById('fightTitle').innerText = `Drillning pågår – Håll inne fingret!`;
@@ -5846,7 +5988,10 @@
 
             let pointsEarned = survived ? Math.max(15, 45 - airSec * 2) : 5;
             gameWorld.points += pointsEarned;
-            addXp(survived ? (airSec <= 5 ? 20 : 12) : 5);
+            addXp(survived ? (airSec <= 5 ? 20 : 12) : 5, "", { showFloating: false });
+            if (currentFish.species === "Lax" && currentFish.size >= 80) checkAndAwardMilestone("ms_salmon_80");
+            if (currentFish.species === "Lax" && currentFish.size >= 100) checkAndAwardMilestone("ms_salmon_100");
+            if (currentFish.species === "Öring" && currentFish.size >= 60) checkAndAwardMilestone("ms_trout_60");
 
             const s = gameWorld.shared;
             if (!survived) {
@@ -5934,7 +6079,10 @@
             }
 
             gameWorld.points += pointsEarned;
-            addXp(xpEarned);
+            addXp(xpEarned, "", { showFloating: false });
+            if (sp === "Lax" && sz >= 80) checkAndAwardMilestone("ms_salmon_80");
+            if (sp === "Lax" && sz >= 100) checkAndAwardMilestone("ms_salmon_100");
+            if (sp === "Öring" && sz >= 60) checkAndAwardMilestone("ms_trout_60");
 
             const s = gameWorld.shared;
             s.population = Math.max(30, s.population - 1);
@@ -5962,7 +6110,10 @@
             isWelfareSubmitting = true;
             try {
             gameWorld.points += 35;
-            addXp(25);
+            addXp(25, "", { showFloating: false });
+            if (currentFish.species === "Lax" && currentFish.size >= 80) checkAndAwardMilestone("ms_salmon_80");
+            if (currentFish.species === "Lax" && currentFish.size >= 100) checkAndAwardMilestone("ms_salmon_100");
+            if (currentFish.species === "Öring" && currentFish.size >= 60) checkAndAwardMilestone("ms_trout_60");
             const s = gameWorld.shared;
             s.population = Math.max(30, s.population - 1);
             let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
@@ -6086,11 +6237,11 @@
         }
         function applyBiotopeCompletionGlow() {
             const statChecks = [
-                { id: "statGravel", done: (typeof stretchGravelCount !== "undefined" ? stretchGravelCount : 0) >= 2 },
+                { id: "statGravel", done: (typeof stretchGravelCount !== "undefined" ? stretchGravelCount : 0) >= 6 },
                 { id: "statBoulders", done: (typeof stretchBoulderCount !== "undefined" ? stretchBoulderCount : 0) >= 2 },
                 { id: "statNursery", done: (typeof stretchNurseryCount !== "undefined" ? stretchNurseryCount : 0) >= 2 },
-                { id: "statTrees", done: (typeof stretchTreeCount !== "undefined" ? stretchTreeCount : 0) >= 2 },
-                { id: "statBushes", done: (typeof stretchBushCount !== "undefined" ? stretchBushCount : 0) >= 2 },
+                { id: "statTrees", done: (typeof stretchTreeCount !== "undefined" ? stretchTreeCount : 0) >= 3 },
+                { id: "statBushes", done: (typeof stretchBushCount !== "undefined" ? stretchBushCount : 0) >= 6 },
                 { id: "statLadders", done: !!(typeof gameWorld !== "undefined" && gameWorld && gameWorld.laddersFixed) }
             ];
             statChecks.forEach(({ id, done }) => {
@@ -6140,12 +6291,12 @@
         <div class="bg-stone-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-3.5 shadow-2xl flex flex-col gap-2 max-h-[85vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
                 <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                    <span>ℹ️</span> Info
+                    <span>📜</span> Regler
                 </h3>
                 <button type="button" onclick="closeRulesModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-1.5 py-0.5">✕</button>
             </div>
             <p class="text-[11px] text-stone-300 leading-relaxed">
-                Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en bra miljö för fisken, tänk även på smolten. Det finns även arter som inte passar så bra i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
+                Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte ska vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
             </p>
         </div>
     </div>
