@@ -2054,8 +2054,8 @@
                     return docSnap.data();
                 } else {
                     const defaultWorld = {
-                        population: 210,
-                        maxPop: 380,
+                        population: 140,
+                        maxPop: 240,
                         trees: 2,
                         bushes: 2,
                         damPoints: 0,
@@ -2199,8 +2199,8 @@
             equipment: { brand: "Hardy", spec: "9 fot #6 (Enhands)" },
             zones: createFreshZones(),
             shared: {
-                population: 210,
-                maxPop: 380,
+                population: 140,
+                maxPop: 240,
                 trees: 2,
                 bushes: 2,
                 damPoints: 0,
@@ -4002,20 +4002,34 @@
             ]);
         }
 
+        function forceCloseLoadingOverlay() {
+            isOverlayHidden = true;
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                overlay.style.opacity = '0';
+                overlay.style.pointerEvents = 'none';
+                overlay.classList.add('hidden');
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
-            const safetyTimer = setTimeout(() => hideLoadingOverlay(), 2500);
+            const safetyTimer = setTimeout(() => {
+                hideLoadingOverlay();
+                forceCloseLoadingOverlay();
+            }, 1800);
             try {
-                if (window.ensureAnonymousAuth) {
-                    await withTimeout(window.ensureAnonymousAuth(), 2500, null);
-                }
                 if (!lockedAnglerName) {
                     clearTimeout(safetyTimer);
                     hideLoadingOverlay();
-                    document.getElementById('nameModal').classList.remove('hidden');
-                    document.getElementById('nameModal').classList.add('flex');
+                    forceCloseLoadingOverlay();
+                    const nm = document.getElementById('nameModal');
+                    if (nm) {
+                        nm.classList.remove('hidden');
+                        nm.classList.add('flex');
+                    }
                 } else {
                     try {
-                        await withTimeout(initCloudSession(), 4000, null);
+                        await withTimeout(initCloudSession(), 3200, null);
                     } catch (e) {
                         console.error("Kritiskt fel vid uppstart:", e);
                     }
@@ -4025,6 +4039,7 @@
             } finally {
                 clearTimeout(safetyTimer);
                 hideLoadingOverlay();
+                forceCloseLoadingOverlay();
             }
         });
 
@@ -4164,11 +4179,15 @@
                 console.error("Fel vid molnsynk under initiering:", e);
             }
 
-            loadLocalMiniGameLocks();
-            computeDailyMiniGameOrder();
-            updateUI();
-            await selectZone('dickson', 'Dickson');
-            hideLoadingOverlay();
+            try {
+                loadLocalMiniGameLocks();
+                computeDailyMiniGameOrder();
+                updateUI();
+                await withTimeout(selectZone('dickson', 'Dickson'), 2500, null);
+            } finally {
+                hideLoadingOverlay();
+                forceCloseLoadingOverlay();
+            }
         }
 
         async function saveInitialAnglerName() {
@@ -4414,9 +4433,9 @@
 
         function getPopulationStatusDisplay(pop) {
             const val = Number(pop) || 0;
-            if (val < 120) return { label: "Kritisk", className: "text-rose-400 underline" };
-            if (val < 220) return { label: "På gång", className: "text-orange-400 underline" };
-            if (val < 320) return { label: "Skapligt", className: "text-yellow-400 underline" };
+            if (val < 85) return { label: "Kritisk", className: "text-rose-400 underline" };
+            if (val < 145) return { label: "På gång", className: "text-orange-400 underline" };
+            if (val < 200) return { label: "Skapligt", className: "text-yellow-400 underline" };
             return { label: "Välmående", className: "text-emerald-400 underline" };
         }
 
@@ -4446,9 +4465,6 @@
             document.getElementById('currentFlyName').innerText = `${activeFly.name} (${activeFly.size})`;
             document.getElementById('hudEqLabel').innerText = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
 
-            let titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
-            let prestigeSup = gameWorld.prestige > 0 ? `<sup>${gameWorld.prestige}</sup>` : "";
-            let xpSpanText = titleObj.isLegend ? `${gameWorld.seasonXp} XP` : `${gameWorld.seasonXp}/${titleObj.max} XP`;
             let titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
             let prestigeSup = gameWorld.prestige > 0 ? `<sup>${gameWorld.prestige}</sup>` : "";
             document.getElementById('currentAnglerLabel').innerHTML = `${lockedAnglerName || '-'} <span class="text-[10px] text-emerald-400 font-normal">(${titleObj.title}${prestigeSup})</span>`;
@@ -4605,8 +4621,10 @@
                         totalNurseries += (z.nurseries || []).length;
                     });
                     
-                    let breedBoost = Math.floor((totalGravels * 2.5) + (totalBoulders * 1.5) + (totalNurseries * 3) + (gameWorld.laddersFixed ? 8 : 0));
-                    s.population = Math.min(s.maxPop, s.population + breedBoost + 1);
+                    s.maxPop = Math.min(260, Math.max(180, s.maxPop || 240));
+                    const rawBoost = (totalGravels * 0.45) + (totalBoulders * 0.25) + (totalNurseries * 0.5) + (gameWorld.laddersFixed ? 1.5 : 0) + 0.5;
+                    const slowBreedGain = Math.min(3, Math.floor(rawBoost));
+                    s.population = Math.min(s.maxPop, s.population + slowBreedGain);
                     gameWorld.points += 50;
                     
                     let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
@@ -4790,7 +4808,7 @@
                 gameWorld.points -= cost;
                 const s = gameWorld.shared;
                 s.trees += 1;
-                s.maxPop += 12;
+                s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
                 addXp(15, "Kantträd", { showFloating: true });
                 checkBiotopeMilestones();
 
@@ -4815,7 +4833,7 @@
                 gameWorld.points -= cost;
                 const s = gameWorld.shared;
                 s.bushes += 1;
-                s.maxPop += 8;
+                s.maxPop = Math.min(260, (s.maxPop || 240) + 1);
                 addXp(15, "Buske", { showFloating: true });
                 checkBiotopeMilestones();
 
@@ -4859,8 +4877,8 @@
                     s.laddersFixed = true;
                     sharedWorldData.laddersFixed = true;
                     if (!alreadyFixed) {
-                        sharedWorldData.maxPop = (sharedWorldData.maxPop || s.maxPop || 380) + 150;
-                        sharedWorldData.population = Math.min(sharedWorldData.maxPop, (sharedWorldData.population || s.population || 210) + 30);
+                        sharedWorldData.maxPop = Math.min(260, (sharedWorldData.maxPop || s.maxPop || 240) + 20);
+                        sharedWorldData.population = Math.min(sharedWorldData.maxPop, (sharedWorldData.population || s.population || 140) + 5);
                         s.maxPop = sharedWorldData.maxPop;
                         s.population = sharedWorldData.population;
                     }
@@ -5380,17 +5398,17 @@
                 if(placementMode === 'gravel') {
                     zState.gravels = zState.gravels || [];
                     zState.gravels.push(newItem);
-                    s.maxPop += 15;
+                    s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
                     actionText = "Placerade Lekgrus";
                 } else if(placementMode === 'boulder') {
                     zState.boulders = zState.boulders || [];
                     zState.boulders.push(newItem);
-                    s.maxPop += 15;
+                    s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
                     actionText = "Placerade Ståndsten";
                 } else if(placementMode === 'nursery') {
                     zState.nurseries = zState.nurseries || [];
                     zState.nurseries.push(newItem);
-                    s.maxPop += 15;
+                    s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
                     actionText = "Skapade Uppväxtplats";
                 }
 
