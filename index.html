@@ -636,10 +636,7 @@
                         </div>
                     </div>
                     <div id="flowBonusBox" class="bg-stone-950/90 px-3 py-2 rounded-xl border border-cyan-500/25 flex items-center justify-between shadow-inner" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
-                        <div>
-                            <span class="text-stone-400 font-medium block leading-tight">🌊 Bonusflöde</span>
-                            <span class="text-[9px] text-stone-500">Från dagens omlöp</span>
-                        </div>
+                        <span class="text-stone-400 font-medium leading-tight">🌊 Bonusflöde</span>
                         <span id="flowBonusValue" class="font-extrabold text-cyan-300 text-xs bg-cyan-950/60 border border-cyan-500/30 px-2.5 py-1 rounded-lg">0 m³/s</span>
                     </div>
                 </div>
@@ -1186,11 +1183,20 @@
                 }
             }
 
-            if (olderSeasonIds.size === 0 && (!normPrev || normPrev === normCurr)) {
+            const worldRef = doc(db, "world_zones", "shared_savean");
+            const worldSnap = await getDoc(worldRef).catch(() => null);
+            const worldData = worldSnap && worldSnap.exists() ? (worldSnap.data() || {}) : {};
+            const worldSeason = normalizeSeasonKey(worldData.seasonId || "");
+            const needsWorldReset = (statePrev && statePrev !== normCurr) || olderSeasonIds.size > 0 || (worldSeason && worldSeason !== normCurr);
+
+            if (olderSeasonIds.size === 0 && (!normPrev || normPrev === normCurr) && !needsWorldReset) {
                 await setDoc(stateRef, {
                     lastSeasonId: normCurr,
                     updatedAt: new Date().toISOString()
                 }, { merge: true }).catch(() => {});
+                if (!worldSeason) {
+                    await setDoc(worldRef, { seasonId: normCurr }, { merge: true }).catch(() => {});
+                }
                 return false;
             }
 
@@ -1245,8 +1251,8 @@
             }
 
             // Återställ gemensam värld vid säsongsbyte så beståndet börjar lågt och byggs upp via progression
-            if (statePrev && statePrev !== normCurr) {
-                await setDoc(doc(db, "world_zones", "shared_savean"), {
+            if (needsWorldReset) {
+                await setDoc(worldRef, {
                     population: 55,
                     maxPop: 240,
                     trees: 2,
@@ -2339,7 +2345,7 @@
             { name: "Caddis", category: "Torrfluga", sizes: ["12#", "14#", "16#"] },
             { name: "Europa 12", category: "Torrfluga", sizes: ["12#", "14#", "16#"] },
             { name: "Haröra", category: "Nymf", sizes: ["12#", "14#", "16#"] },
-            { name: "Den Vanliga", category: "Laxfluga", sizes: ["4#", "6#", "8#", "10#", "12#"] }
+            { name: "Den Vanliga", category: "Allroundfluga", sizes: ["6#", "8#", "10#", "12#", "14#"] }
         ];
 
         let activeFly = { name: "Fireball", category: "Laxfluga", size: "6#" };
