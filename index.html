@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Säveån Open World v3</title>
+    <title>Säveån Open World v4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- === 1. ANIMATIONER & LAYOUT-STILAR === -->
     <style>
@@ -516,8 +516,12 @@
                     </div>
                 </div>
                 <button type="button" onclick="openRulesModal()" id="rulesMenuBtn" class="bg-stone-950 hover:bg-amber-950/50 border border-amber-500/40 rounded-lg px-2.5 py-1 text-xs text-amber-300 font-bold flex items-center gap-1.5 focus:outline-none focus:border-amber-400 transition whitespace-nowrap">
-                    <span>📜</span>
-                    <span>Regler</span>
+                    <span>ℹ️</span>
+                    <span>Info</span>
+                </button>
+                <button type="button" onclick="openHighscoreModal()" class="bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/60 rounded-lg px-2.5 py-1 text-xs text-amber-300 font-bold flex items-center gap-1.5 transition whitespace-nowrap">
+                    <span>🏆</span>
+                    <span>Highscore</span>
                 </button>
                 </div>
 
@@ -610,9 +614,9 @@
                 </div>
             </div>
 
-            <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <h3 class="text-[11px] font-bold text-stone-200 flex items-center gap-1.5">
+            <div class="bg-stone-900/95 p-3 rounded-2xl border border-stone-800/90 shadow-lg flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800/80 pb-2">
+                    <h3 class="text-xs font-bold text-stone-100 flex items-center gap-1.5">
                         <span>📊</span> Biotopstatus för aktuell sträcka
                     </h3>
                     <div class="river-bigfish-bar">
@@ -620,18 +624,23 @@
                         <span id="completedStretchesCounter" class="stretch-progress-pill">0/7 sträckor</span>
                     </div>
                 </div>
-                <div id="biotopRequirementChecklist" class="biotop-req-checklist mb-2"></div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[10px]">
-                    <div class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800">
-                        <span class="text-stone-400 block leading-tight">Vandringshinder</span>
-                        <span id="statLadders" class="font-bold text-stone-100">Ej åtgärdat</span>
+                <div id="biotopRequirementChecklist" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                    <div class="bg-stone-950/90 px-3 py-2 rounded-xl border border-amber-500/25 flex flex-col gap-1.5 shadow-inner">
+                        <div class="flex items-center justify-between">
+                            <span class="text-stone-400 font-medium flex items-center gap-1">🧱 Vandringshinder</span>
+                            <span id="statLadders" class="font-bold text-amber-300">Ej åtgärdat</span>
+                        </div>
+                        <div class="w-full bg-stone-900 h-1.5 rounded-full overflow-hidden border border-stone-800">
+                            <div id="hudDamProgressBar" class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
                     </div>
-                    <button type="button" onclick="openHighscoreModal()" class="bg-amber-600/20 hover:bg-amber-600/35 px-2 py-1.5 rounded-lg border border-amber-500 text-center flex items-center justify-center transition cursor-pointer group">
-                        <span class="text-amber-300 font-bold group-hover:text-amber-200">🏆 Highscore</span>
-                    </button>
-                    <div id="flowBonusBox" class="bg-stone-950 px-2 py-1.5 rounded-lg border border-stone-800" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
-                        <span class="text-stone-400 block leading-tight">Bonusflöde</span>
-                        <span id="flowBonusValue" class="font-bold text-cyan-300">0 m³/s</span>
+                    <div id="flowBonusBox" class="bg-stone-950/90 px-3 py-2 rounded-xl border border-cyan-500/25 flex items-center justify-between shadow-inner" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
+                        <div>
+                            <span class="text-stone-400 font-medium block leading-tight">🌊 Bonusflöde</span>
+                            <span class="text-[9px] text-stone-500">Från dagens omlöp</span>
+                        </div>
+                        <span id="flowBonusValue" class="font-extrabold text-cyan-300 text-xs bg-cyan-950/60 border border-cyan-500/30 px-2.5 py-1 rounded-lg">0 m³/s</span>
                     </div>
                 </div>
             </div>
@@ -1117,120 +1126,99 @@
 
             const normCurr = normalizeSeasonKey(currentSeasonId || getCurrentWeekKey());
             const stateRef = doc(db, "global", "season_state");
-            const stateSnap = await getDoc(stateRef);
-            const stateData = stateSnap.exists() ? (stateSnap.data() || {}) : {};
+            const stateSnap = await getDoc(stateRef).catch(() => null);
+            const stateData = stateSnap && stateSnap.exists() ? (stateSnap.data() || {}) : {};
             const statePrev = normalizeSeasonKey(stateData.lastSeasonId || "");
             const explicitPrev = normalizeSeasonKey(previousSeasonId || "");
-            const normPrev = explicitPrev || statePrev;
+            const expectedPrev = getPreviousSeasonWeeks(normCurr)[0] || "";
+            const normPrev = explicitPrev || statePrev || expectedPrev;
 
-            if (!normPrev) {
+            const allSnap = await getDocs(collection(db, "highscores")).catch(() => null);
+            const docsList = [];
+            if (allSnap) {
+                allSnap.forEach(d => docsList.push({ id: d.id, ...(d.data() || {}) }));
+            }
+
+            const olderSeasonIds = new Set();
+            docsList.forEach(c => {
+                const s = normalizeSeasonKey(c.seasonId || c.week);
+                if (s && s !== normCurr) olderSeasonIds.add(s);
+            });
+            if (normPrev && normPrev !== normCurr) {
+                const prevHofSnap = await getDoc(doc(db, "hall_of_fame", normPrev)).catch(() => null);
+                if (!prevHofSnap || !prevHofSnap.exists()) {
+                    olderSeasonIds.add(normPrev);
+                }
+            }
+
+            if (olderSeasonIds.size === 0 && (!normPrev || normPrev === normCurr)) {
                 await setDoc(stateRef, {
                     lastSeasonId: normCurr,
                     updatedAt: new Date().toISOString()
-                }, { merge: true });
+                }, { merge: true }).catch(() => {});
                 return false;
             }
 
-            if (normPrev === normCurr) {
-                if (!statePrev) {
-                    await setDoc(stateRef, {
-                        lastSeasonId: normCurr,
-                        updatedAt: new Date().toISOString()
-                    }, { merge: true });
+            for (const targetSeason of olderSeasonIds) {
+                const seasonCandidates = docsList.filter(c => normalizeSeasonKey(c.seasonId || c.week) === targetSeason);
+                const bestSalmon = seasonCandidates
+                    .filter(c => detectHofSpeciesCategory(c.species) === "salmon")
+                    .sort((a, b) => getFishMetric(b) - getFishMetric(a))[0] || null;
+
+                const bestTrout = seasonCandidates
+                    .filter(c => detectHofSpeciesCategory(c.species) === "trout")
+                    .sort((a, b) => getFishMetric(b) - getFishMetric(a))[0] || null;
+
+                if (bestSalmon && typeof updateAllTimeHallOfFameIfRecord === "function") {
+                    await updateAllTimeHallOfFameIfRecord({ ...bestSalmon, seasonId: targetSeason }, false).catch(() => {});
                 }
-                return false;
-            }
+                if (bestTrout && typeof updateAllTimeHallOfFameIfRecord === "function") {
+                    await updateAllTimeHallOfFameIfRecord({ ...bestTrout, seasonId: targetSeason }, false).catch(() => {});
+                }
 
-            const allSnap = await getDocs(collection(db, "highscores"));
-            const docsList = [];
-            allSnap.forEach(d => docsList.push({ id: d.id, ...(d.data() || {}) }));
+                const existingHof = await getDoc(doc(db, "hall_of_fame", targetSeason)).catch(() => null);
+                const existingData = existingHof && existingHof.exists() ? (existingHof.data() || {}) : {};
 
-            const prevEvenCandidates = docsList.filter(c => {
-                const normS = normalizeSeasonKey(c.seasonId || c.week);
-                return normS && normS !== normCurr && normS === normPrev;
-            });
-
-            const bestSalmon = prevEvenCandidates
-                .filter(c => detectHofSpeciesCategory(c.species) === "salmon")
-                .sort((a, b) => getFishMetric(b) - getFishMetric(a))[0] || null;
-
-            const bestTrout = prevEvenCandidates
-                .filter(c => detectHofSpeciesCategory(c.species) === "trout")
-                .sort((a, b) => getFishMetric(b) - getFishMetric(a))[0] || null;
-
-            if (bestSalmon) await updateAllTimeHallOfFameIfRecord({ ...bestSalmon, seasonId: normalizeSeasonKey(bestSalmon.seasonId || bestSalmon.week) }, false);
-            if (bestTrout) await updateAllTimeHallOfFameIfRecord({ ...bestTrout, seasonId: normalizeSeasonKey(bestTrout.seasonId || bestTrout.week) }, false);
-
-            if (normPrev && normPrev !== normCurr) {
-                await setDoc(doc(db, "hall_of_fame", normPrev), {
-                    seasonId: normPrev,
+                await setDoc(doc(db, "hall_of_fame", targetSeason), {
+                    seasonId: targetSeason,
                     archivedAt: new Date().toISOString(),
                     salmon: bestSalmon ? {
                         angler: bestSalmon.angler || "Okänd",
                         size: getFishMetric(bestSalmon),
                         zone: bestSalmon.zone || "",
                         fly: bestSalmon.fly || ""
-                    } : null,
+                    } : (existingData.salmon || null),
                     trout: bestTrout ? {
                         angler: bestTrout.angler || "Okänd",
                         size: getFishMetric(bestTrout),
                         zone: bestTrout.zone || "",
                         fly: bestTrout.fly || ""
-                    } : null
-                }, { merge: true });
+                    } : (existingData.trout || null)
+                }, { merge: true }).catch(() => {});
+            }
 
-                for (const item of docsList) {
-                    const normS = normalizeSeasonKey(item.seasonId || item.week);
-                    if (normS && normS !== normCurr) {
-                        await deleteDoc(doc(db, "highscores", item.id));
-                    }
+            for (const item of docsList) {
+                const normS = normalizeSeasonKey(item.seasonId || item.week);
+                if (normS && normS !== normCurr) {
+                    await deleteDoc(doc(db, "highscores", item.id)).catch(() => {});
                 }
-
-                const bioSnap = await getDocs(collection(db, "biotope_logs"));
-                for (const bDoc of bioSnap.docs) {
-                    const bSeason = normalizeSeasonKey(bDoc.data()?.seasonId || "");
-                    if (!bSeason || bSeason !== normCurr) {
-                        await deleteDoc(doc(db, "biotope_logs", bDoc.id));
-                    }
-                }
-
-                await setDoc(doc(db, "global", "stats"), {
-                    totalRestored: 0,
-                    seasonId: normCurr,
-                    updatedAt: new Date().toISOString()
-                }, { merge: true });
-
-                const freshWorld = {
-                    population: 210,
-                    maxPop: 380,
-                    trees: 2,
-                    bushes: 2,
-                    damPoints: 0,
-                    damTarget: 10000,
-                    laddersFixed: false,
-                    flowBonus: 0,
-                    flowBonusDate: getLocalDateString(),
-                    seasonId: normCurr,
-                    zones: {}
-                };
-                await setDoc(doc(db, "world_zones", "shared_savean"), freshWorld);
             }
 
             await setDoc(stateRef, {
                 lastSeasonId: normCurr,
-                archivedSeasonId: normPrev || stateSnap.data()?.archivedSeasonId || "",
+                archivedSeasonId: normPrev || expectedPrev || stateData.archivedSeasonId || "",
                 updatedAt: new Date().toISOString()
-            }, { merge: true });
+            }, { merge: true }).catch(() => {});
 
             invalidateHighscoreCache();
-            return true;
+            return olderSeasonIds.size > 0;
         };
 
         async function runAutoSeasonRolloverIfNeeded() {
             await ensureAnonymousAuth();
             const sInfo = getEvenWeekSeasonInfo(new Date());
-            const stateSnap = await getDoc(doc(db, "global", "season_state"));
-            const prevId = stateSnap.exists() ? normalizeSeasonKey(stateSnap.data()?.lastSeasonId || "") : "";
+            const stateSnap = await getDoc(doc(db, "global", "season_state")).catch(() => null);
+            const prevId = stateSnap && stateSnap.exists() ? normalizeSeasonKey(stateSnap.data()?.lastSeasonId || "") : "";
             return window.runEvenWeekMondayResetIfNeeded(prevId, sInfo.seasonId);
         }
         window.runAutoSeasonRolloverIfNeeded = runAutoSeasonRolloverIfNeeded;
@@ -1246,8 +1234,8 @@
             const cleanSpecies = baseSpecies.split(" ")[0] || "Okänd";
             const docId = encodeURIComponent(cleanAngler.toLowerCase());
             const pbRef = doc(db, "player_pbs", docId);
-            const snap = await getDoc(pbRef);
-            const existing = snap.exists() ? (snap.data() || {}) : {};
+            const snap = await getDoc(pbRef).catch(() => null);
+            const existing = snap && snap.exists() ? (snap.data() || {}) : {};
             const records = existing.records && typeof existing.records === "object" ? { ...existing.records } : {};
 
             const prevEntry = records[cleanSpecies];
@@ -1265,7 +1253,7 @@
                     angler: cleanAngler,
                     records,
                     updatedAt: new Date().toISOString()
-                }, { merge: true });
+                }, { merge: true }).catch(() => {});
             }
         }
 
@@ -1358,6 +1346,23 @@
                             });
                         }
                     }
+                });
+            }
+
+            const expectedPrevSeason = getPreviousSeasonWeeks(activeSeasonKey)[0];
+            if (expectedPrevSeason && !previousSeasons.some(s => normalizeSeasonKey(s.seasonId) === expectedPrevSeason)) {
+                const prevSalmon = candidatesByCategory.salmon
+                    .filter(c => normalizeSeasonKey(c.seasonId) === expectedPrevSeason)
+                    .sort((a, b) => b.size - a.size)[0] || null;
+                const prevTrout = candidatesByCategory.trout
+                    .filter(c => normalizeSeasonKey(c.seasonId) === expectedPrevSeason)
+                    .sort((a, b) => b.size - a.size)[0] || null;
+
+                previousSeasons.push({
+                    id: expectedPrevSeason,
+                    seasonId: expectedPrevSeason,
+                    salmon: prevSalmon ? { angler: prevSalmon.angler, size: prevSalmon.size, zone: prevSalmon.zone, fly: prevSalmon.fly } : null,
+                    trout: prevTrout ? { angler: prevTrout.angler, size: prevTrout.size, zone: prevTrout.zone, fly: prevTrout.fly } : null
                 });
             }
 
@@ -3413,20 +3418,20 @@
         }
 
         const SEASON_LEVELS = [
-            { level: 1,  title: "Strömentusiast",       min: 0,    max: 160,  bonus: "" },
-            { level: 2,  title: "Nackspanare",          min: 160,  max: 350,  bonus: "🎁 Bonus: +4% kastlängd längs strömkanten!" },
-            { level: 3,  title: "Vattenkännare",        min: 350,  max: 570,  bonus: "🎁 Bonus: +8% kastlängd & bättre känsla i strömmen!" },
-            { level: 4,  title: "Strömvadare",          min: 570,  max: 820,  bonus: "🎁 Bonus: +5% långsammare tafsstress vid drillning!" },
-            { level: 5,  title: "Flugbindarlärling",    min: 820,  max: 1100, bonus: "🎁 Bonus: 5% rabatt på biotopvård!" },
-            { level: 6,  title: "Knut- och tafsmästare",min: 1100, max: 1410, bonus: "🎁 Bonus: +10% långsammare tafsstress & +18% kastlängd!" },
-            { level: 7,  title: "Stenläggare",          min: 1410, max: 1750, bonus: "🎁 Bonus: 10% rabatt på alla biotopåtgärder!" },
-            { level: 8,  title: "Fiskevårdare",         min: 1750, max: 2120, bonus: "🎁 Bonus: 15% rabatt på biotopvård & +25% kastlängd!" },
-            { level: 9,  title: "Forsläsare",           min: 2120, max: 2520, bonus: "🎁 Bonus: +14% långsammare tafsstress i hård ström!" },
-            { level: 10, title: "Storlaxjägare",        min: 2520, max: 2950, bonus: "🎁 Bonus: +34% kastlängd & ökad huggchans!" },
-            { level: 11, title: "Å-veteran",            min: 2950, max: 3420, bonus: "🎁 Bonus: 18% rabatt på biotopvård & +38% kastlängd!" },
-            { level: 12, title: "Älvväktare",           min: 3420, max: 3920, bonus: "🎁 Bonus: +18% långsammare tafsstress & +42% kastlängd!" },
-            { level: 13, title: "Mästare",              min: 3920, max: 4500, bonus: "🎁 Mästarnivå: 20% rabatt på biotopvård & +46% kastlängd!" },
-            { level: 14, title: "Legendar",             min: 4500, max: 4500, bonus: "👑 Legendar: Maxad kastlängd (+50%), 22% rabatt & +20% tafskontroll!" }
+            { level: 1, title: "Strömentusiast", min: 0, max: 350, bonus: "" },
+            { level: 2, title: "Nackspanare", min: 350, max: 800, bonus: "🎁 Bonus: +4% kastlängd längs strömkanten!" },
+            { level: 3, title: "Vattenkännare", min: 800, max: 1350, bonus: "🎁 Bonus: +8% kastlängd & bättre känsla i strömmen!" },
+            { level: 4, title: "Strömvadare", min: 1350, max: 2000, bonus: "🎁 Bonus: +5% långsammare tafsstress vid drillning!" },
+            { level: 5, title: "Flugbindarlärling", min: 2000, max: 2750, bonus: "🎁 Bonus: 5% rabatt på biotopvård!" },
+            { level: 6, title: "Knut- och tafsmästare", min: 2750, max: 3600, bonus: "🎁 Bonus: +10% långsammare tafsstress & +18% kastlängd!" },
+            { level: 7, title: "Stenläggare", min: 3600, max: 4550, bonus: "🎁 Bonus: 10% rabatt på alla biotopåtgärder!" },
+            { level: 8, title: "Fiskevårdare", min: 4550, max: 5600, bonus: "🎁 Bonus: 15% rabatt på biotopvård & +25% kastlängd!" },
+            { level: 9, title: "Forsläsare", min: 5600, max: 6750, bonus: "🎁 Bonus: +14% långsammare tafsstress i hård ström!" },
+            { level: 10, title: "Storlaxjägare", min: 6750, max: 8000, bonus: "🎁 Bonus: +34% kastlängd & ökad huggchans!" },
+            { level: 11, title: "Å-veteran", min: 8000, max: 9350, bonus: "🎁 Bonus: 18% rabatt på biotopvård & +38% kastlängd!" },
+            { level: 12, title: "Älvväktare", min: 9350, max: 10800, bonus: "🎁 Bonus: +18% långsammare tafsstress & +42% kastlängd!" },
+            { level: 13, title: "Mästare", min: 10800, max: 12500, bonus: "🎁 Mästarnivå: 20% rabatt på biotopvård & +46% kastlängd!" },
+            { level: 14, title: "Legendar", min: 12500, max: 12500, bonus: "👑 Legendar: Maxad kastlängd (+50%), 22% rabatt & +20% tafskontroll!" }
         ];
 
         const XP_MILESTONES = [
@@ -4444,7 +4449,9 @@
             let titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
             let prestigeSup = gameWorld.prestige > 0 ? `<sup>${gameWorld.prestige}</sup>` : "";
             let xpSpanText = titleObj.isLegend ? `${gameWorld.seasonXp} XP` : `${gameWorld.seasonXp}/${titleObj.max} XP`;
-            document.getElementById('currentAnglerLabel').innerHTML = `${lockedAnglerName || '-'} <span class="text-[10px] text-emerald-400 font-normal">(Nivå ${titleObj.levelIndex}/14 ${titleObj.title}${prestigeSup} • ${xpSpanText} | Livstid: ${gameWorld.xp} XP)</span>`;
+            let titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
+            let prestigeSup = gameWorld.prestige > 0 ? `<sup>${gameWorld.prestige}</sup>` : "";
+            document.getElementById('currentAnglerLabel').innerHTML = `${lockedAnglerName || '-'} <span class="text-[10px] text-emerald-400 font-normal">(${titleObj.title}${prestigeSup})</span>`;
 
             let gCost = Math.round(150 * discount);
             let bCost = Math.round(400 * discount);
@@ -4500,15 +4507,26 @@
                 checklistEl.innerHTML = stretchReqs.map((req) => {
                     const isDone = req.target > 0 && req.current >= req.target;
                     const isPartial = !isDone && req.current > 0;
-                    const stateClass = isDone ? "is-done" : (isPartial ? "is-partial" : "is-empty");
-                    const boxIcon = isDone ? "☑" : "☐";
+                    const cardStyle = isDone
+                        ? "bg-emerald-950/40 border-emerald-500/45 text-emerald-300"
+                        : (isPartial ? "bg-amber-950/25 border-amber-500/35 text-amber-300" : "bg-stone-950/80 border-stone-800 text-stone-400");
+                    const checkCircle = isDone
+                        ? `<span class="w-4 h-4 rounded-full bg-emerald-500 text-stone-950 font-black text-[10px] flex items-center justify-center shrink-0">✓</span>`
+                        : `<span class="w-4 h-4 rounded-full border border-stone-600 bg-stone-900 shrink-0"></span>`;
                     return `
-                        <div class="biotop-req-item ${stateClass}">
-                            <span>${boxIcon}</span>
-                            <span>${req.current}/${req.target} ${req.label}</span>
+                        <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-[11px] font-semibold transition ${cardStyle}">
+                            ${checkCircle}
+                            <span class="truncate">${req.current}/${req.target} ${req.label}</span>
                         </div>
                     `;
                 }).join("");
+                const hudDamBar = document.getElementById("hudDamProgressBar");
+                if (hudDamBar) {
+                    const damVal = Number(gameWorld.damPoints || 0);
+                    const damTgt = Number(gameWorld.damTarget || 10000);
+                    const pct = Math.max(0, Math.min(100, Math.round((damVal / damTgt) * 100)));
+                    hudDamBar.style.width = `${pct}%`;
+                }
             }
 
             const allZoneKeys = Object.keys(gameWorld.zones || {});
