@@ -1187,7 +1187,7 @@
             const worldSnap = await getDoc(worldRef).catch(() => null);
             const worldData = worldSnap && worldSnap.exists() ? (worldSnap.data() || {}) : {};
             const worldSeason = normalizeSeasonKey(worldData.seasonId || "");
-            const needsWorldReset = (statePrev && statePrev !== normCurr) || olderSeasonIds.size > 0 || (worldSeason && worldSeason !== normCurr);
+            const needsWorldReset = Boolean((statePrev && statePrev !== normCurr) || (worldSeason && worldSeason !== normCurr));
 
             if (olderSeasonIds.size === 0 && (!normPrev || normPrev === normCurr) && !needsWorldReset) {
                 await setDoc(stateRef, {
@@ -2259,6 +2259,96 @@
                 ingvarssons: { playerPos: { x: null, y: null }, log: [], gravels: [], boulders: [], nurseries: [] }
             };
         }
+
+        // =========================================================================
+        // === POÄNG-, XP- & ARTSTORLEKSKONFIGURATION (JUSTERA VÄRDEN HÄR) =======
+        // =========================================================================
+        const GAME_BALANCE_CONFIG = {
+            // --- ARTER: STORLEKSINTERVALL (cm) & POÄNG / XP ---
+            // minCm / maxCm = storlek i cm
+            // baseXp = grund-XP vid fångst
+            // xpPerCm = extra XP per cm över minCm
+            // damPointsFactor = multiplikator till vandringshinder-poäng
+            species: {
+                lax: {
+                    label: "Lax",
+                    minCm: 55,
+                    maxCm: 115,
+                    baseXp: 60,
+                    xpPerCm: 1.5,
+                    damPointsFactor: 1.2
+                },
+                oring: {
+                    label: "Havsöring / Öring",
+                    minCm: 35,
+                    maxCm: 85,
+                    baseXp: 45,
+                    xpPerCm: 1.4,
+                    damPointsFactor: 1.0
+                },
+                abborre: {
+                    label: "Abborre",
+                    minCm: 18,
+                    maxCm: 48,
+                    baseXp: 20,
+                    xpPerCm: 0.8,
+                    damPointsFactor: 0.6
+                },
+                gadda: {
+                    label: "Gädda",
+                    minCm: 45,
+                    maxCm: 110,
+                    baseXp: 30,
+                    xpPerCm: 0.7,
+                    damPointsFactor: 0.7
+                },
+                id: {
+                    label: "Id",
+                    minCm: 25,
+                    maxCm: 55,
+                    baseXp: 25,
+                    xpPerCm: 0.9,
+                    damPointsFactor: 0.7
+                },
+                farna: {
+                    label: "Färna",
+                    minCm: 25,
+                    maxCm: 58,
+                    baseXp: 25,
+                    xpPerCm: 0.9,
+                    damPointsFactor: 0.7
+                }
+            },
+
+            // --- BIOTOPVÅRD: POÄNG / XP PER ÅTGÄRD ---
+            biotopeRewards: {
+                gravelXp: 15,         // Lekgrus
+                boulderXp: 15,        // Ståndplatssten
+                nurseryXp: 15,        // Uppväxtplats
+                treeXp: 20,           // Kantträd
+                bushXp: 15,           // Strandbuske
+                damContributionXp: 25 // Bidrag till vandringshinder / omlöp
+            },
+
+            // --- CATCH & RELEASE ---
+            catchAndRelease: {
+                xpMultiplier: 1.25,
+                damPointsBonus: 15
+            }
+        };
+
+        function getSpeciesBalanceConfig(speciesName) {
+            const key = (speciesName || "").toLowerCase();
+            if (key.includes("lax")) return GAME_BALANCE_CONFIG.species.lax;
+            if (key.includes("öring") || key.includes("oring")) return GAME_BALANCE_CONFIG.species.oring;
+            if (key.includes("abborre")) return GAME_BALANCE_CONFIG.species.abborre;
+            if (key.includes("gädda") || key.includes("gadda")) return GAME_BALANCE_CONFIG.species.gadda;
+            if (key.includes("färn") || key.includes("farn")) return GAME_BALANCE_CONFIG.species.farna;
+            return GAME_BALANCE_CONFIG.species.id;
+        }
+        // =========================================================================
+        // === SLUT PÅ POÄNG-, XP- & ARTSTORLEKSKONFIGURATION ===================
+        // =========================================================================
 
         let gameWorld = {
             points: 700,
@@ -4413,9 +4503,49 @@
 
                     let extremeFlood = Math.random() < 0.01;
                     if (extremeFlood) {
+                        const boulderProtectionRadius = 90; // Skyddsavstånd i pixlar runt en ståndplatssten
+                        const boulders = zState.boulders || [];
+                        const gravels = zState.gravels || [];
+
+                        // Spola bara bort lekgrus som saknar närliggande ståndplatssten
+                        const unprotectedIndices = [];
+                        gravels.forEach((g, idx) => {
+                            const hasNearbyBoulder = boulders.some(b =>
+                                Math.hypot((g.x || 0) - (b.x || 0), (g.y || 0) - (b.y || 0)) <= boulderProtectionRadius
+                            );
+                            if (!hasNearbyBoulder) {
+                                unprotectedIndices.push(idx);
+                            }
+                        });
+
                         let gravelsLost = 0;
-                        let bCount = (zState.boulders || []).length;
-                        let gCount = (zState.gravels || []).length;
+                        if (unprotectedIndices.length > 0) {
+                            const removeCount = Math.ceil(unprotectedIndices.length * 0.5);
+                            const toRemove = new Set(unprotectedIndices.slice(0, removeCount));
+                            zState.gravels = gravels.filter((_, idx) => !toRemove.has(idx));
+                            gravelsLost = toRemove.size;
+                        }
+
+                        gameWorld.shared.population = Math.max(30, gameWorld.shared.population - 200);
+                        let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                        sharedWorldData.population = gameWorld.shared.population;
+                        sharedWorldData.zones = sharedWorldData.zones || {};
+                        sharedWorldData.zones[key] = {
+                            gravels: zState.gravels || [],
+                            boulders: zState.boulders || [],
+                            nurseries: zState.nurseries || []
+                        };
+                        if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+
+                        if (gravelsLost > 0) {
+                            if (window.logBiotopeToFirebase) window.logBiotopeToFirebase("NATUREN", `⚠️ EXTREMT HÖGFLÖDE! ${gravelsLost} oskyddade lekgruspartier spolades bort.`, saveanZones[key].name);
+                            showCustomAlert(`⚠️ EXTREMT HÖGFLÖDE!\n\nEtt kraftigt oväder drog fram! ${gravelsLost} lekgruspartier utan ståndplatssten i närheten spolades bort av strömmen.`, "Naturkatastrof");
+                        } else if (gravels.length > 0) {
+                            if (window.logBiotopeToFirebase) window.logBiotopeToFirebase("NATUREN", `🌊 EXTREMT HÖGFLÖDE! Alla lekgruspartier låg skyddade vid ståndstenar.`, saveanZones[key].name);
+                        }
+                    }
+
+                    let gCount = (zState.gravels || []).length;
                         
                         if (bCount < gCount && gCount > 0) {
                             let lost = Math.ceil((gCount - bCount) * 0.5);
@@ -5488,7 +5618,12 @@
 
                 gameWorld.points -= placementCost;
                 const placeLabel = placementMode === 'gravel' ? "Lekgrus" : (placementMode === 'boulder' ? "Ståndsten" : "Uppväxtplats");
-                addXp(15, placeLabel, { showFloating: true, x: clickX, y: clickY });
+                const placeXp = placementMode === 'gravel'
+                    ? GAME_BALANCE_CONFIG.biotopeRewards.gravelXp
+                    : (placementMode === 'boulder'
+                        ? GAME_BALANCE_CONFIG.biotopeRewards.boulderXp
+                        : GAME_BALANCE_CONFIG.biotopeRewards.nurseryXp);
+                addXp(placeXp, placeLabel, { showFloating: true, x: clickX, y: clickY });
 
                 let newItem = { x: clickX, y: clickY, author: lockedAnglerName, timestamp: Date.now() };
                 let actionText = "";
