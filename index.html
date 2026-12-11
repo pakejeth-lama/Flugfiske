@@ -4546,24 +4546,6 @@
                     }
 
                     let gCount = (zState.gravels || []).length;
-                        
-                        if (bCount < gCount && gCount > 0) {
-                            let lost = Math.ceil((gCount - bCount) * 0.5);
-                            zState.gravels.splice(0, lost);
-                            gravelsLost = lost;
-                        }
-
-                        gameWorld.shared.population = Math.max(30, gameWorld.shared.population - 200);
-                        let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                        sharedWorldData.population = gameWorld.shared.population;
-                        sharedWorldData.zones = gameWorld.zones;
-                        if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-
-                        if (window.logBiotopeToFirebase) window.logBiotopeToFirebase("NATUREN", `⚠️ EXTREMT HÖGFLÖDE! ${gravelsLost} oskyddade lekgruspartier spolades bort.`, saveanZones[key].name);
-                        showCustomAlert(`⚠️ EXTREMT HÖGFLÖDE!\n\nEtt kraftigt oväder drog fram! Oskyddat lekgrus saknade tillräckligt med ståndstenar som brytare och ${gravelsLost} partier spolades bort av strömmen.`, "Naturkatastrof");
-                    }
-
-                    let gCount = (zState.gravels || []).length;
                     let bCount = (zState.boulders || []).length;
                     let synergyMultiplier = gCount === 0 ? 0.2 : Math.min(1.0, bCount / Math.max(1, gCount));
                     let effectiveGravelBenefit = gCount * (0.3 + (0.7 * synergyMultiplier)) * 0.8;
