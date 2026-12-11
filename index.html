@@ -835,7 +835,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, limit, doc, getDoc, setDoc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, limit, doc, getDoc, setDoc, updateDoc, deleteDoc, increment, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // --- 8A. FIREBASE-INIT & ANONYM INLOGGNING ---
         const firebaseConfig = {
@@ -1188,6 +1188,15 @@
             const worldData = worldSnap && worldSnap.exists() ? (worldSnap.data() || {}) : {};
             const worldSeason = normalizeSeasonKey(worldData.seasonId || "");
             const needsWorldReset = Boolean((statePrev && statePrev !== normCurr) || (worldSeason && worldSeason !== normCurr));
+            if (needsWorldReset && worldSnap && worldSnap.exists() && worldSeason) {
+                const archiveRef = doc(db, "world_zones", `archive_${worldSeason}`);
+                await setDoc(archiveRef, {
+                    ...worldData,
+                    archivedSeasonId: worldSeason,
+                    archivedAt: new Date().toISOString(),
+                    nextSeasonId: normCurr
+                }, { merge: true }).catch(() => {});
+            }
 
             if (olderSeasonIds.size === 0 && (!normPrev || normPrev === normCurr) && !needsWorldReset) {
                 await setDoc(stateRef, {
@@ -2171,6 +2180,40 @@
                 }, { merge: true });
             } catch (e) {
                 console.error("Fel vid sparande av gemensam värld:", e);
+            }
+        };
+
+        window.updateSharedWorldTx = async function(mutatorFn) {
+            try {
+                await ensureAnonymousAuth();
+                const docRef = doc(db, "world_zones", "shared_savean");
+                return await runTransaction(db, async (tx) => {
+                    const snap = await tx.get(docRef);
+                    const base = snap.exists() ? snap.data() : {
+                        population: 55,
+                        maxPop: 240,
+                        trees: 2,
+                        bushes: 2,
+                        damPoints: 0,
+                        damTarget: 10000,
+                        laddersFixed: false,
+                        flowBonus: 0,
+                        flowBonusDate: getLocalDateString(),
+                        seasonId: normalizeSeasonKey(getCurrentWeekKey()),
+                        zones: {}
+                    };
+                    const cloned = typeof structuredClone === "function"
+                        ? structuredClone(base)
+                        : JSON.parse(JSON.stringify(base));
+                    const updated = typeof mutatorFn === "function" ? (mutatorFn(cloned) || cloned) : cloned;
+                    updated.seasonId = normalizeSeasonKey(updated.seasonId || getCurrentWeekKey());
+                    updated.zones = updated.zones || {};
+                    tx.set(docRef, updated, { merge: true });
+                    return updated;
+                });
+            } catch (e) {
+                console.error("Fel vid transaktionsuppdatering av gemensam värld:", e);
+                return null;
             }
         };
 
@@ -3602,20 +3645,26 @@
         ];
 
         const XP_MILESTONES = [
-            { id: "ms_first_cast",     label: "Första kastet i ån",          xp: 15 },
-            { id: "ms_first_biotope",  label: "Första biotopåtgärden",        xp: 20 },
-            { id: "ms_5_biotopes",     label: "5 biotopåtgärder utförda",     xp: 35 },
-            { id: "ms_15_biotopes",    label: "15 biotopåtgärder utförda",    xp: 55 },
-            { id: "ms_stretch_done",   label: "En hel sträcka återställd",    xp: 45 },
-            { id: "ms_dam_helper",     label: "Bidrog till vandringshindret", xp: 25 },
-            { id: "ms_dam_opened",     label: "Vandringshindret rivet!",      xp: 75 },
-            { id: "ms_all_minigames",  label: "Alla 3 minispel på en dag",    xp: 35 },
-            { id: "ms_salmon_80",      label: "Lax över 80 cm landad",        xp: 30 },
-            { id: "ms_salmon_100",     label: "Drömlax över 100 cm!",         xp: 60 },
-            { id: "ms_trout_60",       label: "Storöring över 60 cm!",        xp: 40 },
-            { id: "ms_lifetime_1000",  label: "1 000 livstids-XP uppnått",    xp: 30 },
-            { id: "ms_lifetime_5000",  label: "5 000 livstids-XP uppnått",    xp: 50 },
-            { id: "ms_lifetime_10000", label: "10 000 livstids-XP uppnått",   xp: 75 }
+            { id: "ms_first_cast",      label: "Första kastet i ån",                xp: 15, points: 0 },
+            { id: "ms_first_biotope",   label: "Första biotopåtgärden",              xp: 20, points: 75 },
+            { id: "ms_5_biotopes",      label: "5 biotopåtgärder utförda",           xp: 35, points: 125 },
+            { id: "ms_15_biotopes",     label: "15 biotopåtgärder utförda",          xp: 55, points: 225 },
+            { id: "ms_gravel_master",   label: "Lekgrusläggare (5 bäddar)",          xp: 25, points: 120 },
+            { id: "ms_boulder_master",  label: "Ståndstensbyggare (4 stenar)",       xp: 30, points: 150 },
+            { id: "ms_nursery_builder", label: "Yngelvårdare (4 uppväxtplatser)",    xp: 30, points: 140 },
+            { id: "ms_riparian_crew",   label: "Strandnära grönska (6 träd+buskar)", xp: 35, points: 160 },
+            { id: "ms_multi_stretch",   label: "Flersträcksvårdare (3 sträckor)",    xp: 45, points: 200 },
+            { id: "ms_stretch_done",    label: "En hel sträcka återställd",          xp: 45, points: 250 },
+            { id: "ms_dam_helper",      label: "Bidrog till vandringshindret",       xp: 25, points: 100 },
+            { id: "ms_dam_champion",    label: "Fiskvägspionjär (2 500 p i hinder)", xp: 40, points: 180 },
+            { id: "ms_dam_opened",      label: "Vandringshindret rivet!",            xp: 75, points: 350 },
+            { id: "ms_all_minigames",   label: "Alla 3 minispel på en dag",          xp: 35, points: 0 },
+            { id: "ms_salmon_80",       label: "Lax över 80 cm landad",              xp: 30, points: 0 },
+            { id: "ms_salmon_100",      label: "Drömlax över 100 cm!",               xp: 60, points: 0 },
+            { id: "ms_trout_60",        label: "Storöring över 60 cm!",              xp: 40, points: 0 },
+            { id: "ms_lifetime_1000",   label: "1 000 livstids-XP uppnått",          xp: 30, points: 0 },
+            { id: "ms_lifetime_5000",   label: "5 000 livstids-XP uppnått",          xp: 50, points: 0 },
+            { id: "ms_lifetime_10000",  label: "10 000 livstids-XP uppnått",         xp: 75, points: 0 }
         ];
 
         let floatingXpTexts = [];
@@ -3695,7 +3744,11 @@
             const ms = XP_MILESTONES.find(m => m.id === milestoneId);
             if (!ms) return false;
             gameWorld.unlockedMilestones[milestoneId] = true;
-            addXp(ms.xp, `Milstolpe: ${ms.label}`, { showFloating: true, x: customX, y: customY, skipMilestoneCheck: true });
+            if (ms.points && ms.points > 0) {
+                gameWorld.points = (gameWorld.points || 0) + ms.points;
+            }
+            const labelText = ms.points && ms.points > 0 ? `${ms.label} (+${ms.points} p)` : ms.label;
+            addXp(ms.xp, `Milstolpe: ${labelText}`, { showFloating: true, x: customX, y: customY, skipMilestoneCheck: true });
             return true;
         }
 
@@ -4916,29 +4969,39 @@
 
         async function saveCurrentZoneBiotopeToCloud(extraUpdates = null) {
             syncDamStateConsistency();
-            let sharedWorldData = await window.loadSharedWorld() || {
-                population: gameWorld.shared.population,
-                maxPop: gameWorld.shared.maxPop,
-                trees: gameWorld.shared.trees,
-                bushes: gameWorld.shared.bushes,
-                damPoints: gameWorld.shared.damPoints || 0,
-                damTarget: gameWorld.shared.damTarget || 10000,
-                laddersFixed: gameWorld.laddersFixed || false,
-                flowBonus: gameWorld.shared.flowBonus || 0,
-                flowBonusDate: gameWorld.shared.flowBonusDate || getLocalDateString(),
-                seasonId: getCurrentWeekKey(),
-                zones: {}
+            const zoneKey = currentZoneKey;
+            const localZone = gameWorld.zones[zoneKey] || { gravels: [], boulders: [], nurseries: [] };
+            const zoneSnapshot = {
+                gravels: Array.isArray(localZone.gravels) ? [...localZone.gravels] : [],
+                boulders: Array.isArray(localZone.boulders) ? [...localZone.boulders] : [],
+                nurseries: Array.isArray(localZone.nurseries) ? [...localZone.nurseries] : []
             };
+            const damPts = gameWorld.shared.damPoints || 0;
+            const damTgt = gameWorld.shared.damTarget || 10000;
+            const laddersFix = Boolean(gameWorld.laddersFixed || gameWorld.shared.laddersFixed);
+            const maxPopVal = gameWorld.shared.maxPop || 240;
+
+            if (window.updateSharedWorldTx) {
+                const updated = await window.updateSharedWorldTx((cur) => {
+                    cur.seasonId = normalizeSeasonKey(getCurrentWeekKey());
+                    cur.zones = cur.zones || {};
+                    cur.zones[zoneKey] = zoneSnapshot;
+                    cur.damPoints = Math.max(Number(cur.damPoints || 0), Number(damPts || 0));
+                    cur.damTarget = Number(cur.damTarget || damTgt || 10000);
+                    cur.laddersFixed = Boolean(cur.laddersFixed || laddersFix || cur.damPoints >= cur.damTarget);
+                    cur.maxPop = Math.max(Number(cur.maxPop || 240), Number(maxPopVal || 240));
+                    if (extraUpdates && typeof extraUpdates === "object") {
+                        Object.assign(cur, extraUpdates);
+                    }
+                    return cur;
+                });
+                if (updated) return updated;
+            }
+
+            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
             sharedWorldData.seasonId = getCurrentWeekKey();
             sharedWorldData.zones = sharedWorldData.zones || {};
-            sharedWorldData.damPoints = gameWorld.shared.damPoints || 0;
-            sharedWorldData.damTarget = gameWorld.shared.damTarget || 10000;
-            sharedWorldData.laddersFixed = gameWorld.laddersFixed || false;
-            sharedWorldData.zones[currentZoneKey] = {
-                gravels: gameWorld.zones[currentZoneKey].gravels || [],
-                boulders: gameWorld.zones[currentZoneKey].boulders || [],
-                nurseries: gameWorld.zones[currentZoneKey].nurseries || []
-            };
+            sharedWorldData.zones[zoneKey] = zoneSnapshot;
             if (extraUpdates && typeof extraUpdates === "object") {
                 Object.assign(sharedWorldData, extraUpdates);
             }
@@ -4995,20 +5058,41 @@
         function checkBiotopeMilestones(x = null, y = null) {
             checkAndAwardMilestone("ms_first_biotope", x, y);
             const s = gameWorld.shared;
-            let totalActions = Math.max(0, (s.trees || 2) - 2) + Math.max(0, (s.bushes || 2) - 2);
+            const plantedTrees = Math.max(0, (s.trees || 2) - 2);
+            const plantedBushes = Math.max(0, (s.bushes || 2) - 2);
+            let totalActions = plantedTrees + plantedBushes;
+            let totalGravels = 0;
+            let totalBoulders = 0;
+            let totalNurseries = 0;
+            let activeStretchesWithBiotope = 0;
             let anyStretchComplete = false;
+
             Object.values(gameWorld.zones || {}).forEach(zd => {
                 const g = (zd.gravels || []).length;
                 const b = (zd.boulders || []).length;
                 const n = (zd.nurseries || []).length;
-                totalActions += g + b + n;
+                totalGravels += g;
+                totalBoulders += b;
+                totalNurseries += n;
+                const zoneCount = g + b + n;
+                totalActions += zoneCount;
+                if (zoneCount > 0) activeStretchesWithBiotope += 1;
                 if (g >= 6 && b >= 2 && n >= 2 && (s.trees || 0) >= 3 && (s.bushes || 0) >= 6) {
                     anyStretchComplete = true;
                 }
             });
+
             if (totalActions >= 5) checkAndAwardMilestone("ms_5_biotopes", x, y);
             if (totalActions >= 15) checkAndAwardMilestone("ms_15_biotopes", x, y);
+            if (totalGravels >= 5) checkAndAwardMilestone("ms_gravel_master", x, y);
+            if (totalBoulders >= 4) checkAndAwardMilestone("ms_boulder_master", x, y);
+            if (totalNurseries >= 4) checkAndAwardMilestone("ms_nursery_builder", x, y);
+            if ((s.trees || 0) >= 6 && (s.bushes || 0) >= 6) checkAndAwardMilestone("ms_riparian_crew", x, y);
+            if (activeStretchesWithBiotope >= 3) checkAndAwardMilestone("ms_multi_stretch", x, y);
             if (anyStretchComplete) checkAndAwardMilestone("ms_stretch_done", x, y);
+            if ((s.damPoints || 0) >= 2500 || s.laddersFixed || gameWorld.laddersFixed) {
+                checkAndAwardMilestone("ms_dam_champion", x, y);
+            }
         }
 
         async function doTreePlanting(cost) {
@@ -5023,10 +5107,22 @@
                 addXp(15, "Kantträd", { showFloating: true });
                 checkBiotopeMilestones();
 
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.trees = s.trees;
-                sharedWorldData.maxPop = s.maxPop;
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                if (window.updateSharedWorldTx) {
+                    const updated = await window.updateSharedWorldTx((cur) => {
+                        cur.trees = Number(cur.trees || 2) + 1;
+                        cur.maxPop = Math.min(260, Math.max(Number(cur.maxPop || 240), Number(s.maxPop || 240)));
+                        return cur;
+                    });
+                    if (updated) {
+                        s.trees = updated.trees;
+                        s.maxPop = updated.maxPop;
+                    }
+                } else {
+                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                    sharedWorldData.trees = s.trees;
+                    sharedWorldData.maxPop = s.maxPop;
+                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                }
 
                 if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, "Planterade Kantträd", saveanZones[currentZoneKey].name);
                 updateUI();
@@ -5048,10 +5144,22 @@
                 addXp(15, "Buske", { showFloating: true });
                 checkBiotopeMilestones();
 
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.bushes = s.bushes;
-                sharedWorldData.maxPop = s.maxPop;
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                if (window.updateSharedWorldTx) {
+                    const updated = await window.updateSharedWorldTx((cur) => {
+                        cur.bushes = Number(cur.bushes || 2) + 1;
+                        cur.maxPop = Math.min(260, Math.max(Number(cur.maxPop || 240), Number(s.maxPop || 240)));
+                        return cur;
+                    });
+                    if (updated) {
+                        s.bushes = updated.bushes;
+                        s.maxPop = updated.maxPop;
+                    }
+                } else {
+                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                    sharedWorldData.bushes = s.bushes;
+                    sharedWorldData.maxPop = s.maxPop;
+                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                }
 
                 if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, "Planterade Buske", saveanZones[currentZoneKey].name);
                 updateUI();
@@ -5072,33 +5180,79 @@
             try {
                 gameWorld.points -= contribution;
                 const s = gameWorld.shared;
-                s.damPoints = (s.damPoints || 0) + contribution;
+                let resultingPoints = (s.damPoints || 0) + contribution;
+                let resultingTarget = s.damTarget || 10000;
+                let newlyOpened = false;
+
+                if (window.updateSharedWorldTx) {
+                    const updated = await window.updateSharedWorldTx((cur) => {
+                        const prevPts = Number(cur.damPoints || 0);
+                        const tgt = Number(cur.damTarget || resultingTarget || 10000);
+                        const wasFixed = Boolean(cur.laddersFixed || prevPts >= tgt);
+                        const nextPts = prevPts + contribution;
+                        cur.damPoints = nextPts;
+                        cur.damTarget = tgt;
+                        if (nextPts >= tgt) {
+                            cur.laddersFixed = true;
+                            if (!wasFixed) {
+                                cur.maxPop = Math.min(260, Number(cur.maxPop || 240) + 20);
+                                cur.population = Math.min(cur.maxPop, Number(cur.population || 140) + 5);
+                                newlyOpened = true;
+                            }
+                        }
+                        return cur;
+                    });
+                    if (updated) {
+                        resultingPoints = updated.damPoints;
+                        resultingTarget = updated.damTarget || 10000;
+                        s.damPoints = updated.damPoints;
+                        s.damTarget = resultingTarget;
+                        s.maxPop = updated.maxPop;
+                        s.population = updated.population;
+                        if (updated.laddersFixed) {
+                            gameWorld.laddersFixed = true;
+                            s.laddersFixed = true;
+                        }
+                    }
+                } else {
+                    s.damPoints = resultingPoints;
+                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                    sharedWorldData.damPoints = s.damPoints;
+                    if (s.damPoints >= s.damTarget) {
+                        const alreadyFixed = Boolean(gameWorld.laddersFixed || sharedWorldData.laddersFixed);
+                        gameWorld.laddersFixed = true;
+                        s.laddersFixed = true;
+                        sharedWorldData.laddersFixed = true;
+                        if (!alreadyFixed) {
+                            sharedWorldData.maxPop = Math.min(260, (sharedWorldData.maxPop || s.maxPop || 240) + 20);
+                            sharedWorldData.population = Math.min(sharedWorldData.maxPop, (sharedWorldData.population || s.population || 140) + 5);
+                            s.maxPop = sharedWorldData.maxPop;
+                            s.population = sharedWorldData.population;
+                            newlyOpened = true;
+                        }
+                    }
+                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                }
+
                 addXp(25, "Vandringshinder", { showFloating: true });
                 checkAndAwardMilestone("ms_dam_helper");
-                if (s.damPoints >= s.damTarget) {
+                if (resultingPoints >= 2500 || gameWorld.laddersFixed) {
+                    checkAndAwardMilestone("ms_dam_champion");
+                }
+                if (resultingPoints >= resultingTarget) {
                     checkAndAwardMilestone("ms_dam_opened");
                 }
 
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.damPoints = s.damPoints;
-
-                if(s.damPoints >= s.damTarget) {
-                    const alreadyFixed = Boolean(gameWorld.laddersFixed || sharedWorldData.laddersFixed);
-                    gameWorld.laddersFixed = true;
-                    s.laddersFixed = true;
-                    sharedWorldData.laddersFixed = true;
-                    if (!alreadyFixed) {
-                        sharedWorldData.maxPop = Math.min(260, (sharedWorldData.maxPop || s.maxPop || 240) + 20);
-                        sharedWorldData.population = Math.min(sharedWorldData.maxPop, (sharedWorldData.population || s.population || 140) + 5);
-                        s.maxPop = sharedWorldData.maxPop;
-                        s.population = sharedWorldData.population;
+                if (resultingPoints >= resultingTarget) {
+                    if (newlyOpened) {
+                        showCustomAlert("🎉 Målet nått! Vandringshindret är nu helt åtgärdat i hela ån!", "Stort Genombrott");
+                    } else {
+                        showCustomAlert("Vandringshindret är redan helt åtgärdat i hela ån!", "Klart");
                     }
-                    showCustomAlert("🎉 Målet nått! Vandringshindret är nu helt åtgärdat i hela ån!", "Stort Genombrott");
                 } else {
-                    showCustomAlert(`Tack för ditt bidrag på ${contribution} p! Mål: ${s.damPoints} / ${s.damTarget} p.`, "Fiskevård");
+                    showCustomAlert(`Tack för ditt bidrag på ${contribution} p! Mål: ${resultingPoints} / ${resultingTarget} p.`, "Fiskevård");
                 }
 
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
                 if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Bidrog med ${contribution}p till vandringshinder`, saveanZones[currentZoneKey].name);
                 updateUI();
             } finally {
