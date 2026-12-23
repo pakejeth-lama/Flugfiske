@@ -1130,8 +1130,9 @@
             const expectedPrev = getPreviousSeasonWeeks(normCurr)[0] || "";
             const normPrev = explicitPrev || statePrev || expectedPrev;
 
-            const [allSnap, pbSnap, hofAllSnap] = await Promise.all([
+            const [allSnap, archiveSnap, pbSnap, hofAllSnap] = await Promise.all([
                 getDocs(collection(db, "highscores")).catch(() => null),
+                getDocs(collection(db, "highscores_archive")).catch(() => null),
                 getDocs(collection(db, "player_pbs")).catch(() => null),
                 getDocs(collection(db, "hall_of_fame")).catch(() => null)
             ]);
@@ -1139,6 +1140,10 @@
             const docsList = [];
             if (allSnap) {
                 allSnap.forEach(d => docsList.push({ id: d.id, ...(d.data() || {}) }));
+            }
+            const archiveDocsList = [];
+            if (archiveSnap) {
+                archiveSnap.forEach(d => archiveDocsList.push({ id: d.id, ...(d.data() || {}) }));
             }
 
             const pbList = [];
@@ -1209,10 +1214,12 @@
                 return false;
             }
 
+            const archivedSeasonsOk = new Set();
             for (const targetSeason of olderSeasonIds) {
                 const hsCandidates = docsList.filter(c => normalizeSeasonKey(c.seasonId || c.week) === targetSeason);
+                const arcCandidates = archiveDocsList.filter(c => normalizeSeasonKey(c.seasonId || c.week) === targetSeason);
                 const pbCandidates = pbList.filter(c => normalizeSeasonKey(c.seasonId || c.week) === targetSeason);
-                const seasonCandidates = [...hsCandidates, ...pbCandidates];
+                const seasonCandidates = [...hsCandidates, ...arcCandidates, ...pbCandidates];
 
                 const bestSalmon = seasonCandidates
                     .filter(c => detectHofSpeciesCategory(c.species) === "salmon")
@@ -1244,18 +1251,36 @@
                     fly: bestTrout.fly || ""
                 } : (existingData.trout || null);
 
-                await setDoc(doc(db, "hall_of_fame", targetSeason), {
-                    seasonId: targetSeason,
-                    archivedAt: new Date().toISOString(),
-                    salmon: resolvedSalmon,
-                    trout: resolvedTrout
-                }, { merge: true }).catch(() => {});
+                let hofSaved = false;
+                try {
+                    await setDoc(doc(db, "hall_of_fame", targetSeason), {
+                        seasonId: targetSeason,
+                        archivedAt: new Date().toISOString(),
+                        salmon: resolvedSalmon,
+                        trout: resolvedTrout
+                    }, { merge: true });
+                    hofSaved = true;
+                } catch (e) {
+                    console.warn("Kunde inte spara Hall of Fame för", targetSeason, e);
+                }
+                if (hofSaved) {
+                    archivedSeasonsOk.add(targetSeason);
+                }
             }
 
             for (const item of docsList) {
                 const normS = normalizeSeasonKey(item.seasonId || item.week);
-                if (normS && normS !== normCurr) {
-                    await deleteDoc(doc(db, "highscores", item.id)).catch(() => {});
+                if (normS && normS !== normCurr && archivedSeasonsOk.has(normS)) {
+                    try {
+                        await setDoc(doc(db, "highscores_archive", item.id), {
+                            ...item,
+                            archivedSeasonId: normS,
+                            archivedAt: new Date().toISOString()
+                        }, { merge: true });
+                        await deleteDoc(doc(db, "highscores", item.id));
+                    } catch (e) {
+                        console.warn("Kunde inte arkivera/radera highscore-post", item.id, e);
+                    }
                 }
             }
 
@@ -1332,8 +1357,9 @@
         async function scanAllSourcesForHofRecords() {
             await ensureAnonymousAuth();
 
-            const [hsSnap, pbSnap, hofSnap] = await Promise.all([
+            const [hsSnap, archiveSnap, pbSnap, hofSnap] = await Promise.all([
                 getDocs(collection(db, "highscores")).catch(() => null),
+                getDocs(collection(db, "highscores_archive")).catch(() => null),
                 getDocs(collection(db, "player_pbs")).catch(() => null),
                 getDocs(collection(db, "hall_of_fame")).catch(() => null)
             ]);
@@ -1364,6 +1390,13 @@
                     const data = d.data() || {};
                     const cat = detectHofSpeciesCategory(data.species);
                     if (cat) addCandidate(cat, 1, data, 1);
+                });
+            }
+            if (archiveSnap) {
+                archiveSnap.forEach(d => {
+                    const data = d.data() || {};
+                    const cat = detectHofSpeciesCategory(data.species);
+                    if (cat) addCandidate(cat, 1, { ...data, seasonId: data.archivedSeasonId || data.seasonId || data.week }, 1);
                 });
             }
 
