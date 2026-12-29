@@ -307,6 +307,30 @@
             border: 2px solid var(--sfs-blue) !important;
             box-shadow: 0 0 24px rgba(63, 126, 173, 0.25) !important;
         }
+    
+        /* === GLOBAL MODAL VIEWPORT CENTERING & COMPACT FIT === */
+        [id$="Modal"] {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 90;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0.5rem !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+        [id$="Modal"]:not(.hidden) {
+            display: flex !important;
+        }
+        [id$="Modal"] > div {
+            max-height: 90dvh !important;
+            margin: auto !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+        #customAlertModal { z-index: 120 !important; }
+        #levelUpBannerModal { z-index: 115 !important; }
+        #playerProfileModal { z-index: 105 !important; }
     </style>
 
 <style id="v5-season-themes">
@@ -371,8 +395,8 @@
         </div>
     </div>
 
-    <div id="playerProfileModal" onclick="if (event.target === this) closePlayerProfileModal();" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[95] p-3 overflow-y-auto overscroll-contain">
-        <div id="playerProfileCard" class="bg-stone-900 border border-amber-500/50 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-2.5 max-h-[85vh] my-auto">
+    <div id="playerProfileModal" onclick="if (event.target === this) closePlayerProfileModal();" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[95] p-2 overflow-y-auto overscroll-contain">
+        <div id="playerProfileCard" class="bg-stone-900 border border-amber-500/50 rounded-2xl max-w-sm w-full p-3 shadow-2xl flex flex-col gap-2 max-h-[82dvh] my-auto overflow-hidden">
             <div class="flex justify-between items-center border-b border-stone-800 pb-2 shrink-0">
                 <h3 id="profilePlayerName" class="text-sm font-bold text-amber-400 flex items-center gap-1.5 truncate pr-2">
                     <span>👤</span> Spelarprofil
@@ -382,7 +406,7 @@
             <div class="flex flex-col gap-2 text-xs overflow-y-auto overscroll-contain pr-0.5 flex-1 min-h-0" style="-webkit-overflow-scrolling: touch;">
                 <div id="profileXpSummary" class="bg-stone-950 p-2.5 rounded-xl border border-stone-800 text-[11px] text-emerald-400 shrink-0"></div>
                 <span class="font-bold text-emerald-400 text-[11px] shrink-0">🏆 Personliga Rekord (PB):</span>
-                <div id="profilePbList" class="bg-stone-950 p-2.5 rounded-xl border border-stone-800 space-y-1.5 text-[11px] overflow-y-auto max-h-48" style="-webkit-overflow-scrolling: touch;">
+                <div id="profilePbList" class="bg-stone-950 p-2 rounded-xl border border-stone-800 space-y-1 text-[11px] overflow-y-auto max-h-36" style="-webkit-overflow-scrolling: touch;">
                     <p class="text-stone-500 italic text-center">Laddar rekord...</p>
                 </div>
             </div>
@@ -723,7 +747,7 @@
                     </div>
                     <div class="bg-stone-950/90 px-3 py-2 rounded-xl border border-sky-400/35 flex flex-col gap-1.5 shadow-inner">
                         <div class="flex items-center justify-between">
-                            <span class="text-stone-400 font-medium flex items-center gap-1">🧪 Sjuka provtagna</span>
+                            <span class="text-stone-400 font-medium flex items-center gap-1">🧪 Provtagna fiskar</span>
                             <span id="statDisease" class="font-bold text-sky-300">0 / 15</span>
                         </div>
                         <div class="w-full bg-stone-900 h-1.5 rounded-full overflow-hidden border border-stone-800">
@@ -771,7 +795,7 @@
 
     <!-- === 7. UNDERMODALER (BIOTOPVÅRD, HIGHSCORE/HOF, FISKVÄLFÄRD & FLUGVAL) === -->
     <div id="biotopModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
-        <div id="biotopModalCard" class="bg-stone-900 border border-stone-800 rounded-2xl max-w-xs w-full p-3.5 shadow-2xl flex flex-col gap-2 max-h-[85vh] overflow-y-auto">
+        <div id="biotopModalCard" class="bg-stone-900 border border-stone-800 rounded-2xl max-w-sm w-full p-3 shadow-2xl flex flex-col gap-1.5 max-h-[88dvh] overflow-y-auto my-auto">
             <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
                 <h3 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                     <span>🌱</span> Biotopvård på sträckan
@@ -5540,7 +5564,7 @@
                 const items = { gravels: [], stones: [], decoBlocks: [] };
                 if (zoneKey === 'vattenmataren') {
                     const rng = seededRng(104729);
-                    for (let i = 0; i < 42; i++) {
+                    for (let i = 0; i < 16; i++) {
                         items.gravels.push({
                             x: rng() * w,
                             y: rng() * h,
@@ -5550,7 +5574,7 @@
                             rot: rng() * Math.PI
                         });
                     }
-                    for (let i = 0; i < 55; i++) {
+                    for (let i = 0; i < 20; i++) {
                         items.stones.push({
                             x: rng() * w,
                             y: rng() * h,
@@ -5594,7 +5618,7 @@
                     }
                 } else if (zoneKey === 'ingvarssons') {
                     const rng = seededRng(424242);
-                    for (let i = 0; i < 36; i++) {
+                    for (let i = 0; i < 14; i++) {
                         items.gravels.push({
                             x: rng() * w,
                             y: h * (0.32 + rng() * 0.66),
@@ -5604,7 +5628,7 @@
                             rot: rng() * Math.PI
                         });
                     }
-                    for (let i = 0; i < 40; i++) {
+                    for (let i = 0; i < 18; i++) {
                         items.stones.push({
                             x: rng() * w,
                             y: h * (0.31 + rng() * 0.67),
