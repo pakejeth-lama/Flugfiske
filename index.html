@@ -2810,13 +2810,13 @@
 
             // --- BEHÅLL / AVLIVA FISK ---
             keepKillPoints: {
-                perchSmall: 40,            // Abborre < 38 cm
-                perchLarge: 10,            // Abborre >= 38 cm
-                pikeSmall: 45,             // Gädda < 80 cm
-                pikeLarge: 10,             // Gädda >= 80 cm
-                zander: 45,                // Gös
-                salmonSmall: 25,           // Lax < 70 cm
-                salmonHealthyLarge: -25,   // Frisk lax >= 70 cm
+                perchSmall: 100,            // Abborre < 38 cm
+                perchLarge: 100,            // Abborre >= 38 cm
+                pikeSmall: 75,             // Gädda < 80 cm
+                pikeLarge: -10,             // Gädda >= 80 cm
+                zander: 100,                // Gös
+                salmonSmall: 150,           // Lax < 70 cm
+                salmonHealthyLarge: -50,   // Frisk lax >= 70 cm
                 salmonFungus: 15,          // Sjuk lax >= 70 cm
                 other: 15
             },
@@ -5410,7 +5410,7 @@
                     fetchWeather(currentZoneKey);
                     document.getElementById('castStatus').innerText = `Dag ${gameWorld.dayOfSeason}/7 (totalt ${gameWorld.dayOfSeason * 5}/35 kast). 5 nya kast & +50 p!`;
                 } else {
-                    showCustomAlert("Du har nått Dag 7/7 (alla 35 kast för detta datum). Ny cykel börjar nästa verkliga datum!", "7/7 Dagar Nått");
+                    showCustomAlert("Du har nått Dag 7/7 (alla 35 kast för detta datum). Ny cykel börjar imorgon!", "7/7 Dagar Nått");
                 }
                 updateUI();
             } finally {
@@ -6316,7 +6316,7 @@
                                 castLine.state = 'drifting';
                                 castLine.driftTimer = 0;
                                 castLine.nextBiteCheck = 34;
-                                document.getElementById('castStatus').innerText = "Flugan fiskar genom strömmen...";
+                                document.getElementById('castStatus').innerText = "Flugan driftar genom strömmen...";
                             }
                         } else {
                             castLine.currentX += (dx/dist) * speed;
@@ -7175,39 +7175,39 @@
 
             if (sp === "Abborre") {
                 if (sz < 38) {
-                    pointsEarned = 40;
+                    pointsEarned = 100;
                     xpEarned = 18;
                     statusMsg = `Avlivade liten abborre (${sz} cm) – skyddar smolt och yngel! +${pointsEarned} p.`;
                 } else {
-                    pointsEarned = 10;
+                    pointsEarned = 100;
                     xpEarned = 8;
-                    statusMsg = `Avlivade stor abborre (${sz} cm) – stor abborre balanserar hellre beståndet. +${pointsEarned} p.`;
+                    statusMsg = `Avlivade stor abborre (${sz} cm) – stor abborre äter också smolt. +${pointsEarned} p.`;
                 }
             } else if (sp === "Gädda") {
                 if (sz < 80) {
-                    pointsEarned = 45;
+                    pointsEarned = 100;
                     xpEarned = 20;
                     statusMsg = `Avlivade mindre gädda (${sz} cm) – minskar smoltpredation! +${pointsEarned} p.`;
                 } else {
-                    pointsEarned = 10;
+                    pointsEarned = -10;
                     xpEarned = 8;
                     statusMsg = `Avlivade stor gädda (${sz} cm) – stora gäddor håller nere småfisk. +${pointsEarned} p.`;
                 }
             } else if (sp === "Gös") {
-                pointsEarned = 45;
+                pointsEarned = 100;
                 xpEarned = 20;
-                statusMsg = `Tog hem/avlivade gös (${sz} cm) – uppskattad fångst och fiskevård! +${pointsEarned} p.`;
+                statusMsg = `Tog hem/avlivade gös (${sz} cm) – uppskattad matfisk och fiskevård! +${pointsEarned} p.`;
             } else if (String(sp).toLowerCase().includes("lax")) {
                 if (sz < 70) {
-                    pointsEarned = 25;
+                    pointsEarned = 150;
                     xpEarned = 12;
-                    statusMsg = `Behöll lax under 70 cm (${sz} cm) – +${pointsEarned} poäng, men beståndet minskar.`;
+                    statusMsg = `Behöll lax under 70 cm (${sz} cm) – +${pointsEarned} poäng, fin matfisk men beståndet minskar.`;
                 } else if (!currentFish.hasFungus) {
-                    pointsEarned = -25;
+                    pointsEarned = -50;
                     xpEarned = 5;
                     statusMsg = `Behöll frisk lax över 70 cm (${sz} cm) – ${pointsEarned} poäng och beståndet minskar!`;
                 } else {
-                    pointsEarned = 15;
+                    pointsEarned = 100;
                     xpEarned = 10;
                     statusMsg = `Behöll lax med svampangrepp (${sz} cm). +${pointsEarned} poäng, beståndet minskar.`;
                 }
@@ -7280,7 +7280,7 @@
             resetAfterCatch();
             updateUI();
             if (justHandled) {
-                showCustomAlert("🎉 Målet nått! Vi har nu provtagit tillräckligt många sjuka fiskar och lärt oss hantera svampsjukdomen i Säveån!", "Sjukdomshantering klar");
+                showCustomAlert("🎉 Målet nått! Vi har nu provtagit tillräckligt många sjuka fiskar och lärt oss hantera infektioner i Säveån!", "Sjukdomshantering klar");
             } else {
                 showPostCatchPopup(`🧬 Provtagning slutförd! (${s.sampledFishCount}/${tgt}) +${dCfg.samplePoints} poäng & +${dCfg.sampleXp} XP!`, "Provtagning");
             }
@@ -7453,7 +7453,11 @@
                 <button type="button" onclick="closeRulesModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-1.5 py-0.5">✕</button>
             </div>
             <p class="text-[11px] text-stone-300 leading-relaxed">
-                Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte ska vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
+                Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte bör vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
+
+                Grå/Grönt = Vår
+                Blått = Sommar
+                Orange = Höst
             </p>
         </div>
     </div>
