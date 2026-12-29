@@ -1001,7 +1001,7 @@
                     📱 Liggande skärm ger bäst överblick!
                 </div>
 
-                <div class="absolute top-1.5 left-2 right-2 bg-stone-900/90 backdrop-blur px-2 py-0.5 rounded-lg border border-stone-800 text-[9.5px] md:text-[10.5px] grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 z-20 shadow whitespace-nowrap overflow-x-auto"><div class="flex items-center gap-2 min-w-0 truncate"><span>Fluga: <strong id="currentFlyName" class="text-emerald-400">Fireball (6#)</strong></span><span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-rose-400 underline">Kritisk</strong> 🪧</span><span>Kast: <strong id="castsLeft" class="text-amber-400">5 / 5</strong></span></div><div id="canvasSeasonBanner" class="px-2 py-0.5 rounded-md border font-extrabold text-[9.5px] tracking-wide uppercase whitespace-nowrap justify-self-center">☀️ Sommar</div><div class="flex items-center gap-2 justify-self-end truncate"><span>Väder: <strong id="wCondition" class="text-stone-200">-</strong></span><span>Temp: <strong class="text-emerald-400"><span id="wTemp">-</span>°C / <span id="wWaterTemp">-</span>°C</strong></span><span>Vatten: <strong id="wFlow" class="text-blue-400">- m³/s</strong></span></div></div>
+                <div class="absolute top-1.5 left-2 right-2 bg-stone-900/90 backdrop-blur px-2 py-0.5 rounded-lg border border-stone-800 text-[9.5px] md:text-[10.5px] flex items-center justify-between gap-3 z-20 shadow whitespace-nowrap overflow-x-auto"><div class="flex items-center gap-2.5 shrink-0"><span>Fluga: <strong id="currentFlyName" class="text-emerald-400">Fireball (6#)</strong></span><span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-rose-400 underline">Kritisk</strong> 🪧</span><span>Kast: <strong id="castsLeft" class="text-amber-400">5 / 5</strong></span><div id="canvasSeasonBanner" class="px-2 py-0.5 rounded-md border font-extrabold text-[9.5px] tracking-wide uppercase whitespace-nowrap shrink-0">☀️ Sommar</div></div><div class="flex items-center gap-2.5 shrink-0"><span>Väder: <strong id="wCondition" class="text-stone-200">-</strong></span><span>Temp: <strong class="text-emerald-400"><span id="wTemp">-</span>°C / <span id="wWaterTemp">-</span>°C</strong></span><span>Vatten: <strong id="wFlow" class="text-blue-400">- m³/s</strong></span></div></div>
 
                 <div id="canvasNotification" class="hidden absolute top-14 left-1/2 -translate-x-1/2 bg-stone-900/95 border border-amber-500/80 px-3.5 py-2 rounded-xl text-xs font-bold text-amber-400 shadow-2xl text-center z-30 max-w-xs animate-pulse"></div>
 
@@ -1093,7 +1093,7 @@
         <!-- === 6. SIDOPANEL (FISKEVÅRDSLOGGBOK, FÅNGSTDAGBOK & GÄSTBOK) === -->
         <div class="flex flex-col gap-2">
             <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800 flex flex-col gap-1.5">
-                <h3 class="text-[11px] font-bold text-emerald-400 flex items-center justify-between">
+                <h3 class="text-[11px] font-bold text-amber-300 flex items-center justify-between">
                     <span>🌱 Fiskevårdsloggbok</span>
                 </h3>
                 <div id="biotopeCloudLog" class="bg-stone-950 p-2 rounded-lg border border-stone-800 max-h-28 overflow-y-auto text-[10px] space-y-1 font-mono">
@@ -2741,7 +2741,7 @@
                     logContainer.innerHTML = `<p class="text-stone-500 italic">Ingen biotopvård loggad denna säsong.</p>`;
                 } else {
                     logContainer.innerHTML = seasonLogs.slice(0, 8).map(data =>
-                        `<div class="border-b border-stone-900 pb-0.5"><strong class="text-emerald-400 cursor-pointer hover:underline" onclick="openPlayerProfile('${escapeJsAttr(data.angler)}')">${data.angler}</strong>: ${data.action} (${data.zone})</div>`
+                        `<div class="border-b border-stone-900 pb-0.5"><strong class="text-amber-300 cursor-pointer hover:underline" onclick="openPlayerProfile('${escapeJsAttr(data.angler)}')">${data.angler}</strong>: ${data.action} (${data.zone})</div>`
                     ).join("");
                 }
             } catch (e) {
