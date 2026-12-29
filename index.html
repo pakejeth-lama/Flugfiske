@@ -2935,11 +2935,12 @@
             { name: "Ullsock", category: "Laxfluga", sizes: ["4#", "6#", "8#", "10#", "12#", "Tub"] },
             { name: "Sunray Shadow", category: "Laxfluga", sizes: ["4#", "6#", "8#", "10#", "12#", "Tub"] },
             { name: "Pärs räka", category: "Laxfluga", sizes: ["4#", "6#", "8#", "10#", "12#"] },
+            { name: "Den Vanliga", category: "Laxfluga", sizes: ["6#", "8#", "10#", "12#", "14#"] }
             { name: "Klinkhammer", category: "Torrfluga", sizes: ["12#", "14#", "16#"] },
             { name: "Caddis", category: "Torrfluga", sizes: ["12#", "14#", "16#"] },
             { name: "Europa 12", category: "Torrfluga", sizes: ["12#", "14#", "16#"] },
             { name: "Haröra", category: "Nymf", sizes: ["12#", "14#", "16#"] },
-            { name: "Den Vanliga", category: "Allroundfluga", sizes: ["6#", "8#", "10#", "12#", "14#"] }
+           
         ];
 
         let activeFly = { name: "Fireball", category: "Laxfluga", size: "6#" };
@@ -6720,7 +6721,7 @@
             // Lägre 'skew' = oftare större fiskar inom spannet; högre 'skew' = oftare mindre fiskar (mycket sällan max).
             const SIZE_CONFIG = {
                 salmon: { minUnfixed: 65, maxUnfixed: 85, minFixed: 70, maxFixed: 125, skew: 2.35 },
-                trout:  { minUnfixed: 26, maxUnfixed: 50, minFixed: 28, maxFixed: 77,  skew: 3.20 },
+                trout:  { minUnfixed: 26, maxUnfixed: 50, minFixed: 28, maxFixed: 77,  skew: 2.20 },
                 perch:  { minUnfixed: 16, maxUnfixed: 33, minFixed: 16, maxFixed: 46,  skew: 1.60 },
                 pike:   { minUnfixed: 50, maxUnfixed: 72, minFixed: 50, maxFixed: 100, skew: 1.70 },
                 zander: { minUnfixed: 40, maxUnfixed: 56, minFixed: 40, maxFixed: 78,  skew: 1.60 },
@@ -7175,39 +7176,39 @@
 
             if (sp === "Abborre") {
                 if (sz < 38) {
-                    pointsEarned = 40;
+                    pointsEarned = 100;
                     xpEarned = 18;
                     statusMsg = `Avlivade liten abborre (${sz} cm) – skyddar smolt och yngel! +${pointsEarned} p.`;
                 } else {
-                    pointsEarned = 10;
-                    xpEarned = 8;
-                    statusMsg = `Avlivade stor abborre (${sz} cm) – stor abborre balanserar hellre beståndet. +${pointsEarned} p.`;
+                    pointsEarned = 100;
+                    xpEarned = 18;
+                    statusMsg = `Avlivade stor abborre (${sz} cm) – stor abborre äter också smolt. +${pointsEarned} p.`;
                 }
             } else if (sp === "Gädda") {
                 if (sz < 80) {
-                    pointsEarned = 45;
+                    pointsEarned = 75;
                     xpEarned = 20;
                     statusMsg = `Avlivade mindre gädda (${sz} cm) – minskar smoltpredation! +${pointsEarned} p.`;
                 } else {
-                    pointsEarned = 10;
+                    pointsEarned = -50;
                     xpEarned = 8;
                     statusMsg = `Avlivade stor gädda (${sz} cm) – stora gäddor håller nere småfisk. +${pointsEarned} p.`;
                 }
             } else if (sp === "Gös") {
-                pointsEarned = 45;
+                pointsEarned = 100;
                 xpEarned = 20;
-                statusMsg = `Tog hem/avlivade gös (${sz} cm) – uppskattad fångst och fiskevård! +${pointsEarned} p.`;
+                statusMsg = `Tog hem/avlivade gös (${sz} cm) – uppskattad matfisk och fiskevård! +${pointsEarned} p.`;
             } else if (String(sp).toLowerCase().includes("lax")) {
                 if (sz < 70) {
                     pointsEarned = 25;
                     xpEarned = 12;
-                    statusMsg = `Behöll lax under 70 cm (${sz} cm) – +${pointsEarned} poäng, men beståndet minskar.`;
+                    statusMsg = `Behöll lax under 70 cm (${sz} cm) – +${pointsEarned} poäng, bra matfisk men beståndet minskar.`;
                 } else if (!currentFish.hasFungus) {
                     pointsEarned = -25;
                     xpEarned = 5;
                     statusMsg = `Behöll frisk lax över 70 cm (${sz} cm) – ${pointsEarned} poäng och beståndet minskar!`;
                 } else {
-                    pointsEarned = 15;
+                    pointsEarned = 100;
                     xpEarned = 10;
                     statusMsg = `Behöll lax med svampangrepp (${sz} cm). +${pointsEarned} poäng, beståndet minskar.`;
                 }
@@ -7454,6 +7455,8 @@
             </div>
             <p class="text-[11px] text-stone-300 leading-relaxed">
                 Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte bör vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer! Kännetecken för vilken säsong det är
+                
+                
                 Grå/Grönt = Vår
                 Blått = Sommar
                 Orange = Höst
