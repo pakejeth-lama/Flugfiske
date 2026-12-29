@@ -242,6 +242,71 @@
             box-shadow: 0 0 12px rgba(74, 222, 128, 0.24);
         }
 
+
+        /* === SFS LOGGA-TEMA (STÅLBLÅ, SVART & ISVIT - PÅVERKAR EJ SPELPLANEN) === */
+        :root {
+            --sfs-blue: #3f7ead;
+            --sfs-blue-dark: #254f73;
+            --sfs-blue-deep: #13283c;
+            --sfs-black: #09131d;
+            --sfs-ice: #eaf4fb;
+            --sfs-ice-muted: #9bc1df;
+        }
+        body {
+            background-color: var(--sfs-black) !important;
+            color: var(--sfs-ice) !important;
+            background-image: radial-gradient(circle at top right, rgba(63, 126, 173, 0.22), transparent 55%),
+                              radial-gradient(circle at bottom left, rgba(37, 79, 115, 0.25), transparent 50%);
+        }
+        header {
+            background: linear-gradient(90deg, #0b1926 0%, #1d4466 55%, #0b1926 100%) !important;
+            border-bottom: 2px solid var(--sfs-blue) !important;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55) !important;
+        }
+        header h1 {
+            color: var(--sfs-ice) !important;
+        }
+        header p, header #headerAnglerDisplay {
+            color: var(--sfs-ice-muted) !important;
+        }
+        /* Menyer, paneler & kort runtomkring spelplanen */
+        .bg-stone-900, .bg-stone-900\/95, .bg-stone-900\/90 {
+            background-color: rgba(19, 40, 60, 0.96) !important;
+        }
+        .bg-stone-950, .bg-stone-950\/95, .bg-stone-950\/90, .bg-stone-950\/85 {
+            background-color: rgba(9, 19, 29, 0.94) !important;
+        }
+        .border-stone-800, .border-stone-800\/90, .border-stone-800\/80, .border-stone-700, .border-stone-900 {
+            border-color: rgba(63, 126, 173, 0.45) !important;
+        }
+        .text-stone-100, .text-stone-200 {
+            color: var(--sfs-ice) !important;
+        }
+        .text-stone-300, .text-stone-400 {
+            color: var(--sfs-ice-muted) !important;
+        }
+        .text-emerald-400, .text-emerald-300 {
+            color: #7cc4fa !important;
+        }
+        .bg-emerald-700 {
+            background-color: var(--sfs-blue) !important;
+            border-color: #6ab0e8 !important;
+            color: #ffffff !important;
+        }
+        .bg-emerald-700:hover, .hover\:bg-emerald-600:hover {
+            background-color: #4f92c6 !important;
+        }
+        .bg-stone-800 {
+            background-color: #16324a !important;
+            color: var(--sfs-ice) !important;
+        }
+        .bg-stone-800:hover, .hover\:bg-stone-700:hover {
+            background-color: #21496b !important;
+        }
+        #gameContainer {
+            border: 2px solid var(--sfs-blue) !important;
+            box-shadow: 0 0 24px rgba(63, 126, 173, 0.25) !important;
+        }
     </style>
 </head>
 <body class="bg-stone-900 text-stone-100 min-h-screen flex flex-col select-none">
@@ -625,7 +690,7 @@
                     </div>
                 </div>
                 <div id="biotopRequirementChecklist" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5"></div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                     <div class="bg-stone-950/90 px-3 py-2 rounded-xl border border-amber-500/25 flex flex-col gap-1.5 shadow-inner">
                         <div class="flex items-center justify-between">
                             <span class="text-stone-400 font-medium flex items-center gap-1">🧱 Vandringshinder</span>
@@ -633,6 +698,15 @@
                         </div>
                         <div class="w-full bg-stone-900 h-1.5 rounded-full overflow-hidden border border-stone-800">
                             <div id="hudDamProgressBar" class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-stone-950/90 px-3 py-2 rounded-xl border border-sky-400/35 flex flex-col gap-1.5 shadow-inner">
+                        <div class="flex items-center justify-between">
+                            <span class="text-stone-400 font-medium flex items-center gap-1">🧪 Sjuka provtagna</span>
+                            <span id="statDisease" class="font-bold text-sky-300">0 / 15</span>
+                        </div>
+                        <div class="w-full bg-stone-900 h-1.5 rounded-full overflow-hidden border border-stone-800">
+                            <div id="hudDiseaseProgressBar" class="bg-gradient-to-r from-sky-500 to-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                     <div id="flowBonusBox" class="bg-stone-950/90 px-3 py-2 rounded-xl border border-cyan-500/25 flex items-center justify-between shadow-inner" title="Dagens bonusflöde från omlöpet (nollställs dagligen)">
@@ -2421,10 +2495,53 @@
                 damContributionXp: 25 // Bidrag till vandringshinder / omlöp
             },
 
-            // --- CATCH & RELEASE ---
+            // --- CATCH & RELEASE & BLÖDANDE FISK ---
             catchAndRelease: {
                 xpMultiplier: 1.25,
-                damPointsBonus: 15
+                damPointsBonus: 15,
+                baseSurvivedMaxPoints: 45, // Maxpoäng vid 0s lufttid
+                airTimePenaltyPerSec: 2,   // Minuspoäng per sekund ovan ytan
+                minSurvivedPoints: 15,
+                deadReleasePoints: 5,
+                bleedingChance: 0.08,      // 8% chans att en fångad fisk börjar blöda
+                bleedingCrPenalty: -100    // Straffpoäng vid C&R på blödande fisk
+            },
+
+            // --- PROVTAGNING AV SJUKA FISKAR (SVANGREPP) ---
+            diseaseSampling: {
+                targetSamples: 15,         // Antal provtagningar tills vi lärt oss hantera det
+                samplePoints: 35,          // Poäng vid provtagning
+                sampleXp: 25,              // XP vid provtagning
+                normalFungusChance: 0.18,  // Chans för svamp innan målet är nått
+                handledFungusChance: 0.03  // Lägre chans efter att vi lärt oss hantera det
+            },
+
+            // --- BEHÅLL / AVLIVA FISK ---
+            keepKillPoints: {
+                perchSmall: 40,            // Abborre < 38 cm
+                perchLarge: 10,            // Abborre >= 38 cm
+                pikeSmall: 45,             // Gädda < 80 cm
+                pikeLarge: 10,             // Gädda >= 80 cm
+                zander: 45,                // Gös
+                salmonSmall: 25,           // Lax < 70 cm
+                salmonHealthyLarge: -25,   // Frisk lax >= 70 cm
+                salmonFungus: 15,          // Sjuk lax >= 70 cm
+                other: 15
+            },
+
+            // --- VAK & HUGG ---
+            rises: {
+                count: 3,                  // Färre vak (tidigare 6)
+                biteRadius: 48,            // Avstånd i pixlar från vak för bonus
+                biteMultiplier: 3.0        // Ökad huggchans vid vaken
+            },
+
+            // --- MINISPEL & DAGSBONUS ---
+            miscRewards: {
+                minigamePoints: 25,
+                minigameXp: 15,
+                minigameAllThreeBonus: 500,
+                nextDayPoints: 50
             }
         };
 
@@ -2463,6 +2580,9 @@
                 bushes: 2,
                 damPoints: 0,
                 damTarget: 10000,
+                sampledFishCount: 0,
+                sampledFishTarget: 15,
+                diseaseHandled: false,
                 flowBonus: 0,
                 flowBonusDate: todayStr
             }
@@ -4339,6 +4459,9 @@
                         gameWorld.shared.bushes = sharedWorldData.bushes !== undefined ? sharedWorldData.bushes : gameWorld.shared.bushes;
                         gameWorld.shared.damPoints = sharedWorldData.damPoints !== undefined ? sharedWorldData.damPoints : gameWorld.shared.damPoints;
                         gameWorld.shared.damTarget = sharedWorldData.damTarget !== undefined ? sharedWorldData.damTarget : gameWorld.shared.damTarget;
+                        gameWorld.shared.sampledFishCount = sharedWorldData.sampledFishCount !== undefined ? sharedWorldData.sampledFishCount : (gameWorld.shared.sampledFishCount || 0);
+                        gameWorld.shared.sampledFishTarget = sharedWorldData.sampledFishTarget !== undefined ? sharedWorldData.sampledFishTarget : (gameWorld.shared.sampledFishTarget || 15);
+                        gameWorld.shared.diseaseHandled = sharedWorldData.diseaseHandled !== undefined ? Boolean(sharedWorldData.diseaseHandled) : Boolean(gameWorld.shared.diseaseHandled);
                         gameWorld.shared.flowBonus = sharedWorldData.flowBonus !== undefined ? sharedWorldData.flowBonus : gameWorld.shared.flowBonus;
                         gameWorld.shared.flowBonusDate = sharedWorldData.flowBonusDate || todayStr;
                         gameWorld.laddersFixed = sharedWorldData.laddersFixed !== undefined ? sharedWorldData.laddersFixed : gameWorld.laddersFixed;
@@ -4516,7 +4639,8 @@
 
         function initRises() {
             rises = [];
-            for(let i=0; i<6; i++) {
+            const riseTotal = (typeof GAME_BALANCE_CONFIG !== 'undefined' && GAME_BALANCE_CONFIG.rises) ? GAME_BALANCE_CONFIG.rises.count : 3;
+            for(let i=0; i<riseTotal; i++) {
                 rises.push({
                     x: 60 + Math.random() * Math.max(40, canvas.width - 120),
                     y: 65 + Math.random() * Math.max(40, canvas.height - 120),
@@ -4821,6 +4945,20 @@
             let damPercent = Math.min(100, (s.damPoints / s.damTarget) * 100);
             document.getElementById('damProgressText').innerText = gameWorld.laddersFixed ? "Vandringshinder Åtgärdat!" : `Insamlad: ${s.damPoints} / ${s.damTarget} p`;
             document.getElementById('damProgressBar').style.width = damPercent + "%";
+
+            const diseaseTarget = Number(s.sampledFishTarget || GAME_BALANCE_CONFIG.diseaseSampling.targetSamples || 15);
+            const diseaseCount = Math.max(0, Number(s.sampledFishCount || 0));
+            const diseaseHandled = Boolean(s.diseaseHandled || diseaseCount >= diseaseTarget);
+            const statDiseaseEl = document.getElementById('statDisease');
+            const hudDiseaseBarEl = document.getElementById('hudDiseaseProgressBar');
+            if (statDiseaseEl) {
+                statDiseaseEl.innerText = diseaseHandled ? "HANTERAT" : `${diseaseCount} / ${diseaseTarget}`;
+                statDiseaseEl.className = diseaseHandled ? "font-bold text-emerald-400" : "font-bold text-sky-300";
+            }
+            if (hudDiseaseBarEl) {
+                const dPct = diseaseHandled ? 100 : Math.min(100, Math.round((diseaseCount / diseaseTarget) * 100));
+                hudDiseaseBarEl.style.width = `${dPct}%`;
+            }
 
             // --- BIOTOPKRAV PER STRÄCKA & GENERGIK / STOR FISK-STATUS ---
             // Per sträcka (7 sträckor): 1 ståndsten, 3 lekgrus, 1 träd, 2 buskar (~1 420–1 450 p per sträcka; 10 000 p fördelat över ån)
@@ -6038,22 +6176,31 @@
 
             let popFactor = Math.min(1.25, Math.max(0.18, (s.population || 100) / 260));
             // Lägre passiv huggrisk så du hinner tricksa/ta hem flugan, med tydligare nappchans vid ryck
+            // Öka chansen rejält när flugan fiskas nära ett aktivt vak
+            const riseCfg = GAME_BALANCE_CONFIG.rises || { biteRadius: 48, biteMultiplier: 3.0 };
+            const nearActiveRise = rises.some(r =>
+                r.timer > 150 && r.alpha > 0.15 &&
+                Math.hypot(castLine.currentX - r.x, castLine.currentY - r.y) <= riseCfg.biteRadius
+            );
+            const riseMultiplier = nearActiveRise ? riseCfg.biteMultiplier : 1.0;
+
             let baseChance = isStripTug ? 0.21 : 0.075;
-            let biteChance = Math.min(0.42, Math.max(0.025, baseChance * popFactor * (0.52 + biotopeQuality * 0.68) * smallFlyMultiplier));
+            let biteChance = Math.min(0.85, Math.max(0.025, baseChance * popFactor * (0.52 + biotopeQuality * 0.68) * smallFlyMultiplier * riseMultiplier));
 
             if (Math.random() > biteChance) return;
 
             let spec = gameWorld.equipment.spec || "";
             let isHeavyRod = spec.includes("#7") || spec.includes("#8") || spec.includes("#9/10") || spec.includes("#10/11");
-            // Lax hugger aldrig på torrflugor eller haröra
-            let salmonAllowedFly = activeFly.category !== "Torrfluga" && activeFly.name !== "Haröra" && (activeFly.category === "Laxfluga" || activeFly.name === "Den Vanliga");
+            // Laxflugor kan trigga alla fiskarter; öringflugor (Torrfluga/Nymf) lurar sällan lax, gädda och gös
+            const isTroutFly = (activeFly.category === "Torrfluga" || activeFly.category === "Nymf");
 
             let species = "Öring";
             let size = 40;
 
-            let salmonProb = (isHeavyRod && salmonAllowedFly)
+            let baseSalmonProb = isHeavyRod
                 ? Math.min(0.48, (0.22 + biotopeQuality * 0.13 + Math.max(0, (flowVal - 12) * 0.008)) * (lowFlowSmallFlyBoost ? 1.15 : 1.0))
-                : 0;
+                : (isTroutFly ? 0.015 : 0.12);
+            let salmonProb = isTroutFly ? (baseSalmonProb * 0.08) : baseSalmonProb;
 
             const isDamFixed = syncDamStateConsistency();
 
@@ -6085,8 +6232,9 @@
             const perchWeight = isHighFlow ? 0.015 : 0.24;
             const ideWeight   = isHighFlow ? 0.015 : 0.16;
             const chubWeight  = isHighFlow ? 0.24  : 0.03;
-            const pikeWeight  = isHighFlow ? 0.08  : 0.08;
-            const zanderWeight= isHighFlow ? 0.06  : 0.06;
+            // Öringflugor lurar sällan gädda och gös
+            const pikeWeight  = isTroutFly ? 0.012 : (isHighFlow ? 0.08 : 0.08);
+            const zanderWeight= isTroutFly ? 0.009 : (isHighFlow ? 0.06 : 0.06);
 
             const nonSalmonTotal = troutWeight + perchWeight + ideWeight + chubWeight + pikeWeight + zanderWeight;
             const scale = (1 - salmonProb) / nonSalmonTotal;
@@ -6170,7 +6318,11 @@
                 size = Math.min(zanderMaxLimit, applyHighFlowMinSize("zander", size, zanderMaxLimit));
             }
 
-            let hasFungus = (species === "Lax" || species === "Öring") && Math.random() < 0.18;
+            const dCfg = GAME_BALANCE_CONFIG.diseaseSampling || { normalFungusChance: 0.18, handledFungusChance: 0.03 };
+            const fChance = gameWorld.shared.diseaseHandled ? dCfg.handledFungusChance : dCfg.normalFungusChance;
+            let hasFungus = (species === "Lax" || species === "Öring") && Math.random() < fChance;
+            const bChance = (GAME_BALANCE_CONFIG.catchAndRelease && GAME_BALANCE_CONFIG.catchAndRelease.bleedingChance) || 0.08;
+            let isBleeding = Math.random() < bChance;
 
             currentFish = {
                 species,
@@ -6179,7 +6331,8 @@
                 zone: saveanZones[currentZoneKey].name,
                 angler: lockedAnglerName || "Fiskare",
                 lowFlowSmallFly: lowFlowSmallFlyBoost,
-                hasFungus
+                hasFungus,
+                isBleeding
             };
 
             castLine = null;
@@ -6411,6 +6564,9 @@
             if (currentFish.hasFungus) {
                 detailsText += ` ⚠️ Fisken har synliga tecken på svampangrepp!`;
             }
+            if (currentFish.isBleeding) {
+                detailsText += ` 🩸 Fisken blöder!`;
+            }
             document.getElementById('caughtFishDetails').innerText = detailsText;
             document.getElementById('sliderAirTime').value = 5;
             document.getElementById('lblAirTime').innerText = "5s";
@@ -6449,7 +6605,14 @@
             survival = Math.max(0.05, Math.min(0.99, survival));
             let survived = Math.random() < survival;
 
-            let pointsEarned = survived ? Math.max(15, 45 - airSec * 2) : 5;
+            const crCfg = GAME_BALANCE_CONFIG.catchAndRelease || {};
+            let pointsEarned = survived
+                ? Math.max(crCfg.minSurvivedPoints || 15, (crCfg.baseSurvivedMaxPoints || 45) - airSec * (crCfg.airTimePenaltyPerSec || 2))
+                : (crCfg.deadReleasePoints || 5);
+            const wasBleeding = Boolean(currentFish.isBleeding);
+            if (wasBleeding) {
+                pointsEarned = crCfg.bleedingCrPenalty !== undefined ? crCfg.bleedingCrPenalty : -100;
+            }
             gameWorld.points += pointsEarned;
             addXp(survived ? (airSec <= 5 ? 20 : 12) : 5, "", { showFloating: false });
             if (currentFish.species === "Lax" && currentFish.size >= 80) checkAndAwardMilestone("ms_salmon_80");
@@ -6475,7 +6638,9 @@
             resetAfterCatch();
             updateUI();
 
-            if (survived) {
+            if (wasBleeding) {
+                showPostCatchPopup(`🩸 Du återutsatte en blödande ${fishName}! ${pointsEarned} poäng.`, "Blödande fisk!", "danger");
+            } else if (survived) {
                 showPostCatchPopup(`🌿 Skonsam C&R! ${fishName} simmade iväg (${Math.round(survival*100)}%). +${pointsEarned} poäng!`, "Återutsatt");
             } else {
                 showPostCatchPopup(`⚠️ Tyvärr klarade inte ${fishName}n hanteringen (${airSec}s ovan ytan). Beståndet -1.`, "Dålig överlevnad");
@@ -6572,15 +6737,26 @@
             if (!currentFish || isWelfareSubmitting) return;
             isWelfareSubmitting = true;
             try {
-            gameWorld.points += 35;
-            addXp(25, "", { showFloating: false });
+            const dCfg = GAME_BALANCE_CONFIG.diseaseSampling || { samplePoints: 35, sampleXp: 25, targetSamples: 15 };
+            gameWorld.points += dCfg.samplePoints;
+            addXp(dCfg.sampleXp, "", { showFloating: false });
             if (currentFish.species === "Lax" && currentFish.size >= 80) checkAndAwardMilestone("ms_salmon_80");
             if (currentFish.species === "Lax" && currentFish.size >= 100) checkAndAwardMilestone("ms_salmon_100");
             if (currentFish.species === "Öring" && currentFish.size >= 60) checkAndAwardMilestone("ms_trout_60");
             const s = gameWorld.shared;
             s.population = Math.max(30, s.population - 1);
+            s.sampledFishCount = (Number(s.sampledFishCount) || 0) + 1;
+            const tgt = Number(s.sampledFishTarget || dCfg.targetSamples || 15);
+            let justHandled = false;
+            if (!s.diseaseHandled && s.sampledFishCount >= tgt) {
+                s.diseaseHandled = true;
+                justHandled = true;
+            }
             let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
             sharedWorldData.population = s.population;
+            sharedWorldData.sampledFishCount = s.sampledFishCount;
+            sharedWorldData.sampledFishTarget = tgt;
+            sharedWorldData.diseaseHandled = Boolean(s.diseaseHandled);
             if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
 
             let eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
@@ -6592,7 +6768,11 @@
 
             resetAfterCatch();
             updateUI();
-            showPostCatchPopup("🧬 Provtagning slutförd! Forskningen får ny data. +35 poäng & +25 XP!", "Provtagning");
+            if (justHandled) {
+                showCustomAlert("🎉 Målet nått! Vi har nu provtagit tillräckligt många sjuka fiskar och lärt oss hantera svampsjukdomen i Säveån!", "Sjukdomshantering klar");
+            } else {
+                showPostCatchPopup(`🧬 Provtagning slutförd! (${s.sampledFishCount}/${tgt}) +${dCfg.samplePoints} poäng & +${dCfg.sampleXp} XP!`, "Provtagning");
+            }
             } finally {
                 isWelfareSubmitting = false;
             }
