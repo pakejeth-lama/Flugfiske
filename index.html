@@ -598,8 +598,8 @@
   /* Standard / Sommar (blå) */
   body,
   body[data-visual-season="summer"] {
-    --season-banner-bg: rgba(14, 116, 144, 0.35);
-    --season-banner-border: rgba(56, 189, 248, 0.7);
+    --season-banner-bg: rgba(14, 116, 144, 0.42);
+    --season-banner-border: rgba(56, 189, 248, 0.8);
     --season-banner-text: #bae6fd;
   }
   body[data-visual-season="summer"] button[onclick="openBiotopModal()"] {
@@ -610,8 +610,8 @@
 
   /* Vår (grön) */
   body[data-visual-season="spring"] {
-    --season-banner-bg: rgba(20, 83, 45, 0.55);
-    --season-banner-border: rgba(74, 222, 128, 0.75);
+    --season-banner-bg: rgba(20, 83, 45, 0.62);
+    --season-banner-border: rgba(74, 222, 128, 0.85);
     --season-banner-text: #bbf7d0;
   }
   body[data-visual-season="spring"] button[onclick="openBiotopModal()"] {
@@ -622,8 +622,8 @@
 
   /* Höst (orange) */
   body[data-visual-season="autumn"] {
-    --season-banner-bg: rgba(154, 52, 18, 0.55);
-    --season-banner-border: rgba(251, 146, 60, 0.8);
+    --season-banner-bg: rgba(154, 52, 18, 0.62);
+    --season-banner-border: rgba(251, 146, 60, 0.85);
     --season-banner-text: #fed7aa;
   }
   body[data-visual-season="autumn"] button[onclick="openBiotopModal()"] {
@@ -640,9 +640,52 @@
   }
 
   #canvasSeasonBanner {
-    background-color: var(--season-banner-bg, rgba(14, 116, 144, 0.35));
-    border-color: var(--season-banner-border, rgba(56, 189, 248, 0.7));
+    background-color: var(--season-banner-bg, rgba(14, 116, 144, 0.42));
+    border-color: var(--season-banner-border, rgba(56, 189, 248, 0.8));
     color: var(--season-banner-text, #bae6fd);
+    transition: background-color 1.4s ease, border-color 1.4s ease, color 1.4s ease;
+  }
+  body,
+  header,
+  #gameContainer,
+  button[onclick="openBiotopModal()"] {
+    transition: background-color 1.4s ease, border-color 1.4s ease, color 1.4s ease, box-shadow 1.4s ease;
+  }
+  body[data-visual-season="spring"] {
+    --sfs-blue: #2e8b57;
+    --sfs-blue-dark: #1d5c3a;
+    --sfs-blue-deep: #0f2e1d;
+    --sfs-black: #07160e;
+    --sfs-ice: #e8f8ee;
+    --sfs-ice-muted: #9fd8b5;
+  }
+  body[data-visual-season="summer"] {
+    --sfs-blue: #3f7ead;
+    --sfs-blue-dark: #254f73;
+    --sfs-blue-deep: #13283c;
+    --sfs-black: #09131d;
+    --sfs-ice: #eaf4fb;
+    --sfs-ice-muted: #9bc1df;
+  }
+  body[data-visual-season="autumn"] {
+    --sfs-blue: #c25927;
+    --sfs-blue-dark: #7c3515;
+    --sfs-blue-deep: #3a1a0b;
+    --sfs-black: #170b05;
+    --sfs-ice: #fff1e6;
+    --sfs-ice-muted: #e6b48e;
+  }
+  body[data-visual-season="spring"] header {
+    background: linear-gradient(90deg, #091d12 0%, #1b4d32 55%, #091d12 100%) !important;
+    border-bottom-color: #2e8b57 !important;
+  }
+  body[data-visual-season="summer"] header {
+    background: linear-gradient(90deg, #0b1926 0%, #1d4466 55%, #0b1926 100%) !important;
+    border-bottom-color: #3f7ead !important;
+  }
+  body[data-visual-season="autumn"] header {
+    background: linear-gradient(90deg, #1d0d06 0%, #6b2d12 55%, #1d0d06 100%) !important;
+    border-bottom-color: #c25927 !important;
   }
   .v5-sfs-logo {
     width: 112px;
@@ -964,19 +1007,7 @@
                     📱 Liggande skärm ger bäst överblick!
                 </div>
 
-                <div class="absolute top-1.5 left-2 right-2 bg-stone-900/90 backdrop-blur px-2.5 py-1 rounded-lg border border-stone-800 text-[10px] md:text-[11px] flex flex-wrap justify-between items-center gap-2 z-20 shadow">
-                    <div class="flex items-center gap-2.5">
-                        <span>Fluga: <strong id="currentFlyName" class="text-emerald-400">Fireball (6#)</strong></span>
-                        <span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-rose-400 underline">Kritisk</strong> 🪧</span>
-                        <span>Kast: <strong id="castsLeft" class="text-amber-400">5 / 5</strong></span>
-                    </div>
-                    <div id="canvasSeasonBanner" class="px-2.5 py-0.5 rounded-md border font-extrabold text-[10px] tracking-wide uppercase whitespace-nowrap transition-colors duration-300">☀️ Sommar</div>
-                    <div class="flex items-center gap-2.5">
-                        <span>Väder: <strong id="wCondition" class="text-stone-200">-</strong></span>
-                        <span>Temp: <strong class="text-emerald-400"><span id="wTemp">-</span>°C / <span id="wWaterTemp">-</span>°C</strong></span>
-                        <span>Vatten: <strong id="wFlow" class="text-blue-400">- m³/s</strong></span>
-                    </div>
-                </div>
+                <div class="absolute top-1.5 left-2 right-2 bg-stone-900/90 backdrop-blur px-2 py-0.5 rounded-lg border border-stone-800 text-[9.5px] md:text-[10.5px] grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 z-20 shadow whitespace-nowrap overflow-x-auto"><div class="flex items-center gap-2 min-w-0 truncate"><span>Fluga: <strong id="currentFlyName" class="text-emerald-400">Fireball (6#)</strong></span><span onclick="openPopulationModal()" class="cursor-pointer hover:text-amber-300 transition" title="Klicka för infotavla">Bestånd: <strong id="hudPopulation" class="text-rose-400 underline">Kritisk</strong> 🪧</span><span>Kast: <strong id="castsLeft" class="text-amber-400">5 / 5</strong></span></div><div id="canvasSeasonBanner" class="px-2 py-0.5 rounded-md border font-extrabold text-[9.5px] tracking-wide uppercase whitespace-nowrap justify-self-center">☀️ Sommar</div><div class="flex items-center gap-2 justify-self-end truncate"><span>Väder: <strong id="wCondition" class="text-stone-200">-</strong></span><span>Temp: <strong class="text-emerald-400"><span id="wTemp">-</span>°C / <span id="wWaterTemp">-</span>°C</strong></span><span>Vatten: <strong id="wFlow" class="text-blue-400">- m³/s</strong></span></div></div>
 
                 <div id="canvasNotification" class="hidden absolute top-14 left-1/2 -translate-x-1/2 bg-stone-900/95 border border-amber-500/80 px-3.5 py-2 rounded-xl text-xs font-bold text-amber-400 shadow-2xl text-center z-30 max-w-xs animate-pulse"></div>
 
@@ -5274,16 +5305,42 @@
             return `${y}-${m}-${day}`;
         }
 
+        const SEASON_AUTO_CYCLE = [
+            { key: "spring", label: "🌱 Vår" },
+            { key: "summer", label: "☀️ Sommar" },
+            { key: "autumn", label: "🍂 Höst" }
+        ];
+        let _seasonAutoCycleIndex = -1;
+        let _seasonAutoCycleTimer = null;
+
+        function setVisualSeasonTheme(seasonObj) {
+            if (!seasonObj) return;
+            document.body.dataset.visualSeason = seasonObj.key;
+            const banner = document.getElementById("canvasSeasonBanner");
+            if (banner) {
+                banner.textContent = seasonObj.label;
+            }
+        }
+
+        function startSeasonAutoTransition() {
+            if (_seasonAutoCycleTimer) return;
+            _seasonAutoCycleTimer = setInterval(() => {
+                _seasonAutoCycleIndex = (_seasonAutoCycleIndex + 1) % SEASON_AUTO_CYCLE.length;
+                setVisualSeasonTheme(SEASON_AUTO_CYCLE[_seasonAutoCycleIndex]);
+            }, 45000);
+        }
+
         function applyMondayVisualSeason(dateObj = new Date()) {
             const mondayKey = getMondayIsoDateKey(dateObj);
             const season = getMondaySeasonTheme(dateObj);
             const prevMondayKey = document.body.dataset.mondayWeekKey || "";
             document.body.dataset.mondayWeekKey = mondayKey;
-            document.body.dataset.visualSeason = season.key;
-            const banner = document.getElementById("canvasSeasonBanner");
-            if (banner) {
-                banner.textContent = season.label;
+            if (_seasonAutoCycleIndex === -1) {
+                const idx = SEASON_AUTO_CYCLE.findIndex(s => s.key === season.key);
+                _seasonAutoCycleIndex = idx >= 0 ? idx : 0;
+                setVisualSeasonTheme(SEASON_AUTO_CYCLE[_seasonAutoCycleIndex]);
             }
+            startSeasonAutoTransition();
             if (prevMondayKey && prevMondayKey !== mondayKey && typeof window.checkMondaySeasonAndWeekRollover === "function") {
                 window.checkMondaySeasonAndWeekRollover(true);
             }
