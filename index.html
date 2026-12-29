@@ -595,54 +595,84 @@
     </style>
 
 <style id="v5-season-themes">
-  /* Standard / Sommar (blå) */
-  body,
-  body[data-visual-season="summer"] {
-    --season-banner-bg: rgba(14, 116, 144, 0.42);
-    --season-banner-border: rgba(56, 189, 248, 0.8);
-    --season-banner-text: #bae6fd;
-  }
-  body[data-visual-season="summer"] button[onclick="openBiotopModal()"] {
-    background-color: #0284c7 !important;
-    border-color: #38bdf8 !important;
-    color: #f0f9ff !important;
-  }
-
-  /* Vår (grön) */
+  /* === VÅR – Blått tema (Kyligt vårvatten, isblått & klarblå vårhimmel) === */
   body[data-visual-season="spring"] {
-    --season-banner-bg: rgba(20, 83, 45, 0.62);
-    --season-banner-border: rgba(74, 222, 128, 0.85);
-    --season-banner-text: #bbf7d0;
+    --sfs-blue: #0284c7;
+    --sfs-blue-dark: #06b6d4;
+    --sfs-blue-deep: #0f2333;
+    --sfs-black: #0a1622;
+    --sfs-ice: #e0f2fe;
+    --sfs-ice-muted: #7dd3fc;
+    --season-banner-bg: rgba(15, 35, 51, 0.88);
+    --season-banner-border: rgba(56, 189, 248, 0.85);
+    --season-banner-text: #e0f2fe;
+  }
+  body[data-visual-season="spring"] header {
+    background: linear-gradient(90deg, #0a1622 0%, #0f2333 55%, #0a1622 100%) !important;
+    border-bottom-color: #38bdf8 !important;
   }
   body[data-visual-season="spring"] button[onclick="openBiotopModal()"] {
-    background-color: #15803d !important;
-    border-color: #4ade80 !important;
-    color: #f0fdf4 !important;
+    background-color: #0284c7 !important;
+    border-color: #38bdf8 !important;
+    color: #e0f2fe !important;
   }
 
-  /* Höst (orange) */
+  /* === SOMMAR – Grönt tema (Frodig sommargrönska, smaragd & lövverk) === */
+  body,
+  body[data-visual-season="summer"] {
+    --sfs-blue: #22c55e;
+    --sfs-blue-dark: #15803d;
+    --sfs-blue-deep: #102a1a;
+    --sfs-black: #07170e;
+    --sfs-ice: #dcfce7;
+    --sfs-ice-muted: #84cc16;
+    --season-banner-bg: rgba(16, 42, 26, 0.88);
+    --season-banner-border: rgba(34, 197, 94, 0.85);
+    --season-banner-text: #dcfce7;
+  }
+  body[data-visual-season="summer"] header {
+    background: linear-gradient(90deg, #07170e 0%, #102a1a 55%, #07170e 100%) !important;
+    border-bottom-color: #22c55e !important;
+  }
+  body[data-visual-season="summer"] button[onclick="openBiotopModal()"] {
+    background-color: #15803d !important;
+    border-color: #22c55e !important;
+    color: #dcfce7 !important;
+  }
+
+  /* === HÖST – Orange tema (Eldig höstglöd, bärnsten, pumpa & rost) === */
   body[data-visual-season="autumn"] {
-    --season-banner-bg: rgba(154, 52, 18, 0.62);
-    --season-banner-border: rgba(251, 146, 60, 0.85);
-    --season-banner-text: #fed7aa;
+    --sfs-blue: #f97316;
+    --sfs-blue-dark: #ea580c;
+    --sfs-blue-deep: #2a170f;
+    --sfs-black: #160b06;
+    --sfs-ice: #ffedd5;
+    --sfs-ice-muted: #f59e0b;
+    --season-banner-bg: rgba(42, 23, 15, 0.88);
+    --season-banner-border: rgba(249, 115, 22, 0.85);
+    --season-banner-text: #ffedd5;
+  }
+  body[data-visual-season="autumn"] header {
+    background: linear-gradient(90deg, #160b06 0%, #2a170f 55%, #160b06 100%) !important;
+    border-bottom-color: #f97316 !important;
   }
   body[data-visual-season="autumn"] button[onclick="openBiotopModal()"] {
-    background-color: #c2410c !important;
-    border-color: #fb923c !important;
-    color: #fff7ed !important;
+    background-color: #ea580c !important;
+    border-color: #f97316 !important;
+    color: #ffedd5 !important;
   }
 
-  /* Vinter / Tidig vår (isblå) */
+  /* Vinter / Tidig vår (isblå fallback) */
   body[data-visual-season="winter"] {
-    --season-banner-bg: rgba(30, 58, 138, 0.55);
-    --season-banner-border: rgba(147, 197, 253, 0.8);
-    --season-banner-text: #dbeafe;
+    --season-banner-bg: rgba(15, 35, 51, 0.82);
+    --season-banner-border: rgba(56, 189, 248, 0.8);
+    --season-banner-text: #e0f2fe;
   }
 
   #canvasSeasonBanner {
-    background-color: var(--season-banner-bg, rgba(14, 116, 144, 0.42));
-    border-color: var(--season-banner-border, rgba(56, 189, 248, 0.8));
-    color: var(--season-banner-text, #bae6fd);
+    background-color: var(--season-banner-bg, rgba(16, 42, 26, 0.88));
+    border-color: var(--season-banner-border, rgba(34, 197, 94, 0.85));
+    color: var(--season-banner-text, #dcfce7);
     transition: background-color 1.4s ease, border-color 1.4s ease, color 1.4s ease;
   }
   body,
@@ -650,42 +680,6 @@
   #gameContainer,
   button[onclick="openBiotopModal()"] {
     transition: background-color 1.4s ease, border-color 1.4s ease, color 1.4s ease, box-shadow 1.4s ease;
-  }
-  body[data-visual-season="spring"] {
-    --sfs-blue: #2e8b57;
-    --sfs-blue-dark: #1d5c3a;
-    --sfs-blue-deep: #0f2e1d;
-    --sfs-black: #07160e;
-    --sfs-ice: #e8f8ee;
-    --sfs-ice-muted: #9fd8b5;
-  }
-  body[data-visual-season="summer"] {
-    --sfs-blue: #3f7ead;
-    --sfs-blue-dark: #254f73;
-    --sfs-blue-deep: #13283c;
-    --sfs-black: #09131d;
-    --sfs-ice: #eaf4fb;
-    --sfs-ice-muted: #9bc1df;
-  }
-  body[data-visual-season="autumn"] {
-    --sfs-blue: #c25927;
-    --sfs-blue-dark: #7c3515;
-    --sfs-blue-deep: #3a1a0b;
-    --sfs-black: #170b05;
-    --sfs-ice: #fff1e6;
-    --sfs-ice-muted: #e6b48e;
-  }
-  body[data-visual-season="spring"] header {
-    background: linear-gradient(90deg, #091d12 0%, #1b4d32 55%, #091d12 100%) !important;
-    border-bottom-color: #2e8b57 !important;
-  }
-  body[data-visual-season="summer"] header {
-    background: linear-gradient(90deg, #0b1926 0%, #1d4466 55%, #0b1926 100%) !important;
-    border-bottom-color: #3f7ead !important;
-  }
-  body[data-visual-season="autumn"] header {
-    background: linear-gradient(90deg, #1d0d06 0%, #6b2d12 55%, #1d0d06 100%) !important;
-    border-bottom-color: #c25927 !important;
   }
   .v5-sfs-logo {
     width: 112px;
@@ -5280,9 +5274,9 @@
         function getGameWeekSeasonByNumber(weekNum) {
             const w = Math.max(1, Number(weekNum) || 1);
             const mod = (w - 1) % 3;
-            if (mod === 0) return { key: "spring", label: "🌱 Vår (V1)", weekCycle: 1 };
-            if (mod === 1) return { key: "summer", label: "☀️ Sommar (V2)", weekCycle: 2 };
-            return { key: "autumn", label: "🍂 Höst (V3)", weekCycle: 3 };
+            if (mod === 0) return { key: "spring", label: "🌱 Vår", weekCycle: 1 };
+            if (mod === 1) return { key: "summer", label: "☀️ Sommar", weekCycle: 2 };
+            return { key: "autumn", label: "🍂 Höst", weekCycle: 3 };
         }
         window.getGameWeekSeasonByNumber = getGameWeekSeasonByNumber;
 
@@ -5313,9 +5307,9 @@
         }
 
         const SEASON_CYCLE_BY_WEEK = {
-            spring: { key: "spring", label: "🌱 Vår (V1)", weekCycle: 1 },
-            summer: { key: "summer", label: "☀️ Sommar (V2)", weekCycle: 2 },
-            autumn: { key: "autumn", label: "🍂 Höst (V3)", weekCycle: 3 }
+            spring: { key: "spring", label: "🌱 Vår", weekCycle: 1 },
+            summer: { key: "summer", label: "☀️ Sommar", weekCycle: 2 },
+            autumn: { key: "autumn", label: "🍂 Höst", weekCycle: 3 }
         };
 
         function setVisualSeasonTheme(seasonObj) {
@@ -7599,7 +7593,7 @@
             <p class="text-[11px] text-stone-300 leading-relaxed">
                 Välj din utrustning i menyn, tänk på vad du vill fiska när du väljer. Flugorna spelar också en viss roll i vad du kan lura till hugg. Här samarbetar du med andra fiskare längs med vattnet för att skapa en trivsam miljö för fisken. Det finns även arter som inte bör vara i ett vattensystem med lax och öring, tänk på hur dessa hanteras. Bygg upp en trivsam miljö för att locka större individer!
 
-                7-dagars säsongsvecka (styrs av vecka, ej månad): 1 = Vår (Grön), 2 = Sommar (Blå), 3 = Höst (Orange).
+                7-dagars säsongsvecka (styrs av vecka, ej månad): 1 = Vår (Blå), 2 = Sommar (Grön), 3 = Höst (Orange).
             </p>
         </div>
     </div>
@@ -7610,9 +7604,9 @@
   // 7-dagars säsongsvecka: Vecka 1 = Vår, Vecka 2 = Sommar, Vecka 3 = Höst (ingen månadsstyrning)
   const V5_SEASON_ORDER = ['spring', 'summer', 'autumn'];
   const V5_FLY_DYNAMICS = {
-    spring: { label: 'Vår (V1)', tip: 'Nymf & större flugor i svalt vårvatten' },
-    summer: { label: 'Sommar (V2)', tip: 'Torrfluga & mindre flugor i sommarvatten' },
-    autumn: { label: 'Höst (V3)', tip: 'Blandade flugstorlekar i höstvatten' }
+    spring: { label: 'Vår', tip: 'Nymf & större flugor i svalt vårvatten' },
+    summer: { label: 'Sommar', tip: 'Torrfluga & mindre flugor i sommarvatten' },
+    autumn: { label: 'Höst', tip: 'Blandade flugstorlekar i höstvatten' }
   };
 
   window.getVisualSeasonV5 = function(dateObj = new Date()) {
