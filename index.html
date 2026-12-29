@@ -332,6 +332,10 @@
             overflow: hidden !important;
             box-sizing: border-box !important;
         }
+        #loadingOverlay.hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
 
         [id$="Modal"] {
             position: fixed !important;
@@ -5283,7 +5287,6 @@
             if (prevMondayKey && prevMondayKey !== mondayKey && typeof window.checkMondaySeasonAndWeekRollover === "function") {
                 window.checkMondaySeasonAndWeekRollover(true);
             }
-        }
         }
 
         function updateUI() {
