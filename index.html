@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Säveån Open World v4</title>
+    <title>Säveån Open World v1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- === 1. ANIMATIONER & LAYOUT-STILAR === -->
     <style>
@@ -308,16 +308,31 @@
             box-shadow: 0 0 24px rgba(63, 126, 173, 0.25) !important;
         }
     
-        /* === GLOBAL MODAL VIEWPORT CENTERING & MOBILE NO-SCROLL FIT === */
+        /* === GLOBAL MODAL SYSTEM: MODERN, CLEAN & SMOOTH MOBILE SCROLLING === */
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modalCardIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        body.modal-open {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+        }
+
         #loadingOverlay {
             position: fixed !important;
             inset: 0 !important;
             width: 100vw !important;
             height: 100dvh !important;
-            padding: 1rem !important;
+            padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)) !important;
             overflow: hidden !important;
             box-sizing: border-box !important;
         }
+
         [id$="Modal"] {
             position: fixed !important;
             inset: 0 !important;
@@ -326,83 +341,185 @@
             z-index: 90;
             align-items: center !important;
             justify-content: center !important;
-            padding: 0.375rem !important;
-            overflow: hidden !important;
+            padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)) !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            -webkit-overflow-scrolling: touch !important;
+            overscroll-behavior: contain !important;
             box-sizing: border-box !important;
+            background-color: rgba(4, 10, 18, 0.78) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
         }
         [id$="Modal"]:not(.hidden) {
             display: flex !important;
+            animation: modalFadeIn 0.16s ease-out;
         }
+
         [id$="Modal"] > div {
-            max-height: 95dvh !important;
-            max-width: calc(100vw - 0.75rem) !important;
+            width: 100% !important;
+            max-width: min(32rem, calc(100vw - 1.5rem)) !important;
+            max-height: min(90dvh, 90vh) !important;
             margin: auto !important;
-            overflow: hidden !important;
+            padding: 1rem 1.05rem !important;
+            border-radius: 1.1rem !important;
+            border: 1px solid rgba(110, 175, 224, 0.24) !important;
+            background: linear-gradient(180deg, rgba(16, 32, 48, 0.98) 0%, rgba(10, 20, 32, 0.98) 100%) !important;
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            -webkit-overflow-scrolling: touch !important;
+            overscroll-behavior: contain !important;
+            touch-action: pan-y !important;
             box-sizing: border-box !important;
             display: flex !important;
             flex-direction: column !important;
+            gap: 0.65rem !important;
+            animation: modalCardIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(110, 175, 224, 0.4) transparent;
         }
-        /* Compact sizing for mobile portrait & short landscape screens */
-        @media (max-height: 520px), (max-width: 640px) {
+
+        [id$="Modal"] > div::-webkit-scrollbar,
+        #flyList::-webkit-scrollbar,
+        #highscoreSalmonList::-webkit-scrollbar,
+        #highscoreTroutList::-webkit-scrollbar,
+        #profilePbList::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        [id$="Modal"] > div::-webkit-scrollbar-track,
+        #flyList::-webkit-scrollbar-track,
+        #highscoreSalmonList::-webkit-scrollbar-track,
+        #highscoreTroutList::-webkit-scrollbar-track,
+        #profilePbList::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        [id$="Modal"] > div::-webkit-scrollbar-thumb,
+        #flyList::-webkit-scrollbar-thumb,
+        #highscoreSalmonList::-webkit-scrollbar-thumb,
+        #highscoreTroutList::-webkit-scrollbar-thumb,
+        #profilePbList::-webkit-scrollbar-thumb {
+            background: rgba(110, 175, 224, 0.38);
+            border-radius: 9999px;
+        }
+
+        /* Clean typography & touch-friendly buttons inside modals */
+        [id$="Modal"] h3 {
+            font-size: 0.98rem !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.01em !important;
+            line-height: 1.25 !important;
+            color: #eef6fc !important;
+        }
+        [id$="Modal"] button {
+            min-height: 36px;
+            border-radius: 0.7rem !important;
+            font-size: 0.8rem !important;
+            line-height: 1.2 !important;
+            transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+        }
+        [id$="Modal"] button:active {
+            transform: scale(0.98);
+        }
+
+        /* Smooth scrollable inner lists */
+        #flyList,
+        #highscoreSalmonList,
+        #highscoreTroutList,
+        #profilePbList {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            -webkit-overflow-scrolling: touch !important;
+            overscroll-behavior: contain !important;
+            touch-action: pan-y !important;
+            padding-right: 2px !important;
+        }
+        #flyList {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            gap: 0.45rem !important;
+            max-height: 58dvh !important;
+        }
+        #flyList > div {
+            padding: 0.6rem 0.75rem !important;
+            border-radius: 0.75rem !important;
+        }
+        #highscoreSalmonList,
+        #highscoreTroutList,
+        #profilePbList {
+            max-height: 52dvh !important;
+        }
+
+        /* Portrait mobile refinements */
+        @media (orientation: portrait) and (max-width: 640px) {
             [id$="Modal"] > div {
-                padding: 0.5rem 0.65rem !important;
-                gap: 0.3rem !important;
-                border-radius: 0.875rem !important;
-            }
-            [id$="Modal"] h3 {
-                font-size: 0.8rem !important;
-                line-height: 1.15 !important;
-            }
-            [id$="Modal"] button {
-                padding-top: 0.32rem !important;
-                padding-bottom: 0.32rem !important;
-                font-size: 0.7rem !important;
+                max-width: calc(100vw - 1.25rem) !important;
+                max-height: 88dvh !important;
+                padding: 0.9rem 0.95rem !important;
             }
             #flyList {
-                display: grid !important;
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 0.25rem !important;
-                max-height: none !important;
-                overflow: hidden !important;
+                max-height: 56dvh !important;
             }
-            #flyList > div {
-                padding: 0.3rem 0.4rem !important;
-                gap: 0.15rem !important;
+            #highscoreModal > div {
+                max-width: calc(100vw - 1rem) !important;
+            }
+            #tangleCanvas, #driftCanvas {
+                height: 10.5rem !important;
+            }
+            #rulesModal img.v5-sfs-logo, #rulesModal .rules-logo {
+                max-height: 56px !important;
+                width: auto !important;
+            }
+        }
+
+        /* Landscape mobile refinements (wider, shorter screens) */
+        @media (orientation: landscape) and (max-height: 540px) {
+            [id$="Modal"] {
+                padding: max(0.45rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.45rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)) !important;
+            }
+            [id$="Modal"] > div {
+                max-width: min(44rem, calc(100vw - 1.5rem)) !important;
+                max-height: 92dvh !important;
+                padding: 0.7rem 0.9rem !important;
+                gap: 0.45rem !important;
+                border-radius: 0.95rem !important;
+            }
+            #flyList {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                max-height: 62dvh !important;
+                gap: 0.4rem !important;
             }
             #biotopModalCard > div.flex.flex-col {
                 display: grid !important;
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 0.25rem !important;
+                gap: 0.45rem !important;
             }
             #biotopModalCard > div.flex.flex-col > div:last-child {
                 grid-column: span 2 / span 2 !important;
             }
-            #biotopModalCard > div.flex.flex-col > div {
-                padding: 0.32rem 0.45rem !important;
-            }
-            #adminToolsView {
+            #adminToolsView:not(.hidden) {
                 display: grid !important;
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 0.25rem !important;
+                gap: 0.4rem !important;
             }
-            #adminToolsView.hidden {
-                display: none !important;
-            }
-            #highscoreSalmonList, #highscoreTroutList, #profilePbList {
-                max-height: 36dvh !important;
-                overflow-y: auto !important;
+            #highscoreSalmonList,
+            #highscoreTroutList,
+            #profilePbList {
+                max-height: 54dvh !important;
             }
             #flowGridContainer button {
-                height: 2rem !important;
+                height: 2.25rem !important;
             }
             #tangleCanvas, #driftCanvas {
-                height: 8.5rem !important;
+                height: 8.75rem !important;
             }
             #rulesModal img.v5-sfs-logo, #rulesModal .rules-logo {
                 max-height: 44px !important;
                 width: auto !important;
             }
         }
+
         #customAlertModal { z-index: 120 !important; }
         #levelUpBannerModal { z-index: 115 !important; }
         #rulesModal { z-index: 110 !important; }
@@ -807,7 +924,7 @@
                     </h3>
                     <div class="river-bigfish-bar">
                         <span id="riverBigFishBadge" class="bigfish-status-badge is-pending">Stor fisk – mer åtgärder</span>
-                        <span id="completedStretchesCounter" class="stretch-progress-pill">0/7 sträckor</span>
+                        <span id="completedStretchesCounter" class="stretch-progress-pill">0/8 sträckor</span>
                     </div>
                 </div>
                 <div id="biotopRequirementChecklist" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5"></div>
@@ -1072,7 +1189,7 @@
             window.currentAuthUid = user ? user.uid : null;
         });
 
-        // --- 8B. SÄSONGSBERÄKNING (ENDAST JÄMNA VECKOR VAR 14:E DAG: 44, 46, 48...) ---
+        // --- 8B. SÄSONGSBERÄKNING (7-DAGARS SÄSONGER: VARJE ISO-VECKA) ---
         let highscoreCache = { key: "", ts: 0, rows: [] };
         function invalidateHighscoreCache() {
             highscoreCache.ts = 0;
@@ -1080,11 +1197,8 @@
         window.invalidateHighscoreCache = invalidateHighscoreCache;
 
         function snapWeekToEven14DaySeason(year, weekNum) {
-            const yr = Number(year) || 2026;
-            let wk = Math.max(2, Math.min(52, Number(weekNum) || 44));
-            if (wk % 2 !== 0) {
-                wk = wk - 1;
-            }
+            const yr = Number(year) || new Date().getUTCFullYear();
+            const wk = Math.max(1, Math.min(53, Number(weekNum) || 1));
             return `${yr}-W${String(wk).padStart(2, "0")}`;
         }
 
@@ -1126,25 +1240,17 @@
 
         function getEvenWeekSeasonInfo(dateObj = new Date()) {
             const weekInfo = getIsoWeekInfo(dateObj);
-            const mondayUtc = getMondayUtcForDate(dateObj);
-            const isEvenWeek = weekInfo.week % 2 === 0;
-
-            const startMondayUtc = isEvenWeek
-                ? mondayUtc
-                : new Date(mondayUtc.getTime() - 7 * 86400000);
-            const startInfo = getIsoWeekInfo(startMondayUtc);
-            const evenSeasonId = snapWeekToEven14DaySeason(startInfo.year, startInfo.week);
-            const evenWeekNum = Number(evenSeasonId.split("-W")[1]);
+            const seasonId = snapWeekToEven14DaySeason(weekInfo.year, weekInfo.week);
 
             return {
-                seasonId: evenSeasonId,
-                activeWeeks: [evenSeasonId],
-                startWeek: evenWeekNum,
-                endWeek: evenWeekNum,
-                isEvenWeek,
+                seasonId,
+                activeWeeks: [seasonId],
+                startWeek: weekInfo.week,
+                endWeek: weekInfo.week,
+                isEvenWeek: weekInfo.week % 2 === 0,
                 isMonday: weekInfo.isoDay === 1,
                 currentWeek: weekInfo.week,
-                year: startInfo.year
+                year: weekInfo.year
             };
         }
         window.getEvenWeekSeasonInfo = getEvenWeekSeasonInfo;
@@ -1163,12 +1269,13 @@
             const m = norm.match(/^(\d{4})-W(\d{2})$/);
             if (!m) return [];
             const year = Number(m[1]);
-            const evenWeek = Number(m[2]);
-            const prevEvenWeek = evenWeek - 2;
-            if (prevEvenWeek < 2) {
-                return [`${year - 1}-W52`];
+            const week = Number(m[2]);
+            if (week > 1) {
+                return [`${year}-W${String(week - 1).padStart(2, "0")}`];
             }
-            return [`${year}-W${String(prevEvenWeek).padStart(2, "0")}`];
+            const dec28 = new Date(Date.UTC(year - 1, 11, 28));
+            const lastWeekInfo = getIsoWeekInfo(dec28);
+            return [`${lastWeekInfo.year}-W${String(lastWeekInfo.week).padStart(2, "0")}`];
         }
         window.getPreviousSeasonWeeks = getPreviousSeasonWeeks;
 
@@ -1234,7 +1341,7 @@
 
             const cacheKey = `${queryKeys.join(",")}|${maxDocs}`;
             const now = Date.now();
-            if (highscoreCache.key === cacheKey && (now - highscoreCache.ts) < 5000) {
+            if (highscoreCache.key === cacheKey && (now - highscoreCache.ts) < 180000) {
                 return highscoreCache.rows;
             }
 
@@ -1267,12 +1374,12 @@
 
                 // Fallback om äldre fångster i nuvarande säsong saknar standardformat på seasonId/week
                 if (mergedMap.size === 0) {
-                    const fallbackSnap = await getDocs(collection(db, "highscores"));
+                    const fallbackSnap = await getDocs(query(collection(db, "highscores"), orderBy("timestamp", "desc"), limit(150)));
                     fallbackSnap.forEach(d => addDocRow(d.id, d.data()));
                 }
             } catch (e) {
                 console.warn("Fallback-hämtning av highscores:", e);
-                const fallbackSnap = await getDocs(collection(db, "highscores")).catch(() => null);
+                const fallbackSnap = await getDocs(query(collection(db, "highscores"), orderBy("timestamp", "desc"), limit(150))).catch(() => null);
                 if (fallbackSnap) {
                     fallbackSnap.forEach(d => addDocRow(d.id, d.data()));
                 }
@@ -1324,6 +1431,14 @@
             const explicitPrev = normalizeSeasonKey(previousSeasonId || "");
             const expectedPrev = getPreviousSeasonWeeks(normCurr)[0] || "";
             const normPrev = explicitPrev || statePrev || expectedPrev;
+
+            // Tidigt avbrott för att spara Firebase-läsningar: om nuvarande säsong redan är aktiv krävs ingen full skanning
+            try {
+                if (statePrev && statePrev === normCurr) {
+                    localStorage.setItem('savean_last_season_reset_checked', normCurr);
+                    return { skipped: true, reason: "already_current_season", seasonId: normCurr };
+                }
+            } catch (_) {}
 
             const [allSnap, archiveSnap, pbSnap, hofAllSnap] = await Promise.all([
                 getDocs(collection(db, "highscores")).catch(() => null),
@@ -1509,6 +1624,11 @@
         async function runAutoSeasonRolloverIfNeeded() {
             await ensureAnonymousAuth();
             const sInfo = getEvenWeekSeasonInfo(new Date());
+            try {
+                if (localStorage.getItem('savean_last_season_reset_checked') === sInfo.seasonId) {
+                    return { skipped: true, reason: "local_cache", seasonId: sInfo.seasonId };
+                }
+            } catch (_) {}
             const stateSnap = await getDoc(doc(db, "global", "season_state")).catch(() => null);
             const prevId = stateSnap && stateSnap.exists() ? normalizeSeasonKey(stateSnap.data()?.lastSeasonId || "") : "";
             return window.runEvenWeekMondayResetIfNeeded(prevId, sInfo.seasonId);
@@ -1829,7 +1949,6 @@
                 fly: item.fly,
                 equipment: item.equipment || "Standard",
                 zone: item.zone,
-                week: item.seasonId,
                 seasonId: item.seasonId,
                 timestamp: item.timestamp
             }, { merge: true });
@@ -2111,48 +2230,20 @@
                 }
             };
 
+            // Direktuppslag på 1 dokument i stället för 3 fulla collection-skanningar
             try {
-                const pbSnap = await getDocs(collection(db, "player_pbs"));
-                pbSnap.forEach(d => {
-                    const data = d.data() || {};
-                    let decodedId = d.id;
-                    try { decodedId = decodeURIComponent(d.id); } catch (_) {}
-                    const docAngler = String(data.angler || decodedId || "").trim().toLowerCase();
-                    if (docAngler === targetLower && data.records && typeof data.records === "object") {
+                const pbDocId = encodeURIComponent(targetLower);
+                const pbDocSnap = await getDoc(doc(db, "player_pbs", pbDocId)).catch(() => null);
+                if (pbDocSnap && pbDocSnap.exists()) {
+                    const data = pbDocSnap.data() || {};
+                    if (data.records && typeof data.records === "object") {
                         for (const spKey of Object.keys(data.records)) {
                             addPb(spKey, getFishMetric(data.records[spKey]));
                         }
                     }
-                });
+                }
             } catch (e) {
                 console.warn("Kunde inte läsa player_pbs:", e);
-            }
-
-            try {
-                const allSnap = await getDocs(collection(db, "highscores"));
-                allSnap.forEach(d => {
-                    const data = d.data() || {};
-                    if (String(data.angler || "").trim().toLowerCase() === targetLower) {
-                        addPb(data.species, getFishMetric(data));
-                    }
-                });
-            } catch (e) {
-                console.warn("Kunde inte läsa highscores för PB:", e);
-            }
-
-            try {
-                const hofSnap = await getDocs(collection(db, "hall_of_fame"));
-                hofSnap.forEach(d => {
-                    const data = d.data() || {};
-                    if (data.salmon && String(data.salmon.angler || "").trim().toLowerCase() === targetLower) {
-                        addPb("Lax", data.salmon.size);
-                    }
-                    if (data.trout && String(data.trout.angler || "").trim().toLowerCase() === targetLower) {
-                        addPb("Öring", data.trout.size);
-                    }
-                });
-            } catch (e) {
-                console.warn("Kunde inte läsa hall_of_fame för PB:", e);
             }
 
             return pbs;
@@ -2177,11 +2268,22 @@
         window.savePlayerStateToFirebase = async function(anglerName, stateData) {
             try {
                 const evenSeason = normalizeSeasonKey(getCurrentWeekKey());
+                const todayKey = (typeof getLocalDateString === "function") ? getLocalDateString() : "";
+                const sanitized = { ...(stateData || {}) };
+                // Ta bort globala världsfält som inte ska ligga i spelardokumentet
+                delete sanitized.zones;
+                delete sanitized.shared;
+                delete sanitized.laddersFixed;
+                // Rensa gamla datum i completedMiniGames så dokumentet inte växer oändligt
+                if (sanitized.completedMiniGames && typeof sanitized.completedMiniGames === "object" && todayKey) {
+                    const todayMini = sanitized.completedMiniGames[todayKey];
+                    sanitized.completedMiniGames = todayMini ? { [todayKey]: todayMini } : {};
+                }
                 const payload = {
                     name: anglerName,
-                    seasonId: normalizeSeasonKey(stateData?.seasonId || evenSeason),
+                    seasonId: normalizeSeasonKey(sanitized.seasonId || evenSeason),
                     lastActive: new Date().toISOString(),
-                    ...stateData
+                    ...sanitized
                 };
                 payload.seasonId = normalizeSeasonKey(payload.seasonId || evenSeason);
                 pendingPlayerSyncState = { anglerName, payload };
@@ -2298,10 +2400,14 @@
         };
 
         let notifiedAnglers = new Set();
-        window.fetchGuestbook = async function() {
+        let _guestbookLastFetch = 0;
+        window.fetchGuestbook = async function(forceRefresh = false) {
             try {
+                const nowMs = Date.now();
+                if (!forceRefresh && (nowMs - _guestbookLastFetch) < 120000) return;
                 await ensureAnonymousAuth();
-                const querySnapshot = await getDocs(collection(db, "players"));
+                const querySnapshot = await getDocs(query(collection(db, "players"), limit(50)));
+                _guestbookLastFetch = nowMs;
                 const guestbookEl = document.getElementById('guestbookList');
                 if (querySnapshot.empty) {
                     guestbookEl.innerHTML = `<p class="text-stone-500 italic">Inga besökare än.</p>`;
@@ -2406,7 +2512,7 @@
                         }
                     }
                     const nextDamPts = Math.max(Number(cur.damPoints || 0), Number(worldData.damPoints || 0));
-                    const nextDamTarget = Number(worldData.damTarget ?? cur.damTarget ?? 10000);
+                    const nextDamTarget = Number(worldData.damTarget ?? cur.damTarget ?? 5000);
                     tx.set(docRef, {
                         population: worldData.population ?? cur.population ?? 55,
                         maxPop: Math.max(Number(cur.maxPop || 240), Number(worldData.maxPop || 240)),
@@ -4642,7 +4748,8 @@
                         gameWorld.shared.flowBonusDate = todayStr;
                         gameWorld.zones = createFreshZones();
 
-                        if (window.saveSharedWorld) {
+                        // Skydda pågående säsongs delade värld: nollställ bara här om själva världen bytte säsong
+                        if (didEvenWeekReset && window.saveSharedWorld) {
                             await window.saveSharedWorld({
                                 population: 55,
                                 maxPop: 240,
@@ -5275,7 +5382,7 @@
 
         function syncDamStateConsistency() {
             const s = gameWorld.shared;
-            const target = Number(s.damTarget) || 10000;
+            const target = Number(s.damTarget) || 5000;
             const pts = Math.max(0, Number(s.damPoints) || 0);
             s.damPoints = pts;
             s.damTarget = target;
@@ -5305,7 +5412,7 @@
                     cur.zones = cur.zones || {};
                     cur.zones[zoneKey] = zoneSnapshot;
                     cur.damPoints = Math.max(Number(cur.damPoints || 0), Number(damPts || 0));
-                    cur.damTarget = Number(cur.damTarget || damTgt || 10000);
+                    cur.damTarget = Number(cur.damTarget || damTgt || 5000);
                     cur.laddersFixed = Boolean(cur.laddersFixed || laddersFix || cur.damPoints >= cur.damTarget);
                     cur.maxPop = Math.max(Number(cur.maxPop || 240), Number(maxPopVal || 240));
                     if (extraUpdates && typeof extraUpdates === "object") {
@@ -5505,7 +5612,7 @@
                 if (window.updateSharedWorldTx) {
                     const updated = await window.updateSharedWorldTx((cur) => {
                         const prevPts = Number(cur.damPoints || 0);
-                        const tgt = Number(cur.damTarget || resultingTarget || 10000);
+                        const tgt = Number(cur.damTarget || resultingTarget || 5000);
                         const wasFixed = Boolean(cur.laddersFixed || prevPts >= tgt);
                         const nextPts = prevPts + contribution;
                         cur.damPoints = nextPts;
@@ -7253,6 +7360,11 @@
   };
 
   window.getVisualSeasonV5 = function() {
+    if (typeof window.getIsoWeekInfo === 'function') {
+      const info = window.getIsoWeekInfo(new Date());
+      const weekIndex = (info.year * 53) + info.week;
+      return V5_SEASON_ORDER[Math.abs(weekIndex) % V5_SEASON_ORDER.length];
+    }
     const idx = Math.floor(Date.now() / V5_WEEK_MS) % V5_SEASON_ORDER.length;
     return V5_SEASON_ORDER[idx];
   };
@@ -7273,5 +7385,28 @@
 })();
 </script>
 
+
+<script id="v5-modal-scroll-lock">
+(function() {
+  function syncModalBodyLock() {
+    const modals = document.querySelectorAll('[id$="Modal"]');
+    let anyOpen = false;
+    for (const m of modals) {
+      if (!m.classList.contains('hidden')) {
+        anyOpen = true;
+        break;
+      }
+    }
+    document.body.classList.toggle('modal-open', anyOpen);
+  }
+  const observer = new MutationObserver(syncModalBodyLock);
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[id$="Modal"]').forEach(function(m) {
+      observer.observe(m, { attributes: true, attributeFilter: ['class'] });
+    });
+    syncModalBodyLock();
+  });
+})();
+</script>
 </body>
 </html>
