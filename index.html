@@ -524,6 +524,53 @@
         #levelUpBannerModal { z-index: 115 !important; }
         #rulesModal { z-index: 110 !important; }
         #playerProfileModal { z-index: 105 !important; }
+        /* === KOMPAKT C&R-MODAL (LITEN & SMIDIG) === */
+        #welfareModal > div#welfareCard {
+            max-width: 260px !important;
+            padding: 0.65rem 0.75rem !important;
+            gap: 0.45rem !important;
+            border-radius: 0.9rem !important;
+        }
+        #welfareModal h3 {
+            font-size: 0.82rem !important;
+        }
+        #welfareModal button {
+            min-height: 30px !important;
+            padding: 0.35rem 0.55rem !important;
+            font-size: 0.72rem !important;
+            border-radius: 0.6rem !important;
+        }
+
+        /* === FLYTANDE "KAST SLUT"-TOAST MED ORANGE GLÖDANDE RAM === */
+        @keyframes orangeGlowToast {
+            0%, 100% {
+                box-shadow: 0 0 14px rgba(249, 115, 22, 0.75), 0 0 28px rgba(234, 88, 12, 0.42), inset 0 0 10px rgba(251, 146, 60, 0.18);
+            }
+            50% {
+                box-shadow: 0 0 22px rgba(251, 146, 60, 0.95), 0 0 40px rgba(249, 115, 22, 0.65), inset 0 0 14px rgba(253, 186, 116, 0.28);
+            }
+        }
+        .no-casts-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 160;
+            max-width: 280px;
+            width: calc(100% - 32px);
+            background: rgba(15, 23, 42, 0.96);
+            border: 2px solid rgb(251, 146, 60);
+            color: #ffedd5;
+            padding: 0.7rem 1rem;
+            border-radius: 0.95rem;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.35;
+            pointer-events: none;
+            animation: orangeGlowToast 0.9s ease-in-out infinite;
+            transition: opacity 0.25s ease;
+        }
     </style>
 
 <style id="v5-season-themes">
@@ -662,7 +709,7 @@
                 <button type="button" onclick="closePopulationModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-2 py-1">✕</button>
             </div>
             <div class="text-xs text-stone-300 space-y-2 leading-relaxed">
-                <p>Säveåns gemensamma fiskbestånd fluktuerar över tid på grund av naturslitage, fiskepress och hemtag av fisk. Varje dag har 5 kast och med <strong>Nästa dag</strong> kan du spela upp till 7 av 7 dagar (totalt 35 kast) per verkligt datum. Varje jämn vecka på måndag (v44, v46, v48...) återställs spelplanen och biotopvården, Hall of Fame uppdateras och säsongens highscore nollställs inför nästa 14-dagarsperiod – medan personliga rekord (PB), gästbok och all-time-rekord bevaras.</p>
+                <p>Säveåns gemensamma fiskbestånd fluktuerar över tid på grund av naturslitage, fiskepress och hemtag av fisk. Varje dag har 5 kast och med <strong>Nästa dag</strong> kan du spela upp till 7 av 7 dagar (totalt 35 kast) per verkligt datum. Varje måndag (ny vecka) återställs spelplanen och biotopvården, Hall of Fame uppdateras och säsongens highscore nollställs inför nästa 7-dagarsperiod – medan personliga rekord (PB), gästbok och all-time-rekord bevaras.</p>
 
             </div>
             <button type="button" onclick="closePopulationModal()" class="w-full bg-stone-800 hover:bg-stone-700 text-stone-200 py-2 rounded-xl text-xs font-semibold transition">Stäng tavlan</button>
@@ -1436,7 +1483,7 @@
             try {
                 if (statePrev && statePrev === normCurr) {
                     localStorage.setItem('savean_last_season_reset_checked', normCurr);
-                    return { skipped: true, reason: "already_current_season", seasonId: normCurr };
+                    return false;
                 }
             } catch (_) {}
 
@@ -1626,7 +1673,7 @@
             const sInfo = getEvenWeekSeasonInfo(new Date());
             try {
                 if (localStorage.getItem('savean_last_season_reset_checked') === sInfo.seasonId) {
-                    return { skipped: true, reason: "local_cache", seasonId: sInfo.seasonId };
+                    return false;
                 }
             } catch (_) {}
             const stateSnap = await getDoc(doc(db, "global", "season_state")).catch(() => null);
@@ -4411,6 +4458,27 @@
             }
         }
 
+
+        let noCastsToastTimer = null;
+        function showNoCastsToast(text) {
+            const existing = document.getElementById('noCastsFloatingToast');
+            if (existing) existing.remove();
+            if (noCastsToastTimer) clearTimeout(noCastsToastTimer);
+
+            const el = document.createElement('div');
+            el.id = 'noCastsFloatingToast';
+            el.className = 'no-casts-toast';
+            el.innerText = text;
+            document.body.appendChild(el);
+
+            noCastsToastTimer = setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    if (el && el.parentNode) el.remove();
+                }, 260);
+            }, 2000);
+        }
+
         function showCustomAlert(text, title = "Meddelande") {
             document.getElementById('customAlertTitle').innerHTML = `<span>💬</span> ${title}`;
             document.getElementById('customAlertText').innerText = text;
@@ -4676,7 +4744,8 @@
                 let didEvenWeekReset = false;
 
                 if (window.runEvenWeekMondayResetIfNeeded) {
-                    didEvenWeekReset = await window.runEvenWeekMondayResetIfNeeded(prevSeasonId, evenSeasonId);
+                    const resetRes = await window.runEvenWeekMondayResetIfNeeded(prevSeasonId, evenSeasonId);
+                    didEvenWeekReset = (resetRes === true);
                 }
 
                 if (window.loadSharedWorld) {
@@ -4767,7 +4836,7 @@
 
                         await window.savePlayerStateToFirebase(lockedAnglerName, gameWorld);
                         if (didEvenWeekReset) {
-                            showCustomAlert("🏆 Ny 14-dagarsperiod (jämn vecka)! Spelplan, biotopvård, bestånd och säsongs-XP är återställda för ny progression.", "Ny Säsong");
+                            showCustomAlert("🏆 Ny 7-dagarsperiod (ny vecka)! Spelplan, biotopvård, bestånd och säsongs-XP är återställda för ny progression.", "Ny Säsong");
                         }
                     } else if (lastDate === todayStr) {
                         gameWorld.seasonId = evenSeasonId;
@@ -6389,7 +6458,7 @@
             }
 
             if(gameWorld.castsRemaining <= 0) {
-                return showCustomAlert("Du har inga kast kvar idag! Klicka på 'Nästa dag'.", "Kast slut");
+                return showNoCastsToast("Du har inga kast kvar idag! Klicka på 'Nästa dag'.");
             }
 
             let distToTarget = Math.hypot(clickX - rodX, clickY - rodY);
