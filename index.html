@@ -546,6 +546,7 @@
         #rulesModal { z-index: 110 !important; }
         #playerProfileModal { z-index: 105 !important; }
         /* === KOMPAKT C&R-MODAL (LITEN & SMIDIG) === */
+        #welfareModal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
         #welfareModal > div#welfareCard {
             max-width: 260px !important;
             padding: 0.65rem 0.75rem !important;
@@ -1843,7 +1844,13 @@
             }
         }
 
-        async function scanAllSourcesForHofRecords() {
+        let _hofScanCache = null;
+        let _hofScanCacheTs = 0;
+        const _HOF_SCAN_TTL_MS = 3 * 60 * 1000;
+        async function scanAllSourcesForHofRecords(forceRefresh = false) {
+            if (!forceRefresh && _hofScanCache && (Date.now() - _hofScanCacheTs < _HOF_SCAN_TTL_MS)) {
+                return _hofScanCache;
+            }
             await ensureAnonymousAuth();
 
             const [hsSnap, archiveSnap, pbSnap, hofSnap] = await Promise.all([
@@ -2468,7 +2475,7 @@
                 }
                 await setDoc(doc(db, "players", anglerName), payload, { merge: true });
                 pendingPlayerSyncState = null;
-                window.fetchGuestbook();
+                // Borttagen automatisk fetchGuestbook() här för att undvika onödiga Firestore-läsningar vid varje synk
             } catch (e) {
                 console.error("Fel vid molnsynk:", e);
             }
