@@ -601,12 +601,7 @@
             user-select: none !important;
         }
 
-        /* Förhindra kladd & bakgrundsscroll när ett minispel/modal är öppet */
-        body.modal-open {
-            overflow: hidden !important;
-            overscroll-behavior: none !important;
-            touch-action: none !important;
-        }
+        /* body.modal-open hanteras av den globala modal-regeln ovan */
     </style>
 
 <style id="v5-season-themes">
@@ -4200,8 +4195,10 @@
         function applyOneTimePrestigeFix(rawPrestige, syncName) {
             const p = Number(rawPrestige) || 0;
             const fixFlagKey = "fff_one_time_prestige_to_2_done";
-            if (p > 10 && !localStorage.getItem(fixFlagKey)) {
-                localStorage.setItem(fixFlagKey, "1");
+            let alreadyFixed = false;
+            try { alreadyFixed = Boolean(localStorage.getItem(fixFlagKey)); } catch (_) {}
+            if (p > 10 && !alreadyFixed) {
+                try { localStorage.setItem(fixFlagKey, "1"); } catch (_) {}
                 if (syncName && window.savePlayerStateToFirebase) {
                     window.savePlayerStateToFirebase(syncName, { prestige: 2 });
                 }
@@ -4420,17 +4417,16 @@
         }, 3500);
 
         function isAnyModalOpen() {
-            return !document.getElementById('nameModal').classList.contains('hidden') ||
-                   !document.getElementById('playerProfileModal').classList.contains('hidden') ||
-                   !document.getElementById('customAlertModal').classList.contains('hidden') ||
-                   !document.getElementById('equipmentModal').classList.contains('hidden') ||
-                   !document.getElementById('populationModal').classList.contains('hidden') ||
-                   !document.getElementById('minigamesModal').classList.contains('hidden') ||
-                   !document.getElementById('adminModal').classList.contains('hidden') ||
-                   !document.getElementById('biotopModal').classList.contains('hidden') ||
-                   !document.getElementById('highscoreModal').classList.contains('hidden') ||
-                   !document.getElementById('welfareModal').classList.contains('hidden') ||
-                   !document.getElementById('flyModal').classList.contains('hidden');
+            const modalIds = [
+                'nameModal', 'playerProfileModal', 'customAlertModal',
+                'equipmentModal', 'populationModal', 'minigamesModal',
+                'adminModal', 'biotopModal', 'highscoreModal',
+                'welfareModal', 'flyModal', 'rulesModal'
+            ];
+            return modalIds.some(id => {
+                const el = document.getElementById(id);
+                return Boolean(el && !el.classList.contains('hidden'));
+            });
         }
 
         function toggleCustomDropdown() {
@@ -4522,10 +4518,24 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const profModal = document.getElementById('playerProfileModal');
-                if (profModal && !profModal.classList.contains('hidden')) {
-                    closePlayerProfileModal();
+            if (e.key !== 'Escape') return;
+            const closable = [
+                ['customAlertModal', closeCustomAlert],
+                ['playerProfileModal', closePlayerProfileModal],
+                ['rulesModal', closeRulesModal],
+                ['equipmentModal', closeEquipmentModal],
+                ['populationModal', closePopulationModal],
+                ['minigamesModal', closeMinigamesModal],
+                ['adminModal', closeAdminModal],
+                ['biotopModal', closeBiotopModal],
+                ['highscoreModal', closeHighscoreModal],
+                ['flyModal', closeFlyModal]
+            ];
+            for (const [id, fn] of closable) {
+                const el = document.getElementById(id);
+                if (el && !el.classList.contains('hidden') && typeof fn === 'function') {
+                    fn();
+                    break;
                 }
             }
         });
@@ -5681,7 +5691,6 @@
             return resolvedFixed;
         }
 
-        async 
         // --- LOKAL SÄKERHETSKOPIA FÖR BIOTOPVÅRD (MOTVERKAR ATT ÅTGÄRDER GLÖMS BORT) ---
         function getBiotopeBackupKey() {
             const sKey = (window.normalizeSeasonKey && window.getCurrentWeekKey)
@@ -5746,7 +5755,7 @@
         window.saveBiotopeLocalBackup = saveBiotopeLocalBackup;
         window.loadAndMergeBiotopeLocalBackup = loadAndMergeBiotopeLocalBackup;
 
-        function saveCurrentZoneBiotopeToCloud(extraUpdates = null) {
+        async function saveCurrentZoneBiotopeToCloud(extraUpdates = null) {
             syncDamStateConsistency();
             const zoneKey = currentZoneKey;
             const localZone = gameWorld.zones[zoneKey] || { gravels: [], boulders: [], nurseries: [] };
@@ -7656,7 +7665,7 @@
                         <div class="flex flex-wrap gap-1 mt-0.5">
                             ${f.sizes.map(sz => {
                                 let isSizeActive = isSelected && activeFly.size === sz;
-                                return `<button type="button" onclick="selectFly('${f.name}', '${f.category}', '${sz}')" class="px-2 py-0.5 rounded text-[10px] transition ${isSizeActive ? 'bg-amber-400 text-stone-950 font-extrabold' : badgeStyle + ' hover:bg-amber-400/20'}">${sz}</button>`;
+                                return `<button type="button" onclick="selectFly('${escapeJsAttr(f.name)}', '${escapeJsAttr(f.category)}', '${escapeJsAttr(sz)}')" class="px-2 py-0.5 rounded text-[10px] transition ${isSizeActive ? 'bg-amber-400 text-stone-950 font-extrabold' : badgeStyle + ' hover:bg-amber-400/20'}">${sz}</button>`;
                             }).join("")}
                         </div>
                     </div>
