@@ -1346,6 +1346,18 @@
             window.currentAuthUid = user ? user.uid : null;
         });
 
+        
+        // --- 8B-OPT: TTL-CACHE & IN-FLIGHT DEDUPLICERING FÖR LÄSNINGAR ---
+        const _sharedWorldCache = { data: null, ts: 0, inflight: null };
+        const _SHARED_WORLD_TTL_MS = 25000;
+        const _diaryCache = { ts: 0, inflight: null };
+        const _biotopeLogCache = { ts: 0, inflight: null };
+        function invalidateSharedWorldCache() {
+            _sharedWorldCache.ts = 0;
+            _sharedWorldCache.data = null;
+        }
+        window.invalidateSharedWorldCache = invalidateSharedWorldCache;
+
         // --- 8B. SÄSONGSBERÄKNING (7-DAGARS SÄSONGER: VARJE ISO-VECKA) ---
         let highscoreCache = { key: "", ts: 0, rows: [] };
         function invalidateHighscoreCache() {
@@ -2214,7 +2226,7 @@
             try {
                 await ensureAnonymousAuth();
                 const activeSeason = normalizeSeasonKey(getCurrentWeekKey());
-                const q = query(collection(db, "highscores"), orderBy("timestamp", "desc"), limit(30));
+                const q = query(collection(db, "highscores"), orderBy("timestamp", "desc"), limit(15));
                 const querySnapshot = await getDocs(q);
                 const logContainer = document.getElementById('catchLog');
                 if (!logContainer) return;
@@ -2645,13 +2657,24 @@
             }
         };
 
-        window.loadSharedWorld = async function() {
+        window.loadSharedWorld = async function(forceRefresh = false) {
             try {
-                await ensureAnonymousAuth();
-                const docRef = doc(db, "world_zones", "shared_savean");
-                const docSnap = await getDoc(docRef);
-                if (docSnap.exists()) {
-                    return docSnap.data();
+                const nowMs = Date.now();
+                if (!forceRefresh && _sharedWorldCache.data && (nowMs - _sharedWorldCache.ts) < _SHARED_WORLD_TTL_MS) {
+                    return _sharedWorldCache.data;
+                }
+                if (!forceRefresh && _sharedWorldCache.inflight) {
+                    return await _sharedWorldCache.inflight;
+                }
+                _sharedWorldCache.inflight = (async () => {
+                    await ensureAnonymousAuth();
+                    const docRef = doc(db, "world_zones", "shared_savean");
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        _sharedWorldCache.data = data;
+                        _sharedWorldCache.ts = Date.now();
+                        return data;
                 } else {
                     const defaultWorld = {
                         population: 55,
@@ -2667,11 +2690,15 @@
                         zones: {}
                     };
                     await setDoc(docRef, defaultWorld);
+                    _sharedWorldCache.data = defaultWorld;
+                    _sharedWorldCache.ts = Date.now();
                     return defaultWorld;
                 }
+                })().finally(() => { _sharedWorldCache.inflight = null; });
+                return await _sharedWorldCache.inflight;
             } catch (e) {
                 console.error("Fel vid laddning av gemensam värld:", e);
-                return null;
+                return _sharedWorldCache.data || null;
             }
         };
 
@@ -2738,6 +2765,8 @@
                     updated.seasonId = normalizeSeasonKey(updated.seasonId || getCurrentWeekKey());
                     updated.zones = updated.zones || {};
                     tx.set(docRef, updated, { merge: true });
+                    _sharedWorldCache.data = updated;
+                    _sharedWorldCache.ts = Date.now();
                     return updated;
                 });
             } catch (e) {
@@ -2769,7 +2798,7 @@
             try {
                 await ensureAnonymousAuth();
                 const activeSeason = normalizeSeasonKey(getCurrentWeekKey());
-                const q = query(collection(db, "biotope_logs"), orderBy("timestamp", "desc"), limit(30));
+                const q = query(collection(db, "biotope_logs"), orderBy("timestamp", "desc"), limit(15));
                 const querySnapshot = await getDocs(q);
                 const logContainer = document.getElementById('biotopeCloudLog');
 
