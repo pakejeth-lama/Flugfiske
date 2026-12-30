@@ -8215,6 +8215,56 @@
         }
       });
 
+           if (currentZoneKey === 'mannered') {
+                ctx.save();
+                const w = canvas.width;
+                const h = canvas.height;
+                const sandY = h * 0.30; // ~30% av canvasens höjd/yta längs övre stranden
+                const sandGrad = ctx.createLinearGradient(0, 0, 0, sandY);
+                sandGrad.addColorStop(0, '#e6c999');
+                sandGrad.addColorStop(0.72, '#d4b17e');
+                sandGrad.addColorStop(1, '#a68454');
+
+                ctx.fillStyle = sandGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(w, 0);
+                ctx.lineTo(w, sandY * 0.82);
+                ctx.bezierCurveTo(w * 0.72, sandY * 1.18, w * 0.34, sandY * 1.28, 0, sandY * 0.88);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (currentZoneKey === 'brittamaja') {
+                ctx.save();
+                const w = canvas.width;
+                const h = canvas.height;
+                const sandH = h * 0.30;
+                const sandW = w * 0.50; // 0.30 * 0.50 = 15% av canvasens yta
+                const sandGrad = ctx.createLinearGradient(0, h, sandW, h - sandH);
+                sandGrad.addColorStop(0, '#e6c999');
+                sandGrad.addColorStop(0.72, '#d4b17e');
+                sandGrad.addColorStop(1, '#a68454');
+
+                ctx.fillStyle = sandGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                ctx.lineTo(0, h - sandH * 0.85);
+                ctx.quadraticCurveTo(sandW * 0.65, h - sandH * 1.22, sandW, h);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.restore();
+            }
+
       // 10. Kastcirkel & fiskare
       if (!castLine && !placementMode) {
         const maxCastDist = getMaxCastDistance();
