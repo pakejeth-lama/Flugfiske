@@ -488,10 +488,6 @@
             #tangleCanvas, #driftCanvas {
                 height: 10.5rem !important;
             }
-            #rulesModal img.v5-sfs-logo, #rulesModal .rules-logo {
-                max-height: 56px !important;
-                width: auto !important;
-            }
         }
 
         /* Landscape mobile refinements (wider, shorter screens) */
@@ -534,10 +530,6 @@
             }
             #tangleCanvas, #driftCanvas {
                 height: 8.75rem !important;
-            }
-            #rulesModal img.v5-sfs-logo, #rulesModal .rules-logo {
-                max-height: 44px !important;
-                width: auto !important;
             }
         }
 
@@ -703,14 +695,6 @@
   #gameContainer,
   button[onclick="openBiotopModal()"] {
     transition: background-color 1.4s ease, border-color 1.4s ease, color 1.4s ease, box-shadow 1.4s ease;
-  }
-  .v5-sfs-logo {
-    width: 112px;
-    height: auto;
-    display: block;
-    margin: 0 auto 12px auto;
-    background: transparent !important;
-    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));
   }
 </style>
 
@@ -6611,34 +6595,43 @@
                     zState.playerPos = { x: clickX, y: clickY };
                     placementMode = null;
                     document.getElementById('modeBanner').classList.add('hidden');
+                    document.getElementById('castStatus').innerText = "Ny ståplats vald. Klicka i vattnet för att fiska!";
                     updateUI();
                     return;
                 }
 
-                gameWorld.points -= placementCost;
-                const placeLabel = placementMode === 'gravel' ? "Lekgrus" : (placementMode === 'boulder' ? "Ståndsten" : "Uppväxtplats");
-                const placeXp = placementMode === 'gravel'
+                const activeMode = placementMode;
+                const activeCost = placementCost;
+                const placeLabel = activeMode === 'gravel' ? "Lekgrus" : (activeMode === 'boulder' ? "Ståndsten" : "Uppväxtplats");
+                const placeXp = activeMode === 'gravel'
                     ? GAME_BALANCE_CONFIG.biotopeRewards.gravelXp
-                    : (placementMode === 'boulder'
+                    : (activeMode === 'boulder'
                         ? GAME_BALANCE_CONFIG.biotopeRewards.boulderXp
                         : GAME_BALANCE_CONFIG.biotopeRewards.nurseryXp);
+
+                // Släpp placeringsläget direkt så spelaren inte fastnar i väntan på Firebase
+                placementMode = null;
+                placementCost = 0;
+                document.getElementById('modeBanner').classList.add('hidden');
+
+                gameWorld.points -= activeCost;
                 addXp(placeXp, placeLabel, { showFloating: true, x: clickX, y: clickY });
 
                 let newItem = { x: clickX, y: clickY, author: lockedAnglerName, timestamp: Date.now() };
                 let actionText = "";
                 const s = gameWorld.shared;
 
-                if(placementMode === 'gravel') {
+                if(activeMode === 'gravel') {
                     zState.gravels = zState.gravels || [];
                     zState.gravels.push(newItem);
                     s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
                     actionText = "Placerade Lekgrus";
-                } else if(placementMode === 'boulder') {
+                } else if(activeMode === 'boulder') {
                     zState.boulders = zState.boulders || [];
                     zState.boulders.push(newItem);
                     s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
                     actionText = "Placerade Ståndsten";
-                } else if(placementMode === 'nursery') {
+                } else if(activeMode === 'nursery') {
                     zState.nurseries = zState.nurseries || [];
                     zState.nurseries.push(newItem);
                     s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
@@ -6646,12 +6639,13 @@
                 }
 
                 checkBiotopeMilestones(clickX, clickY);
-                await saveCurrentZoneBiotopeToCloud({ maxPop: s.maxPop });
-
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, actionText, saveanZones[currentZoneKey].name);
-                placementMode = null;
-                document.getElementById('modeBanner').classList.add('hidden');
+                document.getElementById('castStatus').innerText = `${actionText} på ${saveanZones[currentZoneKey].name}. Öppna Biotopvård eller klicka i vattnet för att fiska.`;
                 updateUI();
+
+                saveCurrentZoneBiotopeToCloud({ maxPop: s.maxPop }).catch(err => console.error("Biotop sync error:", err));
+                if (window.logBiotopeToFirebase) {
+                    window.logBiotopeToFirebase(lockedAnglerName, actionText, saveanZones[currentZoneKey].name);
+                }
                 return;
             }
 
@@ -7677,7 +7671,6 @@
     <div id="rulesModal" onclick="if(event.target===this) closeRulesModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-[110] p-3">
         <div class="bg-stone-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-3 shadow-2xl flex flex-col gap-1.5">
             <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
-                <img src="" alt="SFS Logotyp" class="v5-sfs-logo" />
 <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                     <span>📜</span> Regler
                 </h3>
@@ -7753,5 +7746,18 @@
   });
 })();
 </script>
+
+    <script>
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && typeof placementMode !== 'undefined' && placementMode) {
+                placementMode = null;
+                placementCost = 0;
+                const banner = document.getElementById('modeBanner');
+                if (banner) banner.classList.add('hidden');
+                const status = document.getElementById('castStatus');
+                if (status) status.innerText = "Placering avbruten. Klicka i vattnet för att fiska.";
+            }
+        });
+    </script>
 </body>
 </html>
