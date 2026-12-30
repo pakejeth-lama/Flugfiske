@@ -592,6 +592,28 @@
             animation: orangeGlowToast 0.9s ease-in-out infinite;
             transition: opacity 0.25s ease;
         }
+
+        /* Behåll samma kompakta format på Omlöp/Minispel i både stående & liggande */
+        #minigamesModal > div#minigamesCard {
+            max-width: min(26rem, calc(100vw - 1.5rem)) !important;
+            width: 100% !important;
+            margin: auto !important;
+            overscroll-behavior: contain !important;
+            -webkit-overflow-scrolling: touch !important;
+            touch-action: pan-y !important;
+        }
+
+        #flowGridContainer {
+            touch-action: manipulation !important;
+            user-select: none !important;
+        }
+
+        /* Förhindra kladd & bakgrundsscroll när ett minispel/modal är öppet */
+        body.modal-open {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none !important;
+        }
     </style>
 
 <style id="v5-season-themes">
@@ -1373,6 +1395,20 @@
             return d;
         }
 
+        function getMondayKeyFromSeasonId(seasonId) {
+            const m = normalizeSeasonKey(seasonId).match(/^(\d{4})-W(\d{2})$/);
+            if (!m) return null;
+            const year = Number(m[1]);
+            const week = Number(m[2]);
+            const jan4 = new Date(Date.UTC(year, 0, 4));
+            const jan4Day = jan4.getUTCDay() || 7;
+            const week1Monday = new Date(jan4);
+            week1Monday.setUTCDate(jan4.getUTCDate() - (jan4Day - 1));
+            const targetMonday = new Date(week1Monday);
+            targetMonday.setUTCDate(week1Monday.getUTCDate() + (week - 1) * 7);
+            return targetMonday.toISOString().slice(0, 10);
+        }
+
         function getEvenWeekSeasonInfo(dateObj = new Date()) {
             const weekInfo = getIsoWeekInfo(dateObj);
             const seasonId = snapWeekToEven14DaySeason(weekInfo.year, weekInfo.week);
@@ -1444,22 +1480,17 @@
         }
 
         // --- 8C. HIGHSCORE-HÄMTNING & SÄSONGSÖVERGÅNG ---
-        function buildSeasonVariantKeys(evenSeasonKey) {
-            const norm = normalizeSeasonKey(evenSeasonKey);
+        function buildSeasonVariantKeys(seasonKey) {
+            const norm = normalizeSeasonKey(seasonKey);
             const m = norm.match(/^(\d{4})-W(\d{2})$/);
             if (!m) return norm ? [norm] : [];
             const yr = m[1];
-            const wEven = parseInt(m[2], 10);
-            const wOdd = Math.min(53, wEven + 1);
-            const pEven = String(wEven).padStart(2, "0");
-            const pOdd = String(wOdd).padStart(2, "0");
+            const wk = parseInt(m[2], 10);
+            const pWk = String(wk).padStart(2, "0");
             return Array.from(new Set([
-                `${yr}-W${pEven}`,
-                `${yr}-W${wOdd}`,
-                `${yr}-${pEven}`,
-                `${yr}-${pOdd}`,
-                `W${pEven}`,
-                `W${pOdd}`
+                `${yr}-W${pWk}`,
+                `${yr}-${pWk}`,
+                `W${pWk}`
             ]));
         }
 
@@ -1574,6 +1605,14 @@
                     return false;
                 }
             } catch (_) {}
+
+            // Återställ ENDAST om vi har passerat en ny måndag (minst 7 dagar sedan föregående säsongs måndag)
+            const currentMondayKey = getMondayUtcForDate(new Date()).toISOString().slice(0, 10);
+            const prevMondayKey = getMondayKeyFromSeasonId(statePrev || normPrev);
+            if (!prevMondayKey || prevMondayKey >= currentMondayKey) {
+                try { localStorage.setItem('savean_last_season_reset_checked', normCurr); } catch (_) {}
+                return false;
+            }
 
             const [allSnap, archiveSnap, pbSnap, hofAllSnap] = await Promise.all([
                 getDocs(collection(db, "highscores")).catch(() => null),
@@ -2867,7 +2906,8 @@
                 minSurvivedPoints: 15,
                 deadReleasePoints: 5,
                 bleedingChance: 0.08,      // 8% chans att en fångad fisk börjar blöda
-                bleedingCrPenalty: -100    // Straffpoäng vid C&R på blödande fisk
+                bleedingCrPenalty: -100,   // -100 poäng vid C&R på blödande fisk
+                bleedingKeepBonus: 100     // +100 poäng för etiken vid avlivning av blödande fisk
             },
 
             // --- PROVTAGNING AV SJUKA FISKAR (SVAMPANGREPP) ---
@@ -7287,7 +7327,7 @@
             updateUI();
 
             if (wasBleeding) {
-                showPostCatchPopup(`🩸 Du återutsatte en blödande ${fishName}! ${pointsEarned} poäng.`, "Blödande fisk!", "danger");
+                showPostCatchPopup(`🩸 Du återutsatte en blödande ${fishName}! ${pointsEarned} poäng.`, "Återutsatt", "warning");
             } else if (survived) {
                 showPostCatchPopup(`🌿 Skonsam C&R! ${fishName} simmade iväg (${Math.round(survival*100)}%). +${pointsEarned} poäng!`, "Återutsatt");
             } else {
@@ -7305,12 +7345,18 @@
             const sp = currentFish.species;
             const sz = currentFish.size;
             const isPredator = (sp === "Abborre" || sp === "Gädda" || sp === "Gös");
+            const crCfg = GAME_BALANCE_CONFIG.catchAndRelease || {};
+            const wasBleeding = Boolean(currentFish.isBleeding);
 
             let pointsEarned = 15;
             let xpEarned = 10;
             let statusMsg = "";
 
-            if (sp === "Abborre") {
+            if (wasBleeding) {
+                pointsEarned = crCfg.bleedingKeepBonus !== undefined ? crCfg.bleedingKeepBonus : 100;
+                xpEarned = 15;
+                statusMsg = `🩸 Etisk avlivning av blödande ${sp} (${sz} cm) – +${pointsEarned} poäng för etiken!`;
+            } else if (sp === "Abborre") {
                 if (sz < 38) {
                     pointsEarned = 100;
                     xpEarned = 18;
