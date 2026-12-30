@@ -4874,7 +4874,10 @@
             const evenSeasonId = window.normalizeSeasonKey ? window.normalizeSeasonKey(sInfo.seasonId) : sInfo.seasonId;
             
             try {
-                let cloudState = await window.loadPlayerStateFromFirebase(lockedAnglerName);
+                const [cloudState, sharedWorldDataPrefetch] = await Promise.all([
+                    window.loadPlayerStateFromFirebase(lockedAnglerName),
+                    window.loadSharedWorld ? window.loadSharedWorld() : Promise.resolve(null)
+                ]);
                 let prevSeasonId = cloudState ? (window.normalizeSeasonKey ? window.normalizeSeasonKey(cloudState.seasonId || "") : (cloudState.seasonId || "")) : "";
                 let didEvenWeekReset = false;
 
@@ -4884,7 +4887,7 @@
                 }
 
                 if (window.loadSharedWorld) {
-                    let sharedWorldData = await window.loadSharedWorld();
+                    let sharedWorldData = sharedWorldDataPrefetch;
                     if (sharedWorldData) {
                         gameWorld.shared.population = sharedWorldData.population !== undefined ? sharedWorldData.population : gameWorld.shared.population;
                         gameWorld.shared.maxPop = sharedWorldData.maxPop !== undefined ? sharedWorldData.maxPop : gameWorld.shared.maxPop;
@@ -4902,7 +4905,7 @@
                         if (ensureDailyFlowBonusReset(gameWorld.shared) && window.saveSharedWorld) {
                             sharedWorldData.flowBonus = 0;
                             sharedWorldData.flowBonusDate = todayStr;
-                            await window.saveSharedWorld(sharedWorldData);
+                            window.saveSharedWorld(sharedWorldData).catch(e => console.error("FlowBonus save error:", e));
                         }
 
                         if (sharedWorldData.zones && typeof sharedWorldData.zones === 'object') {
@@ -5030,7 +5033,7 @@
                 loadLocalMiniGameLocks();
                 computeDailyMiniGameOrder();
                 updateUI();
-                await withTimeout(selectZone('dickson', 'Dickson'), 2500, null);
+                await withTimeout(selectZone('dickson', 'Dickson', true), 2500, null);
             } finally {
                 hideLoadingOverlay();
                 forceCloseLoadingOverlay();
@@ -5238,28 +5241,28 @@
             updateUI();
         }
 
-        async function selectZone(key, name) {
+        async function selectZone(key, name, skipSharedReload = false) {
             currentZoneKey = key;
             document.getElementById('selectedZoneLabel').innerText = name;
 
             try {
-                if (window.loadSharedWorld) {
-                    let sharedWorldData = await window.loadSharedWorld();
-                    if (sharedWorldData) {
-                        gameWorld.shared.population = sharedWorldData.population !== undefined ? sharedWorldData.population : gameWorld.shared.population;
-                        gameWorld.shared.maxPop = sharedWorldData.maxPop !== undefined ? sharedWorldData.maxPop : gameWorld.shared.maxPop;
-                        gameWorld.shared.trees = sharedWorldData.trees !== undefined ? sharedWorldData.trees : gameWorld.shared.trees;
-                        gameWorld.shared.bushes = sharedWorldData.bushes !== undefined ? sharedWorldData.bushes : gameWorld.shared.bushes;
-                        gameWorld.shared.damPoints = sharedWorldData.damPoints !== undefined ? sharedWorldData.damPoints : gameWorld.shared.damPoints;
-                        gameWorld.shared.flowBonus = sharedWorldData.flowBonus !== undefined ? sharedWorldData.flowBonus : gameWorld.shared.flowBonus;
-                        gameWorld.shared.flowBonusDate = sharedWorldData.flowBonusDate || getLocalDateString();
-                        gameWorld.laddersFixed = sharedWorldData.laddersFixed !== undefined ? sharedWorldData.laddersFixed : gameWorld.laddersFixed;
-
-                        if (ensureDailyFlowBonusReset(gameWorld.shared) && window.saveSharedWorld) {
-                            sharedWorldData.flowBonus = 0;
-                            sharedWorldData.flowBonusDate = getLocalDateString();
-                            await window.saveSharedWorld(sharedWorldData);
-                        }
+                if (!skipSharedReload && window.loadSharedWorld) {
+                        let sharedWorldData = await window.loadSharedWorld();
+                        if (sharedWorldData) {
+                            gameWorld.shared.population = sharedWorldData.population !== undefined ? sharedWorldData.population : gameWorld.shared.population;
+                            gameWorld.shared.maxPop = sharedWorldData.maxPop !== undefined ? sharedWorldData.maxPop : gameWorld.shared.maxPop;
+                            gameWorld.shared.trees = sharedWorldData.trees !== undefined ? sharedWorldData.trees : gameWorld.shared.trees;
+                            gameWorld.shared.bushes = sharedWorldData.bushes !== undefined ? sharedWorldData.bushes : gameWorld.shared.bushes;
+                            gameWorld.shared.damPoints = sharedWorldData.damPoints !== undefined ? sharedWorldData.damPoints : gameWorld.shared.damPoints;
+                            gameWorld.shared.flowBonus = sharedWorldData.flowBonus !== undefined ? sharedWorldData.flowBonus : gameWorld.shared.flowBonus;
+                            gameWorld.shared.flowBonusDate = sharedWorldData.flowBonusDate || getLocalDateString();
+                            gameWorld.laddersFixed = sharedWorldData.laddersFixed !== undefined ? sharedWorldData.laddersFixed : gameWorld.laddersFixed;
+    
+                            if (ensureDailyFlowBonusReset(gameWorld.shared) && window.saveSharedWorld) {
+                                sharedWorldData.flowBonus = 0;
+                                sharedWorldData.flowBonusDate = getLocalDateString();
+                                await window.saveSharedWorld(sharedWorldData);
+  }
 
                         if (sharedWorldData.zones && typeof sharedWorldData.zones === 'object') {
                             for (let zKey in gameWorld.zones) {
@@ -5586,10 +5589,20 @@
                     s.population = Math.min(s.maxPop, s.population + slowBreedGain);
                     gameWorld.points += 50;
                     
-                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                    sharedWorldData.population = s.population;
-                    sharedWorldData.maxPop = s.maxPop;
-                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                    if (window.saveSharedWorld) {
+                        const targetPop = s.population;
+                        const targetMaxPop = s.maxPop;
+                        (async () => {
+                            try {
+                                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                                sharedWorldData.population = targetPop;
+                                sharedWorldData.maxPop = targetMaxPop;
+                                await window.saveSharedWorld(sharedWorldData);
+                            } catch (e) {
+                                console.error("nextDay cloud sync error:", e);
+                            }
+                        })();
+                    }
 
                     fetchWeather(currentZoneKey);
                     document.getElementById('castStatus').innerText = `Dag ${gameWorld.dayOfSeason}/7 (totalt ${gameWorld.dayOfSeason * 5}/35 kast). 5 nya kast & +50 p!`;
@@ -5601,7 +5614,7 @@
                 setTimeout(() => {
                     isActionLocked = false;
                     btn.classList.remove('opacity-50', 'cursor-not-allowed');
-                }, 800);
+                }, 200);
             }
         }
 
@@ -7315,16 +7328,30 @@
             if (currentFish.species === "Öring" && currentFish.size >= 60) checkAndAwardMilestone("ms_trout_60");
 
             const s = gameWorld.shared;
+            const eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
+            const catchSpecies = currentFish.species;
+            const catchSize = currentFish.size;
+            const catchFly = currentFish.fly;
+            const catchZone = currentFish.zone;
             if (!survived) {
                 s.population = Math.max(30, s.population - 1);
-                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                sharedWorldData.population = s.population;
-                if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                const targetPop = s.population;
+                if (window.saveSharedWorld) {
+                    (async () => {
+                        try {
+                            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                            sharedWorldData.population = targetPop;
+                            await window.saveSharedWorld(sharedWorldData);
+                        } catch (e) {
+                            console.error("releaseFish sharedWorld sync error:", e);
+                        }
+                    })();
+                }
             }
 
-            let eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
             if (window.saveCatchToFirebase) {
-                await window.saveCatchToFirebase(lockedAnglerName, currentFish.species, currentFish.size, currentFish.fly, currentFish.zone, eqFull);
+                window.saveCatchToFirebase(lockedAnglerName, catchSpecies, catchSize, catchFly, catchZone, eqFull)
+                    .catch(e => console.error("releaseFish catch save error:", e));
             }
 
             addLog(`${currentFish.species} (${currentFish.size} cm)`);
@@ -7415,13 +7442,26 @@
 
             const s = gameWorld.shared;
             s.population = Math.max(30, s.population - 1);
-            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-            sharedWorldData.population = s.population;
-            if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+            const targetPop = s.population;
+            const eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
+            const catchFly = currentFish.fly;
+            const catchZone = currentFish.zone;
 
-            let eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
+            if (window.saveSharedWorld) {
+                (async () => {
+                    try {
+                        let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                        sharedWorldData.population = targetPop;
+                        await window.saveSharedWorld(sharedWorldData);
+                    } catch (e) {
+                        console.error("keepFish sharedWorld sync error:", e);
+                    }
+                })();
+            }
+
             if (window.saveCatchToFirebase) {
-                await window.saveCatchToFirebase(lockedAnglerName, sp, sz, currentFish.fly, currentFish.zone, eqFull);
+                window.saveCatchToFirebase(lockedAnglerName, sp, sz, catchFly, catchZone, eqFull)
+                    .catch(e => console.error("keepFish catch save error:", e));
             }
 
             addLog(`${sp} (${sz} cm)`);
