@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Säveån Open World</title>
+    <title>Säveån Open World (OWSavean)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- === 1. ANIMATIONER & LAYOUT-STILAR === -->
     <style>
@@ -4912,6 +4912,7 @@
                             window.saveSharedWorld(sharedWorldData).catch(e => console.error("FlowBonus save error:", e));
                         }
 
+                        if (typeof loadAndMergeBiotopeLocalBackup === 'function') loadAndMergeBiotopeLocalBackup();
                         if (sharedWorldData.zones && typeof sharedWorldData.zones === 'object') {
                             for (let zKey in gameWorld.zones) {
                                 if (sharedWorldData.zones[zKey]) {
@@ -5268,6 +5269,7 @@
                                 await window.saveSharedWorld(sharedWorldData);
   }
 
+                        if (typeof loadAndMergeBiotopeLocalBackup === 'function') loadAndMergeBiotopeLocalBackup();
                         if (sharedWorldData.zones && typeof sharedWorldData.zones === 'object') {
                             for (let zKey in gameWorld.zones) {
                                 if (sharedWorldData.zones[zKey]) {
@@ -5679,7 +5681,72 @@
             return resolvedFixed;
         }
 
-        async function saveCurrentZoneBiotopeToCloud(extraUpdates = null) {
+        async 
+        // --- LOKAL SÄKERHETSKOPIA FÖR BIOTOPVÅRD (MOTVERKAR ATT ÅTGÄRDER GLÖMS BORT) ---
+        function getBiotopeBackupKey() {
+            const sKey = (window.normalizeSeasonKey && window.getCurrentWeekKey)
+                ? window.normalizeSeasonKey(window.getCurrentWeekKey())
+                : 'default';
+            return `savean_biotope_backup_${sKey}`;
+        }
+        function saveBiotopeLocalBackup() {
+            try {
+                const payload = {
+                    savedAt: Date.now(),
+                    trees: Number(gameWorld.shared.trees || 2),
+                    bushes: Number(gameWorld.shared.bushes || 2),
+                    damPoints: Number(gameWorld.shared.damPoints || 0),
+                    damTarget: Number(gameWorld.shared.damTarget || 5000),
+                    laddersFixed: Boolean(gameWorld.laddersFixed || gameWorld.shared.laddersFixed),
+                    maxPop: Number(gameWorld.shared.maxPop || 240),
+                    zones: gameWorld.zones || {}
+                };
+                localStorage.setItem(getBiotopeBackupKey(), JSON.stringify(payload));
+            } catch (e) {
+                console.warn("Kunde inte spara lokal biotopbackup:", e);
+            }
+        }
+        function mergeBiotopeZoneArrays(remoteArr, localArr) {
+            const map = new Map();
+            const add = (item) => {
+                if (!item || typeof item !== 'object') return;
+                const key = `${Math.round(Number(item.x || 0))}_${Math.round(Number(item.y || 0))}_${item.timestamp || 0}`;
+                if (!map.has(key)) map.set(key, item);
+            };
+            (Array.isArray(remoteArr) ? remoteArr : []).forEach(add);
+            (Array.isArray(localArr) ? localArr : []).forEach(add);
+            return Array.from(map.values());
+        }
+        function loadAndMergeBiotopeLocalBackup() {
+            try {
+                const raw = localStorage.getItem(getBiotopeBackupKey());
+                if (!raw) return;
+                const bk = JSON.parse(raw);
+                if (!bk || typeof bk !== 'object') return;
+                gameWorld.shared.trees = Math.max(Number(gameWorld.shared.trees || 2), Number(bk.trees || 2));
+                gameWorld.shared.bushes = Math.max(Number(gameWorld.shared.bushes || 2), Number(bk.bushes || 2));
+                gameWorld.shared.damPoints = Math.max(Number(gameWorld.shared.damPoints || 0), Number(bk.damPoints || 0));
+                gameWorld.shared.damTarget = Number(gameWorld.shared.damTarget || bk.damTarget || 5000);
+                gameWorld.laddersFixed = Boolean(gameWorld.laddersFixed || bk.laddersFixed || gameWorld.shared.damPoints >= gameWorld.shared.damTarget);
+                gameWorld.shared.laddersFixed = gameWorld.laddersFixed;
+                gameWorld.shared.maxPop = Math.max(Number(gameWorld.shared.maxPop || 240), Number(bk.maxPop || 240));
+                if (bk.zones && typeof bk.zones === 'object') {
+                    for (const zKey of Object.keys(gameWorld.zones)) {
+                        const lz = bk.zones[zKey];
+                        if (!lz) continue;
+                        gameWorld.zones[zKey].gravels = mergeBiotopeZoneArrays(gameWorld.zones[zKey].gravels, lz.gravels);
+                        gameWorld.zones[zKey].boulders = mergeBiotopeZoneArrays(gameWorld.zones[zKey].boulders, lz.boulders);
+                        gameWorld.zones[zKey].nurseries = mergeBiotopeZoneArrays(gameWorld.zones[zKey].nurseries, lz.nurseries);
+                    }
+                }
+            } catch (e) {
+                console.warn("Kunde inte läsa lokal biotopbackup:", e);
+            }
+        }
+        window.saveBiotopeLocalBackup = saveBiotopeLocalBackup;
+        window.loadAndMergeBiotopeLocalBackup = loadAndMergeBiotopeLocalBackup;
+
+        function saveCurrentZoneBiotopeToCloud(extraUpdates = null) {
             syncDamStateConsistency();
             const zoneKey = currentZoneKey;
             const localZone = gameWorld.zones[zoneKey] || { gravels: [], boulders: [], nurseries: [] };
@@ -5809,36 +5876,42 @@
 
         async function doTreePlanting(cost) {
             if (isActionLocked) return;
-            if(gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
+            if (gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
             isActionLocked = true;
             try {
                 gameWorld.points -= cost;
                 const s = gameWorld.shared;
-                s.trees += 1;
+                s.trees = Number(s.trees || 2) + 1;
                 s.maxPop = Math.min(260, (s.maxPop || 240) + 2);
                 addXp(15, "Kantträd", { showFloating: true });
                 checkBiotopeMilestones();
-
-                if (window.updateSharedWorldTx) {
-                    const updated = await window.updateSharedWorldTx((cur) => {
-                        cur.trees = Number(cur.trees || 2) + 1;
-                        cur.maxPop = Math.min(260, Math.max(Number(cur.maxPop || 240), Number(s.maxPop || 240)));
-                        return cur;
-                    });
-                    if (updated) {
-                        s.trees = updated.trees;
-                        s.maxPop = updated.maxPop;
-                    }
-                } else {
-                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                    sharedWorldData.trees = s.trees;
-                    sharedWorldData.maxPop = s.maxPop;
-                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-                }
-
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, "Planterade Kantträd", saveanZones[currentZoneKey].name);
+                saveBiotopeLocalBackup();
                 updateUI();
                 closeBiotopModal();
+                showPostCatchPopup("🌳 Kantträd planterat! Sparas till Säveåns moln.", "Biotopvård");
+
+                // Bakgrundssynk mot Firebase utan att låsa UI
+                (async () => {
+                    try {
+                        if (window.updateSharedWorldTx) {
+                            await window.updateSharedWorldTx((cur) => {
+                                cur.trees = Math.max(Number(cur.trees || 2) + 1, Number(s.trees || 2));
+                                cur.maxPop = Math.min(260, Math.max(Number(cur.maxPop || 240), Number(s.maxPop || 240)));
+                                return cur;
+                            });
+                        } else if (window.saveSharedWorld) {
+                            let sw = await window.loadSharedWorld() || gameWorld.shared;
+                            sw.trees = s.trees;
+                            sw.maxPop = s.maxPop;
+                            await window.saveSharedWorld(sw);
+                        }
+                        if (window.logBiotopeToFirebase) {
+                            window.logBiotopeToFirebase(lockedAnglerName, "Planterade Kantträd", saveanZones[currentZoneKey].name);
+                        }
+                    } catch (e) {
+                        console.warn("Bakgrundssynk kantträd misslyckades (sparad lokalt):", e);
+                    }
+                })();
             } finally {
                 isActionLocked = false;
             }
@@ -5846,36 +5919,42 @@
 
         async function doBushPlanting(cost) {
             if (isActionLocked) return;
-            if(gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
+            if (gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
             isActionLocked = true;
             try {
                 gameWorld.points -= cost;
                 const s = gameWorld.shared;
-                s.bushes += 1;
+                s.bushes = Number(s.bushes || 2) + 1;
                 s.maxPop = Math.min(260, (s.maxPop || 240) + 1);
                 addXp(15, "Buske", { showFloating: true });
                 checkBiotopeMilestones();
-
-                if (window.updateSharedWorldTx) {
-                    const updated = await window.updateSharedWorldTx((cur) => {
-                        cur.bushes = Number(cur.bushes || 2) + 1;
-                        cur.maxPop = Math.min(260, Math.max(Number(cur.maxPop || 240), Number(s.maxPop || 240)));
-                        return cur;
-                    });
-                    if (updated) {
-                        s.bushes = updated.bushes;
-                        s.maxPop = updated.maxPop;
-                    }
-                } else {
-                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                    sharedWorldData.bushes = s.bushes;
-                    sharedWorldData.maxPop = s.maxPop;
-                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
-                }
-
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, "Planterade Buske", saveanZones[currentZoneKey].name);
+                saveBiotopeLocalBackup();
                 updateUI();
                 closeBiotopModal();
+                showPostCatchPopup("🌿 Strandbuske planterad! Sparas till Säveåns moln.", "Biotopvård");
+
+                // Bakgrundssynk mot Firebase utan att låsa UI
+                (async () => {
+                    try {
+                        if (window.updateSharedWorldTx) {
+                            await window.updateSharedWorldTx((cur) => {
+                                cur.bushes = Math.max(Number(cur.bushes || 2) + 1, Number(s.bushes || 2));
+                                cur.maxPop = Math.min(260, Math.max(Number(cur.maxPop || 240), Number(s.maxPop || 240)));
+                                return cur;
+                            });
+                        } else if (window.saveSharedWorld) {
+                            let sw = await window.loadSharedWorld() || gameWorld.shared;
+                            sw.bushes = s.bushes;
+                            sw.maxPop = s.maxPop;
+                            await window.saveSharedWorld(sw);
+                        }
+                        if (window.logBiotopeToFirebase) {
+                            window.logBiotopeToFirebase(lockedAnglerName, "Planterade Buske", saveanZones[currentZoneKey].name);
+                        }
+                    } catch (e) {
+                        console.warn("Bakgrundssynk buske misslyckades (sparad lokalt):", e);
+                    }
+                })();
             } finally {
                 isActionLocked = false;
             }
@@ -5886,87 +5965,69 @@
             syncDamStateConsistency();
             let discount = getDiscountMultiplier();
             let contribution = overrideCost || Math.round(500 * discount);
-            if(gameWorld.laddersFixed) return showCustomAlert("Vandringshindret är redan helt åtgärdat!", "Klart");
-            if(gameWorld.points < contribution) return showCustomAlert(`Du behöver minst ${contribution} p för att bidra!`, "Poäng saknas");
+            if (gameWorld.laddersFixed) return showCustomAlert("Vandringshindret är redan helt åtgärdat!", "Klart");
+            if (gameWorld.points < contribution) return showCustomAlert(`Du behöver minst ${contribution} p för att bidra!`, "Poäng saknas");
             isActionLocked = true;
             try {
                 gameWorld.points -= contribution;
                 const s = gameWorld.shared;
-                let resultingPoints = (s.damPoints || 0) + contribution;
-                let resultingTarget = s.damTarget || 5000;
+                const target = Number(s.damTarget || 5000);
+                s.damPoints = Number(s.damPoints || 0) + contribution;
                 let newlyOpened = false;
-
-                if (window.updateSharedWorldTx) {
-                    const updated = await window.updateSharedWorldTx((cur) => {
-                        const prevPts = Number(cur.damPoints || 0);
-                        const tgt = Number(cur.damTarget || resultingTarget || 5000);
-                        const wasFixed = Boolean(cur.laddersFixed || prevPts >= tgt);
-                        const nextPts = prevPts + contribution;
-                        cur.damPoints = nextPts;
-                        cur.damTarget = tgt;
-                        if (nextPts >= tgt) {
-                            cur.laddersFixed = true;
-                            if (!wasFixed) {
-                                cur.maxPop = Math.min(260, Number(cur.maxPop || 240) + 20);
-                                cur.population = Math.min(cur.maxPop, Number(cur.population || 140) + 5);
-                                newlyOpened = true;
-                            }
-                        }
-                        return cur;
-                    });
-                    if (updated) {
-                        resultingPoints = updated.damPoints;
-                        resultingTarget = updated.damTarget || 5000;
-                        s.damPoints = updated.damPoints;
-                        s.damTarget = resultingTarget;
-                        s.maxPop = updated.maxPop;
-                        s.population = updated.population;
-                        if (updated.laddersFixed) {
-                            gameWorld.laddersFixed = true;
-                            s.laddersFixed = true;
-                        }
+                if (s.damPoints >= target) {
+                    if (!gameWorld.laddersFixed) {
+                        newlyOpened = true;
+                        s.maxPop = Math.min(260, Number(s.maxPop || 240) + 20);
+                        s.population = Math.min(s.maxPop, Number(s.population || 140) + 5);
                     }
-                } else {
-                    s.damPoints = resultingPoints;
-                    let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-                    sharedWorldData.damPoints = s.damPoints;
-                    if (s.damPoints >= s.damTarget) {
-                        const alreadyFixed = Boolean(gameWorld.laddersFixed || sharedWorldData.laddersFixed);
-                        gameWorld.laddersFixed = true;
-                        s.laddersFixed = true;
-                        sharedWorldData.laddersFixed = true;
-                        if (!alreadyFixed) {
-                            sharedWorldData.maxPop = Math.min(260, (sharedWorldData.maxPop || s.maxPop || 240) + 20);
-                            sharedWorldData.population = Math.min(sharedWorldData.maxPop, (sharedWorldData.population || s.population || 140) + 5);
-                            s.maxPop = sharedWorldData.maxPop;
-                            s.population = sharedWorldData.population;
-                            newlyOpened = true;
-                        }
-                    }
-                    if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+                    gameWorld.laddersFixed = true;
+                    s.laddersFixed = true;
                 }
 
                 addXp(25, "Vandringshinder", { showFloating: true });
                 checkAndAwardMilestone("ms_dam_helper");
-                if (resultingPoints >= 2500 || gameWorld.laddersFixed) {
-                    checkAndAwardMilestone("ms_dam_champion");
-                }
-                if (resultingPoints >= resultingTarget) {
-                    checkAndAwardMilestone("ms_dam_opened");
-                }
+                if (s.damPoints >= 2500 || gameWorld.laddersFixed) checkAndAwardMilestone("ms_dam_champion");
+                if (s.damPoints >= target) checkAndAwardMilestone("ms_dam_opened");
 
-                if (resultingPoints >= resultingTarget) {
-                    if (newlyOpened) {
-                        showCustomAlert("🎉 Målet nått! Vandringshindret är nu helt åtgärdat i hela ån!", "Stort Genombrott");
-                    } else {
-                        showCustomAlert("Vandringshindret är redan helt åtgärdat i hela ån!", "Klart");
-                    }
-                } else {
-                    showCustomAlert(`Tack för ditt bidrag på ${contribution} p! Mål: ${resultingPoints} / ${resultingTarget} p.`, "Fiskevård");
-                }
-
-                if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Bidrog med ${contribution}p till vandringshinder`, saveanZones[currentZoneKey].name);
+                saveBiotopeLocalBackup();
                 updateUI();
+                closeBiotopModal();
+
+                if (s.damPoints >= target) {
+                    showPostCatchPopup(newlyOpened ? "🎉 Vandringshindret är nu helt åtgärdat i hela ån!" : "Vandringshindret är redan helt åtgärdat!", "Stort Genombrott");
+                } else {
+                    showPostCatchPopup(`🧱 Tack för ditt bidrag på ${contribution} p! (${s.damPoints} / ${target} p)`, "Vandringshinder");
+                }
+
+                // Bakgrundssynk mot Firebase utan att låsa UI
+                const localDamPts = s.damPoints;
+                (async () => {
+                    try {
+                        if (window.updateSharedWorldTx) {
+                            await window.updateSharedWorldTx((cur) => {
+                                const prevPts = Number(cur.damPoints || 0);
+                                const tgt = Number(cur.damTarget || target || 5000);
+                                const nextPts = Math.max(prevPts + contribution, localDamPts);
+                                cur.damPoints = nextPts;
+                                cur.damTarget = tgt;
+                                if (nextPts >= tgt) {
+                                    cur.laddersFixed = true;
+                                }
+                                return cur;
+                            });
+                        } else if (window.saveSharedWorld) {
+                            let sw = await window.loadSharedWorld() || gameWorld.shared;
+                            sw.damPoints = Math.max(Number(sw.damPoints || 0), localDamPts);
+                            sw.laddersFixed = Boolean(sw.laddersFixed || sw.damPoints >= target);
+                            await window.saveSharedWorld(sw);
+                        }
+                        if (window.logBiotopeToFirebase) {
+                            window.logBiotopeToFirebase(lockedAnglerName, `Bidrog med ${contribution}p till vandringshinder`, saveanZones[currentZoneKey].name);
+                        }
+                    } catch (e) {
+                        console.warn("Bakgrundssynk vandringshinder misslyckades (sparad lokalt):", e);
+                    }
+                })();
             } finally {
                 isActionLocked = false;
             }
@@ -7971,16 +8032,58 @@
         ctx.beginPath(); ctx.ellipse(b.x, b.y, 25, 13, 0.08, 0, Math.PI * 2); ctx.fill();
       });
 
-      (zState.nurseries || []).forEach(n => {
-        ctx.fillStyle = 'rgba(21, 128, 61, 0.52)';
-        ctx.beginPath(); ctx.ellipse(n.x, n.y, 36, 18, 0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(74, 222, 128, 0.85)';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-        ctx.fillStyle = '#94a3b8';
-        [[-10,-3,3.2],[10,3,3.8],[3,-5,2.8]].forEach(([dx,dy,r]) => {
-          ctx.beginPath(); ctx.arc(n.x + dx, n.y + dy, r, 0, Math.PI * 2); ctx.fill();
+      (zState.nurseries || []).forEach((n, nIdx) => {
+        ctx.save();
+        // Mjuk bottenskugga
+        ctx.fillStyle = 'rgba(2, 12, 20, 0.28)';
+        ctx.beginPath(); ctx.ellipse(n.x + 2, n.y + 3, 40, 20, 0.08, 0, Math.PI * 2); ctx.fill();
+
+        // Rikare moss-/algbädd med radial gradient
+        const ng = ctx.createRadialGradient(n.x - 6, n.y - 4, 4, n.x, n.y, 40);
+        ng.addColorStop(0.0, 'rgba(74, 222, 128, 0.42)');
+        ng.addColorStop(0.55, 'rgba(21, 128, 61, 0.56)');
+        ng.addColorStop(1.0, 'rgba(6, 78, 59, 0.14)');
+        ctx.fillStyle = ng;
+        ctx.beginPath(); ctx.ellipse(n.x, n.y, 38, 19, 0.08, 0, Math.PI * 2); ctx.fill();
+
+        // Diskret organisk kantglöd
+        ctx.strokeStyle = 'rgba(134, 239, 172, 0.65)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.ellipse(n.x, n.y, 36, 17.5, 0.08, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Små skyddsstenar med ljus kant
+        [[-14,-3,4.2,3.0],[13,4,4.8,3.4],[2,-7,3.5,2.6],[-3,8,3.2,2.4],[18,-4,2.8,2.2]].forEach(([dx,dy,rx,ry]) => {
+          const pg = ctx.createRadialGradient(n.x + dx - 1, n.y + dy - 1, 0.5, n.x + dx, n.y + dy, rx);
+          pg.addColorStop(0, '#cbd5e1');
+          pg.addColorStop(1, '#475569');
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.ellipse(n.x + dx, n.y + dy, rx, ry, 0.2, 0, Math.PI * 2); ctx.fill();
         });
+
+        // Vajande vattenväxter (strån) i uppväxtplatsen
+        ctx.strokeStyle = 'rgba(134, 239, 172, 0.85)';
+        ctx.lineWidth = 1.5;
+        [[-18,4],[-8,6],[6,5],[16,2],[-2,-6]].forEach(([gx,gy], i) => {
+          const sway = Math.sin(time * 2.2 + nIdx + i) * 3.5;
+          ctx.beginPath();
+          ctx.moveTo(n.x + gx, n.y + gy);
+          ctx.quadraticCurveTo(n.x + gx + sway * 0.5, n.y + gy - 7, n.x + gx + sway, n.y + gy - 13);
+          ctx.stroke();
+        });
+
+        // Små simmande yngel
+        for (let f = 0; f < 3; f++) {
+          const ang = time * 1.4 + f * 2.1 + nIdx;
+          const fx = n.x + Math.cos(ang) * (10 + f * 5);
+          const fy = n.y + Math.sin(ang * 1.3) * 6;
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.88)';
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, 3.2, 1.3, Math.sin(ang) * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       });
 
       // 8. Ström & drift
