@@ -4525,7 +4525,7 @@
             if (existing) existing.remove();
             if (postActionToastTimer) clearTimeout(postActionToastTimer);
 
-            const isDanger = variant === "danger";
+            const isDanger = variant === "danger" || variant === "warning";
             const popup = document.createElement('div');
             popup.id = 'postCatchActionPopup';
             if (isDanger) {
@@ -5526,7 +5526,7 @@
 
             renderLog();
             
-            if (lockedAnglerName && window.savePlayerStateToFirebase && (!window._lastPlayerSyncTs || Date.now() - window._lastPlayerSyncTs > 3000)) {
+            if (lockedAnglerName && window.savePlayerStateToFirebase && (!window._lastPlayerSyncTs || Date.now() - window._lastPlayerSyncTs > 20000)) {
                 window._lastPlayerSyncTs = Date.now();
                 window.savePlayerStateToFirebase(lockedAnglerName, {
                     points: gameWorld.points,
@@ -7374,7 +7374,7 @@
                 } else {
                     pointsEarned = -10;
                     xpEarned = 8;
-                    statusMsg = `Avlivade stor gädda (${sz} cm) – stora gäddor håller nere småfisk. +${pointsEarned} p.`;
+                    statusMsg = `Avlivade stor gädda (${sz} cm) – stora gäddor håller nere småfisk. ${pointsEarned} p.`;
                 }
             } else if (sp === "Gös") {
                 pointsEarned = 100;
