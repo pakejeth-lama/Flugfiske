@@ -7705,7 +7705,8 @@
             }
         }
         function applyBiotopeCompletionGlow() {
-            const activeZone = (typeof gameWorld !== "undefined" && gameWorld && gameWorld.zones && gameWorld.zones[currentZoneKey]) ? gameWorld.zones[currentZoneKey] : {};
+            const hasZone = (typeof gameWorld !== "undefined" && gameWorld && gameWorld.zones && typeof currentZoneKey !== "undefined" && gameWorld.zones[currentZoneKey]);
+            const activeZone = hasZone ? gameWorld.zones[currentZoneKey] : {};
             const sharedObj = (typeof gameWorld !== "undefined" && gameWorld && gameWorld.shared) ? gameWorld.shared : {};
             const statChecks = [
                 { id: "statGravel", done: (activeZone.gravels || []).length >= 6 },
@@ -7755,6 +7756,12 @@
             });
         });
 
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && typeof closeRulesModal === "function") {
+                const rm = document.getElementById("rulesModal");
+                if (rm && !rm.classList.contains("hidden")) closeRulesModal();
+            }
+        });
     </script>
 
     <!-- === REGLER-MODAL === -->
