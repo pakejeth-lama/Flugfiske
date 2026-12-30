@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Säveån Open World – 7-dagars Säsong</title>
+    <title>Säveån Open World</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- === 1. ANIMATIONER & LAYOUT-STILAR === -->
     <style>
@@ -698,6 +698,26 @@
   }
 </style>
 
+
+<style id="testgrafikbeta-hud-polish">
+  /* Modern Glassmorphism HUD över vattnet */
+  #gameContainer > div.absolute.top-1\.5 {
+    background: linear-gradient(135deg, rgba(10, 22, 34, 0.72), rgba(15, 32, 48, 0.58)) !important;
+    backdrop-filter: blur(10px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+    border: 1px solid rgba(148, 210, 255, 0.24) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+  }
+  #gameContainer {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  }
+  #canvasSeasonBanner {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  }
+</style>
 </head>
 <body class="bg-stone-900 text-stone-100 min-h-screen flex flex-col select-none">
 
@@ -7684,80 +7704,499 @@
         </div>
     </div>
 
-
-<script id="v5-season-logic">
+<script id="testgrafikbeta-graphics">
 (function() {
-  // 7-dagars säsongsvecka: Vecka 1 = Vår, Vecka 2 = Sommar, Vecka 3 = Höst (ingen månadsstyrning)
-  const V5_SEASON_ORDER = ['spring', 'summer', 'autumn'];
-  const V5_FLY_DYNAMICS = {
-    spring: { label: 'Vår', tip: 'Nymf & större flugor i svalt vårvatten' },
-    summer: { label: 'Sommar', tip: 'Torrfluga & mindre flugor i sommarvatten' },
-    autumn: { label: 'Höst', tip: 'Blandade flugstorlekar i höstvatten' }
-  };
-
-  window.getVisualSeasonV5 = function(dateObj = new Date()) {
-    const weekNum = (typeof window.getCurrentGameWeekNumber === 'function')
-      ? window.getCurrentGameWeekNumber(dateObj)
-      : 1;
-    const idx = ((Math.max(1, Number(weekNum) || 1) - 1) % 3 + 3) % 3;
-    return V5_SEASON_ORDER[idx];
-  };
-
-  window.applyVisualSeasonV5 = function(season) {
-    const active = V5_SEASON_ORDER.includes(season) ? season : window.getVisualSeasonV5();
-    document.body.setAttribute('data-visual-season', active);
-    const info = V5_FLY_DYNAMICS[active];
-    const banner = document.getElementById('canvasSeasonBanner');
-    if (banner && info) {
-      banner.textContent = (active === 'spring' ? '🌱 ' : active === 'summer' ? '☀️ ' : '🍂 ') + info.label;
+  // Behåll en ren referens och ersätt draw() med uppgraderad grafikmotor
+  function getSeasonPalette() {
+    const s = document.body.dataset.visualSeason || 'summer';
+    if (s === 'spring') {
+      return {
+        bankTop: '#183a2c', bankBot: '#132d22',
+        moss: '#1e5e46', leaf1: '#3b8264', leaf2: '#63a688',
+        waterTint: 'rgba(56, 189, 248, 0.08)',
+        caustic: 'rgba(186, 230, 253, 0.14)',
+        foam: 'rgba(224, 242, 254, 0.55)'
+      };
     }
-    const badge = document.getElementById('v5SeasonBadge');
-    if (badge && info) {
-      badge.textContent = info.label + ' • ' + info.tip;
+    if (s === 'autumn') {
+      return {
+        bankTop: '#3a2618', bankBot: '#291a10',
+        moss: '#6e4520', leaf1: '#b45309', leaf2: '#ea580c',
+        waterTint: 'rgba(245, 158, 11, 0.06)',
+        caustic: 'rgba(254, 243, 199, 0.12)',
+        foam: 'rgba(255, 237, 213, 0.5)'
+      };
     }
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    window.applyVisualSeasonV5();
-  });
-})();
-</script>
-
-
-<script id="v5-modal-scroll-lock">
-(function() {
-  function syncModalBodyLock() {
-    const modals = document.querySelectorAll('[id$="Modal"]');
-    let anyOpen = false;
-    for (const m of modals) {
-      if (!m.classList.contains('hidden')) {
-        anyOpen = true;
-        break;
-      }
-    }
-    document.body.classList.toggle('modal-open', anyOpen);
+    return {
+      bankTop: '#1a3320', bankBot: '#122416',
+      moss: '#1f5c2e', leaf1: '#15803d', leaf2: '#4ade80',
+      waterTint: 'rgba(16, 185, 129, 0.06)',
+      caustic: 'rgba(220, 252, 231, 0.13)',
+      foam: 'rgba(240, 253, 244, 0.52)'
+    };
   }
-  const observer = new MutationObserver(syncModalBodyLock);
-  document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('[id$="Modal"]').forEach(function(m) {
-      observer.observe(m, { attributes: true, attributeFilter: ['class'] });
-    });
-    syncModalBodyLock();
-  });
+
+  function seededRng(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  window.draw = function draw() {
+    _drawLoopScheduled = false;
+    try {
+      if (!canvas.width || !canvas.height) resizeCanvas();
+      const w = canvas.width;
+      const h = canvas.height;
+      const now = Date.now();
+      const time = now * 0.002;
+      const pal = getSeasonPalette();
+
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, w, h);
+
+      const zState = gameWorld.zones[currentZoneKey];
+      const s = gameWorld.shared;
+      const rodX = (zState.playerPos && zState.playerPos.x !== null) ? zState.playerPos.x : 40;
+      const rodY = (zState.playerPos && zState.playerPos.y !== null) ? zState.playerPos.y : h - 36;
+
+      // 1. Djupare vattengradient per sträcka
+      const timePulse = Math.sin(now * 0.0012) * 10;
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (currentZoneKey === 'edbergsrakan') {
+        bgGrad.addColorStop(0.0, '#041d31');
+        bgGrad.addColorStop(0.45, '#113c57');
+        bgGrad.addColorStop(1.0, '#3e8da8');
+      } else if (currentZoneKey === 'mannered') {
+        bgGrad.addColorStop(0.0, `rgb(${4 + Math.floor(timePulse/2)}, ${62 + Math.floor(timePulse)}, ${105 + Math.floor(timePulse)})`);
+        bgGrad.addColorStop(0.5, '#036996');
+        bgGrad.addColorStop(1.0, '#022336');
+      } else if (currentZoneKey === 'lortholjan') {
+        bgGrad.addColorStop(0.0, '#011220');
+        bgGrad.addColorStop(0.5, '#022747');
+        bgGrad.addColorStop(1.0, '#010d17');
+      } else if (currentZoneKey === 'ingvarssons') {
+        bgGrad.addColorStop(0.0, '#021221');
+        bgGrad.addColorStop(0.32, '#05243d');
+        bgGrad.addColorStop(0.68, '#134b6b');
+        bgGrad.addColorStop(1.0, '#3b8aa8');
+      } else {
+        bgGrad.addColorStop(0.0, `rgb(${3 + Math.floor(timePulse/2)}, ${82 + Math.floor(timePulse)}, ${134 + Math.floor(timePulse)})`);
+        bgGrad.addColorStop(0.5, '#0275a3');
+        bgGrad.addColorStop(1.0, '#012f47');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtil säsongston över vattnet
+      ctx.fillStyle = pal.waterTint;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Kaustik / solglitter under ytan
+      ctx.save();
+      for (let i = 0; i < 9; i++) {
+        const cx = ((w * 0.14 * i) + Math.sin(time * 0.7 + i * 1.4) * 55 + w) % w;
+        const cy = 50 + ((h - 90) * ((i * 0.37) % 1)) + Math.cos(time * 0.55 + i) * 24;
+        const rx = 55 + Math.sin(time * 0.9 + i) * 18;
+        const ry = 18 + Math.cos(time * 0.8 + i) * 6;
+        const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+        cg.addColorStop(0, pal.caustic);
+        cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Fasta bottenstrukturer (grus & sten)
+      if (!window._fixedZoneFeaturesCache) window._fixedZoneFeaturesCache = {};
+      const cacheKey = `${currentZoneKey}_${w}x${h}`;
+      if (!window._fixedZoneFeaturesCache[cacheKey]) {
+        const items = { gravels: [], stones: [], decoBlocks: [] };
+        if (currentZoneKey === 'vattenmataren') {
+          const rng = seededRng(104729);
+          for (let i = 0; i < 16; i++) items.gravels.push({ x: rng()*w, y: rng()*h, rx: 12+rng()*24, ry: 6+rng()*12, alpha: 0.16+rng()*0.14, rot: rng()*Math.PI });
+          for (let i = 0; i < 20; i++) items.stones.push({ x: rng()*w, y: rng()*h, r: 2+rng()*7.5, shade: Math.floor(110+rng()*70), alpha: 0.30+rng()*0.25 });
+        } else if (currentZoneKey === 'edbergsrakan') {
+          const rng = seededRng(209713);
+          for (let i = 0; i < 24; i++) items.gravels.push({ x: rng()*w, y: h*(0.54+rng()*0.44), rx: 14+rng()*26, ry: 6+rng()*11, alpha: 0.15+rng()*0.13, rot: rng()*Math.PI });
+          for (let i = 0; i < 22; i++) items.stones.push({ x: rng()*w, y: h*(0.56+rng()*0.42), r: 1.8+rng()*4.5, shade: Math.floor(135+rng()*65), alpha: 0.24+rng()*0.22 });
+        } else if (currentZoneKey === 'kahogsforsen') {
+          const rng = seededRng(314159);
+          for (let i = 0; i < 11; i++) items.decoBlocks.push({ x: w*(0.06+rng()*0.88), y: h*(0.14+rng()*0.72), rx: 10+rng()*16, ry: 6+rng()*9, rot: (rng()-0.5)*0.6, alpha: 0.42+rng()*0.22 });
+        } else if (currentZoneKey === 'ingvarssons') {
+          const rng = seededRng(424242);
+          for (let i = 0; i < 14; i++) items.gravels.push({ x: rng()*w, y: h*(0.32+rng()*0.66), rx: 14+rng()*28, ry: 7+rng()*13, alpha: 0.16+rng()*0.15, rot: rng()*Math.PI });
+          for (let i = 0; i < 18; i++) items.stones.push({ x: rng()*w, y: h*(0.31+rng()*0.67), r: 2.2+rng()*6.8, shade: Math.floor(105+rng()*75), alpha: 0.30+rng()*0.25 });
+        }
+        window._fixedZoneFeaturesCache[cacheKey] = items;
+      }
+      const fixedFeats = window._fixedZoneFeaturesCache[cacheKey];
+      fixedFeats.gravels.forEach(g => {
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(g.rot);
+        ctx.fillStyle = `rgba(30, 41, 59, ${Math.min(0.45, g.alpha + 0.12)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, g.rx, g.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      fixedFeats.stones.forEach(st => {
+        ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.55, st.alpha + 0.12)})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      fixedFeats.decoBlocks.forEach(b => {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        ctx.fillStyle = `rgba(15, 23, 42, ${b.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.rx, b.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.foam;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 4. Organiska strandkanter
+      ctx.fillStyle = pal.bankTop;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, 26);
+      for (let x = w; x >= 0; x -= 40) {
+        ctx.lineTo(x, 26 + Math.sin(x * 0.025) * 4);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = pal.bankBot;
+      ctx.beginPath();
+      ctx.moveTo(0, h); ctx.lineTo(w, h); ctx.lineTo(w, h - 18);
+      for (let x = w; x >= 0; x -= 40) {
+        ctx.lineTo(x, h - 18 + Math.cos(x * 0.03) * 3.5);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Mjuk skugga från stränderna
+      const topShadow = ctx.createLinearGradient(0, 22, 0, 42);
+      topShadow.addColorStop(0, 'rgba(0,0,0,0.38)');
+      topShadow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = topShadow;
+      ctx.fillRect(0, 22, w, 20);
+
+      const botShadow = ctx.createLinearGradient(0, h - 32, 0, h - 14);
+      botShadow.addColorStop(0, 'rgba(0,0,0,0)');
+      botShadow.addColorStop(1, 'rgba(0,0,0,0.38)');
+      ctx.fillStyle = botShadow;
+      ctx.fillRect(0, h - 32, w, 18);
+
+      // 5. Vattenväxter
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      aquaticPlants.forEach(p => {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y + 16);
+        const tipX = p.x + Math.sin(time * p.swaySpeed + p.offset) * 12;
+        const tipY = p.y - p.height;
+        ctx.quadraticCurveTo(p.x + 5, p.y - p.height * 0.5, tipX, tipY);
+        ctx.stroke();
+      });
+
+      // 6. Träd & buskar i flera lövverkslager
+      for (let i = 0; i < (s.trees || 2); i++) {
+        const tx = 50 + (i * 130) % Math.max(80, w - 80);
+        const ty = i % 2 === 0 ? 15 : h - 11;
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.ellipse(tx + 3, ty + 4, 15, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(tx - 2.5, ty - 5, 5, 10);
+        ctx.fillStyle = pal.moss;
+        ctx.beginPath(); ctx.arc(tx, ty, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.leaf1;
+        ctx.beginPath(); ctx.arc(tx - 3, ty - 3, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.leaf2;
+        ctx.beginPath(); ctx.arc(tx - 5, ty - 5, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < (s.bushes || 2); i++) {
+        const bx = 90 + (i * 150) % Math.max(100, w - 100);
+        const by = i % 2 === 0 ? 20 : h - 14;
+        ctx.fillStyle = pal.moss;
+        ctx.beginPath(); ctx.ellipse(bx, by, 14, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.leaf1;
+        ctx.beginPath(); ctx.ellipse(bx - 2, by - 1.5, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 7. Spelarens biotopobjekt (lekgrus, ståndsten med skumsvall, uppväxtplatser)
+      (zState.gravels || []).forEach(g => {
+        const gg = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, 24);
+        gg.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+        gg.addColorStop(1, 'rgba(217, 119, 6, 0.08)');
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.arc(g.x, g.y, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(71, 61, 44, 0.78)';
+        [[-8,-5],[6,-9],[-3,8],[10,4],[-12,2],[2,-2],[4,6]].forEach(([dx,dy]) => {
+          ctx.beginPath(); ctx.arc(g.x + dx, g.y + dy, 2.3, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+
+      (zState.boulders || []).forEach(b => {
+        // Skugga & skumsvall bakom stenen
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath(); ctx.ellipse(b.x + 3, b.y + 4, 27, 14, 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = pal.foam;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(b.x + 22, b.y - 6);
+        ctx.quadraticCurveTo(b.x + 42, b.y - 2, b.x + 56, b.y - 8 + Math.sin(time * 3 + b.x) * 2);
+        ctx.moveTo(b.x + 22, b.y + 6);
+        ctx.quadraticCurveTo(b.x + 42, b.y + 2, b.x + 56, b.y + 8 + Math.cos(time * 3 + b.x) * 2);
+        ctx.stroke();
+
+        const bg = ctx.createRadialGradient(b.x - 6, b.y - 4, 3, b.x, b.y, 26);
+        bg.addColorStop(0, '#64748b');
+        bg.addColorStop(0.65, '#334155');
+        bg.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.ellipse(b.x, b.y, 25, 13, 0.08, 0, Math.PI * 2); ctx.fill();
+      });
+
+      (zState.nurseries || []).forEach(n => {
+        ctx.fillStyle = 'rgba(21, 128, 61, 0.52)';
+        ctx.beginPath(); ctx.ellipse(n.x, n.y, 36, 18, 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        [[-10,-3,3.2],[10,3,3.8],[3,-5,2.8]].forEach(([dx,dy,r]) => {
+          ctx.beginPath(); ctx.arc(n.x + dx, n.y + dy, r, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+
+      // 8. Ström & drift
+      const paused = isAnyModalOpen();
+      const currentFlow = parseFloat(weatherData.flow) || 15;
+      const flowMultiplier = currentFlow > 14 ? 2.4 : 1.0;
+
+      if (!paused) {
+        flowOffset += (1.5 + (currentFlow * 0.05)) * flowMultiplier;
+        if (flowOffset > 40) flowOffset = 0;
+        if (currentFlow >= 14 && singleDriftLog) {
+          singleDriftLog.x += (0.7 + currentFlow * 0.035);
+          if (singleDriftLog.x > w + 90) {
+            singleDriftLog.x = -90;
+            singleDriftLog.y = h * 0.25 + Math.random() * (h * 0.5);
+          }
+        }
+        if (currentFlow >= 26 && floatingBushe) {
+          floatingBushe.x += (0.35 + currentFlow * 0.02);
+          if (floatingBushe.x > w + 180) {
+            floatingBushe.x = -250;
+            floatingBushe.y = h * 0.2 + Math.random() * (h * 0.5);
+          }
+        }
+      }
+
+      ctx.strokeStyle = currentFlow > 14 ? 'rgba(255, 255, 255, 0.26)' : 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = currentFlow > 14 ? 1.4 : 1.0;
+      for (let y = 46; y < h - 24; y += 32) {
+        ctx.beginPath();
+        for (let x = -40; x < w + 40; x += 34) {
+          ctx.lineTo(x + flowOffset, y + Math.sin((x + flowOffset + time * 25) * 0.055) * 4);
+        }
+        ctx.stroke();
+      }
+
+      // Drivved
+      if (currentFlow >= 14 && singleDriftLog) {
+        ctx.save();
+        ctx.translate(singleDriftLog.x, singleDriftLog.y);
+        ctx.rotate(0.04 * Math.sin(time));
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.beginPath(); ctx.roundRect(-38, -5, 80, 16, 5); ctx.fill();
+        ctx.fillStyle = '#452b18';
+        ctx.beginPath(); ctx.roundRect(-40, -8, 80, 16, 4); ctx.fill();
+        ctx.strokeStyle = '#29180d'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-34,-3); ctx.lineTo(34,-3); ctx.moveTo(-24,4); ctx.lineTo(20,4); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Specialhinder (Dickson / Kåhögsforsen)
+      if (currentZoneKey === 'dickson') {
+        const dx = w / 3;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.ellipse(dx, 35, 60, 25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+      if (currentZoneKey === 'kahogsforsen') {
+        [{x: w*0.3, y: 100}, {x: w*0.7, y: 120}].forEach(r => {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.beginPath(); ctx.ellipse(r.x, r.y, 35, 18, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pal.foam; ctx.lineWidth = 1.8; ctx.stroke();
+        });
+      }
+
+      // Regn
+      if (weatherData.condition.includes("Regn")) {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+        ctx.lineWidth = 1;
+        raindrops.forEach(drop => {
+          if (!paused) {
+            drop.y += drop.speed; drop.x -= 1;
+            if (drop.y > h) { drop.y = -10; drop.x = Math.random() * w; }
+          }
+          ctx.beginPath(); ctx.moveTo(drop.x, drop.y); ctx.lineTo(drop.x - 1, drop.y + drop.length); ctx.stroke();
+        });
+      }
+
+      // 9. Vakringar
+      rises.forEach(r => {
+        if (!paused) {
+          r.timer++;
+          if (r.timer > 150) {
+            r.radius += 0.45;
+            r.alpha = Math.max(0, 1 - (r.radius / r.maxRadius));
+            if (r.radius > r.maxRadius) {
+              r.radius = 2; r.alpha = 1.0; r.timer = 0;
+              r.x = 60 + Math.random() * Math.max(40, w - 120);
+              r.y = 65 + Math.random() * Math.max(40, h - 120);
+            }
+          }
+        }
+        ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha * 0.8})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2); ctx.stroke();
+        if (r.radius > 6) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha * 0.35})`;
+          ctx.beginPath(); ctx.arc(r.x, r.y, r.radius - 5, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
+
+      // 10. Kastcirkel & fiskare
+      if (!castLine && !placementMode) {
+        const maxCastDist = getMaxCastDistance();
+        ctx.save();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.24)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 7]);
+        ctx.beginPath(); ctx.arc(rodX, rodY, maxCastDist, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      const titleObj = getTitleAndProgress(gameWorld.seasonXp, gameWorld.prestige);
+      let rodStroke = '#22c55e';
+      if (titleObj.isLegend || titleObj.levelIndex >= 14) rodStroke = '#eab308';
+      else if (titleObj.levelIndex >= 11) rodStroke = '#f97316';
+      else if (titleObj.levelIndex >= 8) rodStroke = '#a855f7';
+      else if (titleObj.levelIndex >= 6) rodStroke = '#f59e0b';
+      else if (titleObj.levelIndex >= 2) rodStroke = '#38bdf8';
+
+      ctx.save();
+      ctx.shadowColor = rodStroke;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(rodX, rodY, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = rodStroke;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(rodX, rodY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // 11. Fluglina & fluga
+      if (castLine) {
+        if (!paused) {
+          if (castLine.state === 'extending') {
+            const dx = castLine.targetX - castLine.currentX;
+            const dy = castLine.targetY - castLine.currentY;
+            const dist = Math.hypot(dx, dy);
+            const speed = 12;
+            if (dist <= speed) {
+              castLine.currentX = castLine.targetX;
+              castLine.currentY = castLine.targetY;
+              const landSnag = checkObstacleSnag(castLine.currentX, castLine.currentY);
+              if (landSnag) { castLine = null; setTimeout(() => triggerSnagLineBreak(landSnag), 0); }
+              else { castLine.state = 'drifting'; castLine.driftTimer = 0; castLine.nextBiteCheck = 34; document.getElementById('castStatus').innerText = "Flugan driftar genom strömmen..."; }
+            } else {
+              castLine.currentX += (dx/dist) * speed;
+              castLine.currentY += (dy/dist) * speed;
+              const snag = checkObstacleSnag(castLine.currentX, castLine.currentY);
+              if (snag) { castLine = null; setTimeout(() => triggerSnagLineBreak(snag), 0); }
+            }
+          } else if (castLine.state === 'drifting') {
+            castLine.currentX += (0.55 + currentFlow * 0.025) * flowMultiplier;
+            castLine.currentY += Math.sin(now * 0.006) * 0.4;
+            castLine.driftTimer++;
+            const dSnag = checkObstacleSnag(castLine.currentX, castLine.currentY);
+            if (dSnag) { castLine = null; setTimeout(() => triggerSnagLineBreak(dSnag), 0); }
+            else if (castLine.driftTimer >= castLine.nextBiteCheck && !currentFish) { castLine.nextBiteCheck += 64; checkBite(false); }
+            if (castLine && castLine.currentX >= w - 12) { castLine = null; document.getElementById('castStatus').innerText = "Flugan har fiskat ut hela canvasen. Klicka för nytt kast!"; }
+          }
+        }
+        if (castLine) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(rodX, rodY);
+          const midX = (rodX + castLine.currentX) * 0.5;
+          const midY = (rodY + castLine.currentY) * 0.5 - 10;
+          ctx.quadraticCurveTo(midX, midY, castLine.currentX, castLine.currentY);
+          ctx.stroke();
+          ctx.shadowColor = '#fef08a'; ctx.shadowBlur = 10;
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(castLine.currentX, castLine.currentY, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 12. Flytande XP-texter
+      if (floatingXpTexts && floatingXpTexts.length > 0) {
+        for (let i = floatingXpTexts.length - 1; i >= 0; i--) {
+          const ft = floatingXpTexts[i];
+          ft.life++;
+          ft.y += ft.vy;
+          if (ft.life > ft.maxLife * 0.65) {
+            ft.alpha = Math.max(0, 1 - ((ft.life - ft.maxLife * 0.65) / (ft.maxLife * 0.35)));
+          }
+          if (ft.life >= ft.maxLife || ft.alpha <= 0) {
+            floatingXpTexts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = ft.alpha;
+          ctx.font = '800 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = 'rgba(9, 9, 11, 0.9)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    } catch (err) {
+      console.error("Canvas draw frame recovery:", err);
+      try { ctx.restore(); } catch (_) {}
+    }
+    if (!_drawLoopScheduled) {
+      _drawLoopScheduled = true;
+      requestAnimationFrame(draw);
+    }
+  };
 })();
 </script>
-
-    <script>
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && typeof placementMode !== 'undefined' && placementMode) {
-                placementMode = null;
-                placementCost = 0;
-                const banner = document.getElementById('modeBanner');
-                if (banner) banner.classList.add('hidden');
-                const status = document.getElementById('castStatus');
-                if (status) status.innerText = "Placering avbruten. Klicka i vattnet för att fiska.";
-            }
-        });
-    </script>
 </body>
 </html>
