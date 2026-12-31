@@ -2720,7 +2720,16 @@
                     }
                     const nextDamPts = Math.max(Number(cur.damPoints || 0), Number(worldData.damPoints || 0));
                     const nextDamTarget = Number(worldData.damTarget ?? cur.damTarget ?? 5000);
-                    tx.set(docRef, {
+                    const nextSampledCount = Math.max(
+                        Number(cur.sampledFishCount || 0),
+                        Number(worldData.sampledFishCount || 0)
+                    );
+                    const nextSampledTarget = Number(worldData.sampledFishTarget ?? cur.sampledFishTarget ?? 15);
+                    const nextDiseaseHandled = Boolean(
+                        cur.diseaseHandled || worldData.diseaseHandled || nextSampledCount >= nextSampledTarget
+                    );
+
+                    const nextDoc = {
                         population: worldData.population ?? cur.population ?? 55,
                         maxPop: Math.max(Number(cur.maxPop || 240), Number(worldData.maxPop || 240)),
                         trees: worldData.trees ?? cur.trees ?? 2,
@@ -2728,11 +2737,18 @@
                         damPoints: nextDamPts,
                         damTarget: nextDamTarget,
                         laddersFixed: Boolean(cur.laddersFixed || worldData.laddersFixed || nextDamPts >= nextDamTarget),
+                        sampledFishCount: nextSampledCount,
+                        sampledFishTarget: nextSampledTarget,
+                        diseaseHandled: nextDiseaseHandled,
                         flowBonus: worldData.flowBonus ?? cur.flowBonus ?? 0,
                         flowBonusDate: worldData.flowBonusDate || cur.flowBonusDate || getLocalDateString(),
                         seasonId: seasonKey,
                         zones: mergedZones
-                    }, { merge: true });
+                    };
+
+                    tx.set(docRef, nextDoc, { merge: true });
+                    _sharedWorldCache.data = nextDoc;
+                    _sharedWorldCache.ts = Date.now();
                 });
             } catch (e) {
                 console.error("Fel vid sparande av gemensam värld:", e);
@@ -5736,6 +5752,9 @@
                     damPoints: Number(gameWorld.shared.damPoints || 0),
                     damTarget: Number(gameWorld.shared.damTarget || 5000),
                     laddersFixed: Boolean(gameWorld.laddersFixed || gameWorld.shared.laddersFixed),
+                    sampledFishCount: Number(gameWorld.shared.sampledFishCount || 0),
+                    sampledFishTarget: Number(gameWorld.shared.sampledFishTarget || 15),
+                    diseaseHandled: Boolean(gameWorld.shared.diseaseHandled),
                     maxPop: Number(gameWorld.shared.maxPop || 240),
                     zones: gameWorld.zones || {}
                 };
@@ -5767,6 +5786,13 @@
                 gameWorld.shared.damTarget = Number(gameWorld.shared.damTarget || bk.damTarget || 5000);
                 gameWorld.laddersFixed = Boolean(gameWorld.laddersFixed || bk.laddersFixed || gameWorld.shared.damPoints >= gameWorld.shared.damTarget);
                 gameWorld.shared.laddersFixed = gameWorld.laddersFixed;
+                gameWorld.shared.sampledFishCount = Math.max(Number(gameWorld.shared.sampledFishCount || 0), Number(bk.sampledFishCount || 0));
+                gameWorld.shared.sampledFishTarget = Number(gameWorld.shared.sampledFishTarget || bk.sampledFishTarget || 15);
+                gameWorld.shared.diseaseHandled = Boolean(
+                    gameWorld.shared.diseaseHandled ||
+                    bk.diseaseHandled ||
+                    gameWorld.shared.sampledFishCount >= gameWorld.shared.sampledFishTarget
+                );
                 gameWorld.shared.maxPop = Math.max(Number(gameWorld.shared.maxPop || 240), Number(bk.maxPop || 240));
                 if (bk.zones && typeof bk.zones === 'object') {
                     for (const zKey of Object.keys(gameWorld.zones)) {
@@ -7583,20 +7609,48 @@
             if (currentFish.species === "Lax" && currentFish.size >= 100) checkAndAwardMilestone("ms_salmon_100");
             if (currentFish.species === "Öring" && currentFish.size >= 60) checkAndAwardMilestone("ms_trout_60");
             const s = gameWorld.shared;
-            s.population = Math.max(30, s.population - 1);
-            s.sampledFishCount = (Number(s.sampledFishCount) || 0) + 1;
             const tgt = Number(s.sampledFishTarget || dCfg.targetSamples || 15);
+            s.population = Math.max(30, Number(s.population || 55) - 1);
+            s.sampledFishCount = (Number(s.sampledFishCount) || 0) + 1;
+            s.sampledFishTarget = tgt;
             let justHandled = false;
             if (!s.diseaseHandled && s.sampledFishCount >= tgt) {
                 s.diseaseHandled = true;
                 justHandled = true;
             }
-            let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
-            sharedWorldData.population = s.population;
-            sharedWorldData.sampledFishCount = s.sampledFishCount;
-            sharedWorldData.sampledFishTarget = tgt;
-            sharedWorldData.diseaseHandled = Boolean(s.diseaseHandled);
-            if (window.saveSharedWorld) await window.saveSharedWorld(sharedWorldData);
+
+            if (typeof saveBiotopeLocalBackup === "function") {
+                saveBiotopeLocalBackup();
+            }
+
+            if (window.updateSharedWorldTx) {
+                const updated = await window.updateSharedWorldTx((cur) => {
+                    cur.population = Math.max(30, Number(cur.population ?? s.population ?? 55) - 1);
+                    const nextCount = Math.max(Number(cur.sampledFishCount || 0) + 1, Number(s.sampledFishCount || 1));
+                    cur.sampledFishCount = nextCount;
+                    cur.sampledFishTarget = Number(cur.sampledFishTarget || tgt || 15);
+                    if (nextCount >= cur.sampledFishTarget) {
+                        cur.diseaseHandled = true;
+                    }
+                    return cur;
+                });
+                if (updated) {
+                    s.population = updated.population;
+                    s.sampledFishCount = updated.sampledFishCount;
+                    s.sampledFishTarget = updated.sampledFishTarget;
+                    s.diseaseHandled = Boolean(updated.diseaseHandled);
+                    if (typeof saveBiotopeLocalBackup === "function") {
+                        saveBiotopeLocalBackup();
+                    }
+                }
+            } else if (window.saveSharedWorld) {
+                let sharedWorldData = await window.loadSharedWorld() || gameWorld.shared;
+                sharedWorldData.population = s.population;
+                sharedWorldData.sampledFishCount = s.sampledFishCount;
+                sharedWorldData.sampledFishTarget = tgt;
+                sharedWorldData.diseaseHandled = Boolean(s.diseaseHandled);
+                await window.saveSharedWorld(sharedWorldData);
+            }
 
             let eqFull = `${gameWorld.equipment.brand} ${gameWorld.equipment.spec}`;
             if (window.saveCatchToFirebase) {
