@@ -1126,6 +1126,7 @@
             <div class="bg-stone-900 p-2.5 rounded-xl border border-stone-800 flex flex-col gap-1.5">
                 <h3 class="text-[11px] font-bold text-amber-300 flex items-center justify-between">
                     <span>📖 Fångstdagbok</span>
+                    <button type="button" onclick="if (window.fetchCatchDiaryFromFirebase) window.fetchCatchDiaryFromFirebase();" title="Uppdatera fångstdagbok" class="text-[10px] text-amber-300/80 hover:text-amber-200 bg-stone-800 hover:bg-stone-700 px-1.5 py-0.5 rounded border border-stone-700 transition">🔄</button>
                 </h3>
                 <div id="catchLog" class="bg-stone-950 p-2 rounded-lg border border-stone-800 max-h-28 overflow-y-auto text-[10px] space-y-1 font-mono">
                     <p class="text-stone-500 italic">Laddar fångstdagbok...</p>
@@ -1144,59 +1145,59 @@
     </main>
 
     <!-- === 7. UNDERMODALER (BIOTOPVÅRD, HIGHSCORE/HOF, FISKVÄLFÄRD & FLUGVAL) === -->
-    <div id="biotopModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
-        <div id="biotopModalCard" class="bg-stone-900 border border-stone-800 rounded-2xl max-w-sm w-full p-2.5 shadow-2xl flex flex-col gap-1.5">
-            <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
-                <h3 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                    <span>🌱</span> Biotopvård på sträckan
+    <div id="biotopModal" onclick="if (event.target === this) closeBiotopModal();" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-2">
+        <div id="biotopModalCard" class="bg-stone-950/95 border border-emerald-500/35 rounded-2xl max-w-[300px] w-full p-2.5 shadow-[0_0_24px_rgba(16,185,129,0.16)] flex flex-col gap-1.5">
+            <div class="flex justify-between items-center border-b border-emerald-500/20 pb-1">
+                <h3 class="text-[11px] font-bold text-emerald-300 flex items-center gap-1 tracking-wide">
+                    <span>🌱</span> Biotopvård
                 </h3>
-                <button type="button" onclick="closeBiotopModal()" class="text-stone-400 hover:text-stone-200 text-xs font-bold px-1.5 py-0.5">✕</button>
+                <button type="button" onclick="closeBiotopModal()" class="text-stone-400 hover:text-emerald-200 text-xs font-bold px-1.5 py-0.5 rounded-md hover:bg-stone-800/80 transition">✕</button>
             </div>
             
-            <div class="flex flex-col gap-1.5 text-[11px]">
-                <div class="bg-stone-950 p-2 rounded-xl border border-stone-800 flex justify-between items-center">
-                    <div>
-                        <span class="font-bold text-stone-200 block">Placera Lekgrus</span>
-                        <span id="costGravelLabel" class="text-[9px] text-stone-400">150 p</span>
+            <div class="flex flex-col gap-1 text-[10px]">
+                <div class="bg-stone-900/80 hover:bg-stone-900 px-2 py-1.5 rounded-lg border border-stone-800/90 flex justify-between items-center transition">
+                    <div class="leading-tight">
+                        <span class="font-semibold text-stone-100 block">Lekgrus</span>
+                        <span id="costGravelLabel" class="text-[9px] text-emerald-400/80">150 p</span>
                     </div>
-                    <button type="button" onclick="startPlacement('gravel', 150)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px]" id="btnGravel">Bygg</button>
+                    <button type="button" onclick="startPlacement('gravel', 150)" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2 py-0.5 rounded-md text-[10px] shadow-sm transition" id="btnGravel">Bygg</button>
                 </div>
 
-                <div class="bg-stone-950 p-2 rounded-xl border border-stone-800 flex justify-between items-center">
-                    <div>
-                        <span class="font-bold text-stone-200 block">Placera Ståndsten</span>
-                        <span id="costBoulderLabel" class="text-[9px] text-stone-400">400 p</span>
+                <div class="bg-stone-900/80 hover:bg-stone-900 px-2 py-1.5 rounded-lg border border-stone-800/90 flex justify-between items-center transition">
+                    <div class="leading-tight">
+                        <span class="font-semibold text-stone-100 block">Ståndsten</span>
+                        <span id="costBoulderLabel" class="text-[9px] text-emerald-400/80">400 p</span>
                     </div>
-                    <button type="button" onclick="startPlacement('boulder', 400)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px]" id="btnBoulder">Bygg</button>
+                    <button type="button" onclick="startPlacement('boulder', 400)" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2 py-0.5 rounded-md text-[10px] shadow-sm transition" id="btnBoulder">Bygg</button>
                 </div>
 
-                <div class="bg-stone-950 p-2 rounded-xl border border-stone-800 flex justify-between items-center">
-                    <div>
-                        <span class="font-bold text-stone-200 block">Skapa Uppväxtplats</span>
-                        <span id="costNurseryLabel" class="text-[9px] text-stone-400">250 p</span>
+                <div class="bg-stone-900/80 hover:bg-stone-900 px-2 py-1.5 rounded-lg border border-stone-800/90 flex justify-between items-center transition">
+                    <div class="leading-tight">
+                        <span class="font-semibold text-stone-100 block">Uppväxtplats</span>
+                        <span id="costNurseryLabel" class="text-[9px] text-emerald-400/80">250 p</span>
                     </div>
-                    <button type="button" onclick="startPlacement('nursery', 250)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px]" id="btnNursery">Bygg</button>
+                    <button type="button" onclick="startPlacement('nursery', 250)" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2 py-0.5 rounded-md text-[10px] shadow-sm transition" id="btnNursery">Bygg</button>
                 </div>
 
-                <div class="bg-stone-950 p-2 rounded-xl border border-stone-800 flex justify-between items-center">
-                    <div>
-                        <span class="font-bold text-stone-200 block">Plantera Kantträd</span>
-                        <span id="costTreeLabel" class="text-[9px] text-stone-400">200 p</span>
+                <div class="bg-stone-900/80 hover:bg-stone-900 px-2 py-1.5 rounded-lg border border-stone-800/90 flex justify-between items-center transition">
+                    <div class="leading-tight">
+                        <span class="font-semibold text-stone-100 block">Kantträd</span>
+                        <span id="costTreeLabel" class="text-[9px] text-emerald-400/80">200 p</span>
                     </div>
-                    <button type="button" onclick="doTreePlanting(200)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px]" id="btnTree">Plantera</button>
+                    <button type="button" onclick="doTreePlanting(200)" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2 py-0.5 rounded-md text-[10px] shadow-sm transition" id="btnTree">Plantera</button>
                 </div>
 
-                <div class="bg-stone-950 p-2 rounded-xl border border-stone-800 flex justify-between items-center">
-                    <div>
-                        <span class="font-bold text-stone-200 block">Plantera Buske</span>
-                        <span id="costBushLabel" class="text-[9px] text-stone-400">150 p</span>
+                <div class="bg-stone-900/80 hover:bg-stone-900 px-2 py-1.5 rounded-lg border border-stone-800/90 flex justify-between items-center transition">
+                    <div class="leading-tight">
+                        <span class="font-semibold text-stone-100 block">Buske</span>
+                        <span id="costBushLabel" class="text-[9px] text-emerald-400/80">150 p</span>
                     </div>
-                    <button type="button" onclick="doBushPlanting(150)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px]" id="btnBush">Plantera</button>
+                    <button type="button" onclick="doBushPlanting(150)" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2 py-0.5 rounded-md text-[10px] shadow-sm transition" id="btnBush">Plantera</button>
                 </div>
 
-                <div class="bg-stone-950 p-2 rounded-xl border border-rose-900/40 flex justify-between items-center">
-                    <div><span class="font-bold text-rose-400">Ta bort senaste egna</span></div>
-                    <button type="button" onclick="removeMyLatestBiotope()" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[10px]">Ångra</button>
+                <div class="bg-rose-950/35 hover:bg-rose-950/50 px-2 py-1 rounded-lg border border-rose-800/40 flex justify-between items-center transition">
+                    <span class="font-semibold text-rose-300 text-[10px]">Ta bort senaste egna</span>
+                    <button type="button" onclick="removeMyLatestBiotope()" class="bg-rose-700/90 hover:bg-rose-600 text-white font-semibold px-2 py-0.5 rounded-md text-[10px] transition">Ångra</button>
                 </div>
 
                 <div class="bg-stone-950 p-2 rounded-xl border border-amber-500/30 flex flex-col gap-1.5">
@@ -5668,7 +5669,7 @@
                     fetchWeather(currentZoneKey);
                     document.getElementById('castStatus').innerText = `Dag ${gameWorld.dayOfSeason}/7 (totalt ${gameWorld.dayOfSeason * 5}/35 kast). 5 nya kast & +50 p!`;
                 } else {
-                    showCustomAlert("Du har nått Dag 7/7 (alla 35 kast för detta datum). Ny cykel börjar imorgon!", "7/7 Dagar Nått");
+                    showNoCastsToast("Du har nått Dag 7/7 (alla 35 kast för detta datum). Ny cykel börjar imorgon!");
                 }
                 updateUI();
             } finally {
@@ -5707,7 +5708,7 @@
         }
 
         function startPlacement(type, cost) {
-            if(gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
+            if(gameWorld.points < cost) return showNoCastsToast("Inte tillräckligt med poäng!");
             placementMode = type;
             placementCost = cost;
             closeBiotopModal();
@@ -5866,7 +5867,7 @@
             });
 
             if (allMyItems.length === 0) {
-                showCustomAlert("Du har inga egna placerade biotoper på den här sträckan att ta bort!", "Inga åtgärder");
+                showNoCastsToast("Inga egna placerade biotoper på den här sträckan att ta bort!");
                 return;
             }
 
@@ -5895,7 +5896,7 @@
             if (window.logBiotopeToFirebase) window.logBiotopeToFirebase(lockedAnglerName, `Tog bort ${removedName}`, saveanZones[currentZoneKey].name);
             updateUI();
             closeBiotopModal();
-            showCustomAlert(`Tog bort din senaste ${removedName}! Delvis poäng återbetalade.`, "Åtgärd borttagen");
+            showNoCastsToast(`Tog bort din senaste ${removedName}! Delvis poäng återbetalade.`);
         }
 
         function checkBiotopeMilestones(x = null, y = null) {
@@ -5940,7 +5941,7 @@
 
         async function doTreePlanting(cost) {
             if (isActionLocked) return;
-            if (gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
+            if (gameWorld.points < cost) return showNoCastsToast("Inte tillräckligt med poäng!");
             isActionLocked = true;
             try {
                 gameWorld.points -= cost;
@@ -5983,7 +5984,7 @@
 
         async function doBushPlanting(cost) {
             if (isActionLocked) return;
-            if (gameWorld.points < cost) return showCustomAlert("Inte tillräckligt med poäng!", "Poäng saknas");
+            if (gameWorld.points < cost) return showNoCastsToast("Inte tillräckligt med poäng!");
             isActionLocked = true;
             try {
                 gameWorld.points -= cost;
@@ -6029,8 +6030,8 @@
             syncDamStateConsistency();
             let discount = getDiscountMultiplier();
             let contribution = overrideCost || Math.round(500 * discount);
-            if (gameWorld.laddersFixed) return showCustomAlert("Vandringshindret är redan helt åtgärdat!", "Klart");
-            if (gameWorld.points < contribution) return showCustomAlert(`Du behöver minst ${contribution} p för att bidra!`, "Poäng saknas");
+            if (gameWorld.laddersFixed) return showNoCastsToast("Vandringshindret är redan helt åtgärdat!");
+            if (gameWorld.points < contribution) return showNoCastsToast(`Du behöver minst ${contribution} p för att bidra!`);
             isActionLocked = true;
             try {
                 gameWorld.points -= contribution;
@@ -8480,5 +8481,15 @@ window.mergeZoneBiotopeBackup = function(cloudZones) {
 
 })();
 </script>
+    <script>
+        if (!window._catchDiaryIntervalSet) {
+            window._catchDiaryIntervalSet = true;
+            setInterval(() => {
+                if (document.visibilityState === "visible" && window.fetchCatchDiaryFromFirebase) {
+                    window.fetchCatchDiaryFromFirebase();
+                }
+            }, 60000);
+        }
+    </script>
 </body>
 </html>
