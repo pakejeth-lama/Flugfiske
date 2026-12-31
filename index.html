@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Säveån Open World (OWSavean)</title>
+    <title>Säveån Open World</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- === 1. ANIMATIONER & LAYOUT-STILAR === -->
     <style>
@@ -602,6 +602,71 @@
         }
 
         /* body.modal-open hanteras av den globala modal-regeln ovan */
+
+        /* === MOBILE-FIRST ÖVERALLT (mobil, liggande, surfplatta & dator) === */
+        main {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            max-width: 40rem !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+
+        /* Loggböcker & gästbok alltid kompakta i en kolumn */
+        #biotopeCloudLog,
+        #catchLog,
+        #guestbookList {
+            max-height: 13rem !important;
+            overflow-y: auto !important;
+        }
+
+        /* Modaler alltid i mobilbredd, även på dator och i liggande */
+        [id$="Modal"] > div {
+            width: 100% !important;
+            max-width: min(28rem, 94vw) !important;
+            max-height: 88dvh !important;
+            overflow-y: auto !important;
+        }
+
+        /* Extra kompakta kort: Fiskarens profil & Biotopvård */
+        #playerProfileModal > div#playerProfileCard {
+            max-width: min(24rem, 94vw) !important;
+        }
+
+        #biotopModal > div#biotopModalCard {
+            width: 100% !important;
+            max-width: min(260px, 90vw) !important;
+            max-height: 86dvh !important;
+            padding: 0.5rem 0.6rem !important;
+            gap: 0.35rem !important;
+            overflow-y: auto !important;
+        }
+        #biotopModalCard > div.flex.flex-col {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.3rem !important;
+        }
+        #biotopModalCard button {
+            min-height: 24px !important;
+            padding: 0.2rem 0.5rem !important;
+            font-size: 0.65rem !important;
+        }
+
+        /* Behåll 1-kolumns stack även i liggande mobil, bara lite tätare */
+        @media (orientation: landscape) and (max-height: 540px) {
+            [id$="Modal"] > div {
+                max-height: 92dvh !important;
+            }
+            #biotopModal > div#biotopModalCard {
+                max-width: min(260px, 86vw) !important;
+                max-height: 90dvh !important;
+                padding: 0.45rem 0.55rem !important;
+            }
+            #biotopModalCard > div.flex.flex-col {
+                display: flex !important;
+                flex-direction: column !important;
+            }
+        }
     </style>
 
 <style id="v5-season-themes">
